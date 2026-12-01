@@ -4,13 +4,15 @@ Version 0.1.0 targets current desktop Chromium browsers and Firefox. Packaging a
 
 | Environment | Distribution | Validation boundary |
 | --- | --- | --- |
-| Chrome / Chromium on Windows, Linux, macOS | Chromium ZIP, extracted and loaded in developer mode | Exercise in the actual browser before treating it as verified. |
-| Edge / Brave on Windows, Linux, macOS | Chromium development archive | Browser policies and behavior can differ. |
-| Firefox desktop 140+ on Windows, Linux, macOS | Firefox ZIP for temporary loading | Permanent standard-Firefox installation requires Mozilla signing. |
+| Chrome / Chromium on Windows, Linux, macOS | Combined ZIP: load `chromium/` in developer mode | Exercise in the actual browser before treating it as verified. |
+| Edge / Brave on Windows, Linux, macOS | Same `chromium/` folder | Browser policies and behavior can differ. |
+| Firefox desktop 140+ on Windows, Linux, macOS | Combined ZIP: temporarily load `firefox/manifest.json` | Permanent standard-Firefox installation requires Mozilla signing. |
 | Safari | No release package | Not supported by this release. |
 | Mobile browsers | No validated installation path | Not claimed as supported. |
 
 CI runs Node tests and static checks on Ubuntu, Windows, and macOS, plus browser fixture checks on Ubuntu. Fixtures exercise Chromium/Firefox with synthetic responses. They do not sign in to a real Fab account or certify live collection on those systems.
+
+The combined `fab-free-collector-0.1.0.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
 
 ## Chromium installation limits
 

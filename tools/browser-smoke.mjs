@@ -10,13 +10,13 @@ await mkdir(scratch, { recursive: true });
 const profile = await mkdtemp(join(scratch, 'profile-'));
 const uid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b1256e', seller = '45ea3429-f62c-4f17-aa15-5bb9dfcd0079';
 const offerId = 'e6efacc62f0944aabbaaee03df960d78';
-let owned = false, writes = 0;
+let owned = false, writes = 0, catalogChecks = 0;
 const html = '<!doctype html><meta charset="utf-8"><title>Local Fab fixture — no real account</title><p>Isolated test fixture</p>';
 const json = value => ({ status: 200, contentType: 'application/json', body: JSON.stringify(value) });
 let context;
 try {
   context = await chromium.launchPersistentContext(profile, {
-    channel: 'chromium', headless: true,
+    channel: 'chromium', headless: true, locale: 'en-US', colorScheme: 'dark',
     args: [`--disable-extensions-except=${join(root, 'dist/chromium')}`, `--load-extension=${join(root, 'dist/chromium')}`]
   });
   await context.route('**/*', async route => {
@@ -26,7 +26,10 @@ try {
     if (!url.pathname.startsWith('/i/')) return route.fulfill({ status: 200, contentType: 'text/html', body: html });
     if (url.pathname === '/i/users/me') return route.fulfill(json({uid: 'synthetic-smoke-account', isAnonymous: false}));
     if (url.pathname === '/i/listings/search') {
-      if (url.searchParams.get('count') === '0') return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: 1}}}}, results: [], cursors: {next: null}}));
+      if (url.searchParams.get('count') === '0') {
+        catalogChecks++;
+        return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: 1}}}}, results: [], cursors: {next: null}}));
+      }
       return route.fulfill(json({results: [{uid, title: 'Synthetic free test asset', user: {uid: seller}, startingPrice: {price: 0}}], cursors: {next: null}}));
     }
     if (url.pathname === '/i/users/me/listings-states' || url.pathname === '/i/users/me/listings-states/'+uid) {
@@ -35,6 +38,7 @@ try {
     }
     if (url.pathname === '/i/listings/'+uid) return route.fulfill(json({uid, user: {uid: seller}, licenses: [{slug: 'personal', offerId, priceTier: {price: 0, discountedPrice: null, currencyCode: 'EUR'}}]}));
     if (url.pathname === '/i/listings/'+uid+'/add-to-library') {
+      assert.equal(catalogChecks, 2, 'The same scope must be counted before and after the complete scan before any POST');
       assert.equal(route.request().method(), 'POST');
       assert.equal(route.request().headers()['x-csrftoken'], 'synthetic-browser-only');
       assert.ok(route.request().postData().includes(offerId));
@@ -50,9 +54,49 @@ try {
   const errors = []; dashboard.on('pageerror', error => errors.push(error.message));
   const send = async message => dashboard.evaluate(message => chrome.runtime.sendMessage(message), message);
   assert.equal((await send({type: 'FFC_STATUS'})).state.phase, 'idle');
+  await dashboard.locator('#primary-action').waitFor({state: 'visible'});
+  await dashboard.waitForFunction(() => !document.getElementById('primary-action').disabled);
+  assert.equal(await dashboard.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await dashboard.locator('#primary-label').textContent(), 'Start collecting');
+  assert.equal(await dashboard.locator('#preview').isVisible(), false, 'Screenshot must show the loaded extension, not the standalone preview');
+  assert.equal(await dashboard.locator('[data-i18n="supportProject"]').textContent(), 'Support the project');
+  assert.equal(await dashboard.locator('[data-i18n="supportProject"]').getAttribute('href'), 'https://www.paypal.com/paypalme/ussmarinesdot');
+  assert.equal(await dashboard.locator('[data-i18n="supportProject"]').getAttribute('target'), '_blank');
+  assert.equal(await dashboard.locator('[data-i18n="supportProject"]').getAttribute('rel'), 'noopener noreferrer');
+  // Both locale choices survive a page reload; a fresh profile starts in English.
+  await dashboard.locator('#locale').selectOption('fr');
+  await dashboard.reload();
+  assert.equal(await dashboard.locator('html').getAttribute('lang'), 'fr');
+  assert.equal(await dashboard.locator('#primary-label').textContent(), 'Démarrer la collecte');
+  await dashboard.locator('#locale').selectOption('en');
+  await dashboard.reload();
+  await dashboard.waitForFunction(() => !document.getElementById('primary-action').disabled);
+  assert.equal(await dashboard.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await dashboard.locator('#primary-label').textContent(), 'Start collecting');
+  const themeProof = await dashboard.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const luminance = color => rgb(color).map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
+    const checks = ['.intro p', '.choice-description', '.button-primary', '.badge', '.phase', '.stat dt', '.support-link'].map(selector => {
+      const element = document.querySelector(selector), style = getComputedStyle(element);
+      let background = element;
+      while (background.parentElement && getComputedStyle(background).backgroundColor === 'rgba(0, 0, 0, 0)') background = background.parentElement;
+      const light = luminance(style.color), dark = luminance(getComputedStyle(background).backgroundColor);
+      return { selector, ratio: (Math.max(light, dark) + .05) / (Math.min(light, dark) + .05) };
+    });
+    return { scheme: root.colorScheme, background: root.backgroundColor, checks, overflow: document.documentElement.scrollWidth > innerWidth };
+  });
+  assert.equal(themeProof.scheme, 'dark');
+  assert.equal(themeProof.background, 'rgb(16, 23, 21)');
+  assert.equal(themeProof.overflow, false);
+  for (const check of themeProof.checks) assert.ok(check.ratio >= 4.5, `${check.selector}: text contrast ${check.ratio.toFixed(2)} must be >=4.5`);
   await mkdir(join(root, 'docs/images'), {recursive: true});
   await dashboard.setViewportSize({width: 1365, height: 980});
   await dashboard.screenshot({path: join(root, 'docs/images/dashboard.png'), fullPage: true});
+  await dashboard.setViewportSize({width: 390, height: 844});
+  assert.equal(await dashboard.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await dashboard.screenshot({path: join(root, 'docs/images/dashboard-mobile.png'), fullPage: true});
+  await dashboard.setViewportSize({width: 1365, height: 980});
   const fab = await context.newPage(); await fab.goto('https://www.fab.com/sellers/Quixel%20Megascans');
   await fab.waitForLoadState('domcontentloaded');
   assert.equal((await send({type: 'FFC_START', scope: 'quixel'})).ok, true);
@@ -63,7 +107,7 @@ try {
     await new Promise(resolve => setTimeout(resolve, 250));
   }
   assert.equal(state.phase, 'complete', JSON.stringify(state));
-  assert.equal(state.confirmed, 1); assert.equal(writes, 1);
+  assert.equal(state.confirmed, 1); assert.equal(writes, 1); assert.equal(catalogChecks, 2);
   const report = (await send({type: 'FFC_EXPORT'})).report;
   assert.equal(report.records.length, 1);
   assert.equal(report.records[0].status, 'added');
@@ -85,7 +129,7 @@ try {
     const result = {uid:pending.uid,revision:(await reopened.loadMeta()).revision,conflict}; reopened.close(); return result;
   }, {uid,seller});
   assert.deepEqual(dbProof, {uid,revision:1,conflict:true});
-  console.log('PASS: real Chromium MV3 extension, mock-only complete acquisition, privacy, IndexedDB reload/index/CAS');
+  console.log('PASS: real Chromium MV3 extension, English dark screenshots, persisted FR/EN, contrast, mobile layout, mock-only complete acquisition, privacy, IndexedDB reload/index/CAS');
 } finally {
   await context?.close();
   if (!relative(scratch, profile).startsWith('..')) await rm(profile, {recursive:true,force:true});
@@ -102,15 +146,18 @@ const server = createServer(async (request,response) => {
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
-  browser=await firefox.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844}});
+  browser=await firefox.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844},locale:'en-US',colorScheme:'dark'});
+  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
   await page.goto(`http://127.0.0.1:${server.address().port}/dashboard/index.html`);
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await page.locator('#primary-label').textContent(), 'Start collecting');
   const proof=await page.evaluate(async()=>{
     await import('/core/policy.js');await import('/core/store.js');
     const store=new FFC.IndexedDbStore({name:'ffc-firefox-smoke'});await store.init();
     await store.commit({version:1},[],{expectedRevision:0});const revision=(await store.loadMeta()).revision;store.close();
-    return {revision,overflow:document.documentElement.scrollWidth>innerWidth};
+    return {revision,overflow:document.documentElement.scrollWidth>innerWidth,scheme:getComputedStyle(document.documentElement).colorScheme};
   });
-  assert.deepEqual(proof,{revision:1,overflow:false});
+  assert.deepEqual(proof,{revision:1,overflow:false,scheme:'dark'});
   await page.screenshot({path:join(scratch,'firefox-mobile.png'),fullPage:true});
   console.log('PASS: real Firefox dashboard responsive layout and native IndexedDB');
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -14,9 +14,9 @@ Fab Free Collector is a small browser extension for adding free products to your
 
 It uses your normal Fab session in the browser. There is no separate login, backend, AI service, framework, or production package dependency.
 
-![Fab Free Collector running in Chrome: French dashboard with Quixel selected, zero additions, local progress counters, and CSV/JSON export controls](docs/images/dashboard.png)
+![Fab Free Collector running in Chrome: English dashboard in dark mode with collection controls, local progress counters, and CSV/JSON exports](docs/images/dashboard.png)
 
-Real extension dashboard in an isolated Chrome profile, before starting a collection.
+Real extension dashboard in English and dark mode, captured in an isolated Chrome profile.
 
 ## What you get
 
@@ -34,13 +34,20 @@ A scan is a snapshot of the products it could reach, not proof that every free l
 
 ## Install
 
-Version **0.1.0** is a preview, packaged as source and browser-specific development archives. Check [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) for published downloads. Versions 0.x are marked as GitHub prereleases. A GitHub release is not a Chrome Web Store or Mozilla add-on listing.
+Download **`fab-free-collector-0.1.0.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
+
+| Browser | Folder to load |
+| --- | --- |
+| Chrome, Edge, Brave, Chromium | `chromium/` |
+| Firefox desktop 140+ | `firefox/manifest.json` |
+
+Version **0.1.0** is a development preview. Versions 0.x are marked as GitHub prereleases. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
 
 ### Chrome, Edge, Brave, and other Chromium browsers
 
-1. Download `fab-free-collector-0.1.0-chromium.zip` from the release and extract it to a folder you will keep.
+1. Extract the combined ZIP to a folder you will keep.
 2. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
-3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
+3. Enable **Developer mode**, choose **Load unpacked**, and select its **`chromium`** subfolder containing `manifest.json`.
 4. Open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon.
 
 These are developer-mode installation steps. Normal public Chrome installation requires Chrome Web Store distribution; the project does not claim one is available. See [compatibility](docs/compatibility.md).
@@ -49,12 +56,14 @@ These are developer-mode installation steps. Normal public Chrome installation r
 
 Use Firefox desktop **140 or later**. The manifest declares website content and website activity transmitted to Fab for the collector's core functionality; it does not send telemetry to the maintainer.
 
-1. Download and extract `fab-free-collector-0.1.0-firefox.zip`.
+1. Extract the combined ZIP.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Choose **Load Temporary Add-on**, then select the extracted `manifest.json`.
+3. Choose **Load Temporary Add-on**, then select **`firefox/manifest.json`** from the extracted archive.
 4. Open Fab, sign in, and open the collector from its extension icon.
 
 This temporary installation ends when Firefox closes. Permanent installation in standard Firefox requires a **Mozilla-signed XPI**; an unsigned GitHub ZIP is not a signed add-on. [Signing details](docs/releases.md#browser-signatures).
+
+If you prefer a smaller browser-only download, the release also provides `fab-free-collector-0.1.0-chromium.zip` and `fab-free-collector-0.1.0-firefox.zip`. Their extracted root already contains the correct `manifest.json`; load that folder or manifest directly.
 
 ## Use it
 
@@ -75,6 +84,12 @@ Cookies and CSRF values needed by Fab remain within the browser's Fab request fl
 ## Support the project
 
 If Fab Free Collector saves you time, you can support its development with a [PayPal donation](https://www.paypal.com/paypalme/ussmarinesdot). Donations are optional; all features remain available without payment.
+
+## Licence and credits
+
+Created by [ussmarines](https://github.com/ussmarines). The code is open source under the [MIT licence](LICENSE). Forks and redistributions must preserve the copyright and licence notice, including the credit to ussmarines. The `LICENSE` file is included in each browser folder of the combined ZIP and in both browser-only archives.
+
+Suggested credit for your fork: **Based on [Fab Free Collector](https://github.com/ussmarines/Fab-Free-Collector) by ussmarines.**
 
 ## Develop
 
@@ -101,6 +116,7 @@ Linux CI installs browser system dependencies with `playwright install --with-de
 The build produces:
 
 ```text
+dist/fab-free-collector-0.1.0.zip
 dist/fab-free-collector-0.1.0-chromium.zip
 dist/fab-free-collector-0.1.0-firefox.zip
 dist/SHA256SUMS
@@ -111,5 +127,7 @@ Graphify is optional contributor tooling, separate from runtime and standard CI.
 ## Project status
 
 Version 0.1.0 is a development preview. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
+
+The [validation record](docs/VALIDATION.md#dependency-and-action-versions) includes the dependency and GitHub Actions versions checked on 1 December 2026. Runtime has zero production npm dependencies; browser testing and project knowledge tools remain development-only.
 
 Independent community project, not affiliated with or endorsed by Epic Games, Fab, or Quixel. Assets remain subject to their own licences. The [MIT licence](LICENSE) covers this project's code.

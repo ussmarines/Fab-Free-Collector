@@ -15,7 +15,16 @@ npm run build
 
 Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
 
-Version 0.1.0 produces `dist/fab-free-collector-0.1.0-chromium.zip`, `dist/fab-free-collector-0.1.0-firefox.zip`, and `dist/SHA256SUMS`.
+Version 0.1.0 produces:
+
+```text
+dist/fab-free-collector-0.1.0.zip
+dist/fab-free-collector-0.1.0-chromium.zip
+dist/fab-free-collector-0.1.0-firefox.zip
+dist/SHA256SUMS
+```
+
+The combined ZIP is the recommended download. It contains `INSTALL.md`, a `chromium/` folder and a `firefox/` folder. Each browser folder has its own manifest and MIT `LICENSE` notice. The browser-only ZIPs remain available for users who need one build. The shared installation guide is authored in `docs/INSTALL.md` and copied to the combined archive root during packaging.
 
 Packages contain only selected extension files. Exclude working directories, browser data, test captures, credentials, progress databases, Brain tooling, Graphify environments, and development dependencies.
 
@@ -35,31 +44,30 @@ Actions are pinned to full commit SHAs. Dependabot proposes updates; review thei
 
 ## Verify downloaded bytes
 
-Download the ZIPs and `SHA256SUMS` from the same release. On Linux:
+Download the combined ZIP and `SHA256SUMS` from the same release. On Linux:
 
 ```sh
-sha256sum --check SHA256SUMS
+sha256sum fab-free-collector-0.1.0.zip
 ```
 
 On macOS:
 
 ```sh
-shasum -a 256 --check SHA256SUMS
+shasum -a 256 fab-free-collector-0.1.0.zip
 ```
 
 On PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.0-chromium.zip
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.0-firefox.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.0.zip
 ```
 
-Compare values with `SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
+Compare the printed hash with the entry for that exact filename in `SHA256SUMS`. For a browser-only download, substitute its filename. If all three ZIPs are present, Linux users can also run `sha256sum --check SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
 
 With a current GitHub CLI, verify provenance:
 
 ```sh
-gh attestation verify fab-free-collector-0.1.0-chromium.zip --repo ussmarines/Fab-Free-Collector
+gh attestation verify fab-free-collector-0.1.0.zip --repo ussmarines/Fab-Free-Collector
 ```
 
 Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
@@ -86,4 +94,4 @@ This project does not ship a native executable. Should that change, Windows Auth
 
 Verify secret scanning and push protection, enable Dependabot alerts when relevant, and enable private vulnerability reporting. Supported-pattern scanning does not replace checking for browser session material and private local files.
 
-Protect `main` against force pushes/deletion and require CI. CodeQL's default JavaScript setup can be enabled separately; do not claim a scan ran without its result. Browser-store signing keys and Fab sessions do not belong in PR workflows.
+`main` requires the four CI checks and is protected against force pushes and deletion, including administrator bypass. CodeQL default setup is enabled for JavaScript/TypeScript and Actions, with the extended suite and weekly analysis. Review its actual results and triage rationale in [the validation record](VALIDATION.md); configuration alone does not establish a successful scan. Browser-store signing keys and Fab sessions do not belong in PR workflows.

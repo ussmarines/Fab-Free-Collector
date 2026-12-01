@@ -42,6 +42,7 @@ const copy = {
       AUTH_OR_ACCESS_403: ['Fab refuse l’accès.', 'Ouvrez Fab et vérifiez votre session et les éventuelles demandes de vérification avant de reprendre.'],
       ACCOUNT_CHANGED: ['Le compte Fab a changé.', 'Reconnectez le compte qui a démarré cette collecte avant de reprendre.'],
       CATALOG_INCOMPLETE: ['La recherche est incomplète.', 'Aucun ajout ne démarre tant que le catalogue n’est pas vérifié. Réessayez, ou exportez le bilan avant une nouvelle recherche.'],
+      SCAN_REVALIDATION_REQUIRED: ['Le catalogue doit être revérifié.', 'Cliquez sur « Reprendre » pour relancer sa vérification complète. Les ajouts déjà confirmés et le délai demandé par Fab sont conservés.'],
       ACQUISITION_UNCONFIRMED: ['Un ajout reste non confirmé.', 'Consultez le bilan. Les ressources en erreur ne sont pas comptées comme ajoutées.'],
       STORAGE_FAILURE: ['La progression ne peut pas être enregistrée.', 'Vérifiez l’espace disponible et l’accès au stockage du navigateur, puis réessayez.'],
       STORAGE_CONFLICT: ['Une autre collecte a modifié la progression.', 'Rechargez cette page pour retrouver l’état enregistré avant de reprendre.'],
@@ -88,6 +89,7 @@ const copy = {
       AUTH_OR_ACCESS_403: ['Fab denied access.', 'Open Fab and check your session and any verification requests before resuming.'],
       ACCOUNT_CHANGED: ['The Fab account has changed.', 'Sign back in to the account that started this collection before resuming.'],
       CATALOG_INCOMPLETE: ['The search is incomplete.', 'No additions start until the catalog is verified. Try again, or export the report before a new search.'],
+      SCAN_REVALIDATION_REQUIRED: ['The catalog needs to be checked again.', 'Select “Resume” to run a complete catalog check. Confirmed additions and Fab’s requested cooldown are preserved.'],
       ACQUISITION_UNCONFIRMED: ['An addition remains unconfirmed.', 'Check the report. Resources with errors are never counted as added.'],
       STORAGE_FAILURE: ['Progress could not be saved.', 'Check available space and browser storage access, then try again.'],
       STORAGE_CONFLICT: ['Another collection changed the saved progress.', 'Reload this page to load the saved state before resuming.'],
@@ -100,8 +102,8 @@ const copy = {
   }
 };
 
-let locale = 'fr';
-try { if (typeof document !== 'undefined') locale = localStorage.getItem('ffc.locale') === 'en' ? 'en' : 'fr'; } catch { /* Optional local preference. */ }
+let locale = 'en';
+try { if (typeof document !== 'undefined') locale = localStorage.getItem('ffc.locale') === 'fr' ? 'fr' : 'en'; } catch { /* Optional local preference. */ }
 let currentState = normalizeState({});
 let busy = false;
 let exporting = false;
@@ -230,6 +232,7 @@ export function render(rawState) {
 function applyLocale() {
   document.documentElement.lang = locale;
   $('locale').value = locale;
+  $('locale').setAttribute('aria-label', t('language'));
   for (const element of document.querySelectorAll('[data-i18n]')) {
     const value = t(element.dataset.i18n);
     if (typeof value === 'string') element.textContent = value;
@@ -334,7 +337,7 @@ async function exportReport(format) {
 function initialize() {
   $('preview').hidden = hasRuntime;
   $('locale').addEventListener('change', event => {
-    locale = event.target.value === 'en' ? 'en' : 'fr';
+    locale = event.target.value === 'fr' ? 'fr' : 'en';
     try { localStorage.setItem('ffc.locale', locale); } catch { /* The interface also works without storage. */ }
     applyLocale();
   });

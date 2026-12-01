@@ -2,7 +2,7 @@
 slug: architecture
 title: "Frontières de confiance"
 role: system architecture
-updated: "2026-12-01T18:00:02"
+updated: "2026-12-01T18:33:17"
 ---
 
 # Frontières de confiance
@@ -22,3 +22,5 @@ Le collecteur indépendant pilote une machine d'état persistée. La confirmatio
 Le script isolé accepte uniquement les messages de sa propre extension et une liste fermée de chemins Fab. Il lit le CSRF uniquement pour l'en-tête d'une écriture Fab et ne l'exporte pas. L'interface utilise du texte, jamais du HTML provenant d'une fiche produit. Les exports publics excluent l'identité et l'empreinte privée du compte.
 
 Les alarmes et le stockage permettent de reprendre après la suspension MV3. Les délais Retry-After sont persistés ; pause et arrêt de l'utilisateur ne déclenchent aucune reprise automatique. La fin n'est annoncée qu'après scan vérifié et absence d'éléments non résolus.
+
+Un scan vérifié exige un total connu avant et après pagination, égal au nombre d’identifiants uniques, puis une nouvelle vérification du compte. Ces étapes sont persistées pour résister à une suspension MV3. La reprise explicite d’un scan bloqué relance le scope concerné avec une nouvelle génération d’appartenance ; elle préserve le compte, les délais et les acquisitions confirmées. Les éléments absents du catalogue revalidé ne sont pas acquis.
