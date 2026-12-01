@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCsv, describeError, formatDuration, normalizeState, primaryCommand } from '../extension/dashboard/app.js';
+import { createCsv, describeError, formatDuration, normalizeState, primaryCommand, progressCopy } from '../extension/dashboard/app.js';
 
 test('a ten-minute Fab cooldown remains readable and never displays negative time', () => {
   assert.equal(formatDuration(600000), '10:00');
@@ -57,5 +57,16 @@ test('real engine errors have localized recovery guidance, while unknown server 
     assert.notDeepEqual(describeError('FAB_TAB_REFRESH_REQUIRED', language), describeError('FAB_TAB_REQUIRED', language));
     assert.match(describeError('FAB_TAB_REFRESH_REQUIRED', language)[1], /manuellement|manually/);
     assert.match(describeError('SCAN_REVALIDATION_REQUIRED', language)[1], /Reprendre|Resume/);
+  }
+});
+
+test('a completed run with skipped resources directs users to review the report without claiming every resource was added', () => {
+  for (const language of ['fr', 'en']) {
+    const mixed = progressCopy({ phase: 'complete', confirmed: 1, skipped: 1 }, language);
+    const allAdded = progressCopy({ phase: 'complete', confirmed: 2, skipped: 0 }, language);
+    assert.notEqual(mixed.title, allAdded.title);
+    assert.match(mixed.title, /ignorées|skipped/);
+    assert.match(mixed.description, /bilan|report/);
+    assert.match(mixed.description, /Fab/);
   }
 });

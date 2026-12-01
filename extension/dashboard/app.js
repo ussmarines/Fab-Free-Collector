@@ -20,6 +20,8 @@ const copy = {
     retry: 'Réessayer', fabPause: 'Pause demandée par Fab', noSearch: 'Aucune recherche lancée', scanned: 'ressources examinées', processed: 'traitées',
     updated: 'Mis à jour à', resumeAt: 'Reprise au plus tôt à', waitingNow: 'Le délai est écoulé. Vérification en cours…',
     exportsSuccess: 'Bilan exporté.', exportEmpty: 'Le bilan ne contient encore aucune ressource.', failed: 'ressource(s) en erreur. Consultez le bilan exporté.',
+    skippedHelp: 'Les ressources ignorées n’ont pas été ajoutées. Exportez le bilan pour consulter chaque raison. Les packs nécessitent le parcours propre au site Fab.',
+    completeWithSkippedTitle: 'Collecte terminée, ressources ignorées.', completeWithSkippedDescription: 'Le traitement automatique est terminé. Consultez les exclusions du bilan avant de terminer les éventuelles étapes sur Fab.',
     unknownError: 'La collecte a rencontré un problème.', unknownHelp: 'Consultez le bilan, puis relancez une recherche si nécessaire.',
     connectionError: 'Impossible de joindre l’extension. Rechargez cette page ou réessayez.',
     phases: { idle: 'Prête', scanning: 'Recherche', collecting: 'En cours', paused: 'En pause', waiting: 'Délai Fab', complete: 'Terminée', error: 'À vérifier', stopped: 'Arrêtée' },
@@ -68,6 +70,8 @@ const copy = {
     retry: 'Try again', fabPause: 'Fab requested a pause', noSearch: 'No search started', scanned: 'resources checked', processed: 'processed', updated: 'Updated at',
     resumeAt: 'Resumes no earlier than', waitingNow: 'The wait is over. Checking status…', exportsSuccess: 'Report exported.', exportEmpty: 'The report has no resources yet.',
     failed: 'resource(s) need attention. See the exported report.', unknownError: 'Collection encountered a problem.', unknownHelp: 'Check the report, then run a new search if needed.',
+    skippedHelp: 'Skipped resources were not added. Export the report to review each reason. Bundles require Fab’s own site flow.',
+    completeWithSkippedTitle: 'Run finished with skipped resources.', completeWithSkippedDescription: 'Automatic processing has ended. Review the skipped resources in the report before completing any steps on Fab.',
     connectionError: 'Could not reach the extension. Reload this page or try again.',
     phases: { idle: 'Ready', scanning: 'Searching', collecting: 'Collecting', paused: 'Paused', waiting: 'Fab cooldown', complete: 'Complete', error: 'Needs attention', stopped: 'Stopped' },
     titles: { idle: 'Ready when you are.', scanning: 'Finding free resources…', collecting: 'Growing your library.', paused: 'At your own pace.', waiting: 'Taking a short break.', complete: 'Collection complete.', error: 'Something needs checking.', stopped: 'Collection stopped.' },
@@ -130,6 +134,16 @@ export function primaryCommand(state) {
   return 'FFC_START';
 }
 
+export function progressCopy(state, language = locale) {
+  const dictionary = copy[language === 'en' ? 'en' : 'fr'];
+  if (state.phase === 'complete' && state.skipped > 0) return {
+    title: dictionary.completeWithSkippedTitle,
+    description: dictionary.completeWithSkippedDescription
+  };
+  return { title: dictionary.titles[state.phase] ?? dictionary.titles.idle,
+    description: dictionary.descriptions[state.phase] ?? dictionary.descriptions.idle };
+}
+
 export function formatDuration(milliseconds) {
   const seconds = Math.max(0, Math.ceil((Number(milliseconds) || 0) / 1000));
   const minutes = Math.floor(seconds / 60);
@@ -188,8 +202,9 @@ export function render(rawState) {
   const percent = state.total ? Math.min(100, Math.floor(processed / state.total * 100)) : 0;
   $('phase').textContent = copy[locale].phases[phase];
   $('phase').dataset.tone = phase === 'error' ? 'error' : phase === 'waiting' || phase === 'paused' ? 'waiting' : active || phase === 'complete' ? 'active' : 'neutral';
-  $('status-title').textContent = copy[locale].titles[phase];
-  $('status-description').textContent = copy[locale].descriptions[phase];
+  const progressText = progressCopy(state);
+  $('status-title').textContent = progressText.title;
+  $('status-description').textContent = progressText.description;
   $('percentage').textContent = `${number(percent)} %`;
   $('percentage').hidden = phase === 'scanning';
   if (phase === 'scanning') $('progress').removeAttribute('value');
@@ -202,6 +217,8 @@ export function render(rawState) {
   $('already-owned').textContent = number(state.alreadyOwned);
   $('pending').textContent = number(state.pending);
   $('skipped').textContent = number(state.skipped);
+  $('skipped-note').hidden = !state.skipped;
+  $('skipped-note').textContent = t('skippedHelp');
   $('failed-note').hidden = !state.failed;
   $('failed-note').textContent = `${number(state.failed)} ${t('failed')}`;
   $('primary-label').textContent = busy ? t('busy') : active ? t('pause') : resumable ? t('resume') : ['complete', 'stopped'].includes(phase) ? t('restart') : t('start');
