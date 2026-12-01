@@ -1,0 +1,24 @@
+{
+  "name": "fab-free-collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small, local-first browser extension for collecting free Fab assets.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node tools/check.mjs",
+    "build": "node tools/build.mjs",
+    "test:browser": "node tools/browser-smoke.mjs",
+    "ai:graph": "node tools/graph.mjs",
+    "ai:check": "node tools/graph.mjs --check",
+    "brain:check": "node tools/brain.mjs lint-links"
+  },
+  "devDependencies": {
+    "@mindmux/brain-md": "0.4.2",
+    "playwright": "1.65.1"
+  }
+}

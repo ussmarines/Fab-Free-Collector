@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Fab Free Collector",
+  "version": "0.1.0",
+  "description": "Collect free Fab assets with local progress, resumable runs and respectful request limits.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://www.fab.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["core/policy.js", "core/store.js", "core/collector.js", "background.js"]
+  },
+  "action": {
+    "default_title": "Fab Free Collector"
+  },
+  "options_ui": { "page": "dashboard/index.html", "open_in_tab": true },
+  "content_scripts": [{
+    "matches": ["https://www.fab.com/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self'; form-action 'none'"
+  },
+  "minimum_chrome_version": "121",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "fab-free-collector@ussmarines.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["websiteContent", "websiteActivity"] }
+    },
+    "gecko_android": { "strict_min_version": "142.0" }
+  }
+}

@@ -1,0 +1,217 @@
+(function (root) {
+  'use strict';
+  const FFC = root.FFC, P = FFC.policy;
+  const clone = value => structuredClone(value);
+  const CATEGORIES = ['pending', 'verifying', 'added', 'alreadyOwned', 'skipped', 'failed'];
+  class YieldTick extends Error {}
+  class Collector {
+    constructor({transport, store = new FFC.IndexedDbStore(), now = Date.now, intervalMs = 350, wait = ms => new Promise(resolve => setTimeout(resolve, ms))} = {}) {
+      if (!transport || typeof transport.request !== 'function') throw P.fail('TRANSPORT_REQUIRED');
+      this.transport = transport; this.store = store; this.now = now; this.wait = wait;
+      this.interval = Math.max(250, Number.isFinite(intervalMs) ? intervalMs : 350);
+      this.meta = null; this._tail = Promise.resolve(); this._halt = false;
+    }
+    _serial(fn) { const result = this._tail.then(fn); this._tail = result.catch(() => {}); return result; }
+    async init() {
+      return this._serial(async () => {
+        await this.store.init(); this.meta = await this.store.loadMeta();
+        if (!this.meta) await this._save(this._initial());
+        if (this.meta.version !== 1) throw P.fail('CHECKPOINT_VERSION');
+        return this.status();
+      });
+    }
+    _initial() {return {version: 1, revision: 0, state: 'idle', scope: null, step: 'idle', error: null, scans: [], scanIndex: 0,
+      accountGuard: null, current: null, batch: [], batchQueue: [], nextRequestAt: 0, cooldownUntil: 0, intervalMs: this.interval,
+      requests: 0, rateLimits: 0, counts: Object.fromEntries(['total', ...CATEGORIES].map(k => [k, 0]))};}
+    async _save(meta, records = [], clear = false) {
+      const draft = clone(meta), previous = clear ? [] : await this.store.getMany(records.map(r => r.uid));
+      records.forEach((record, index) => {
+        const old = previous[index];
+        if (!old) draft.counts.total++;
+        else draft.counts[old.status]--;
+        draft.counts[record.status]++;
+      });
+      this.meta = await this.store.commit(draft, records, {clear, expectedRevision: this.meta?.revision || 0});
+    }
+    async start(scope = 'quixel') {
+      return this._serial(async () => {
+        if (!['quixel', 'all'].includes(scope)) throw P.fail('SCOPE_INVALID');
+        if (!this.meta) throw P.fail('INIT_REQUIRED');
+        if (this.meta.state === 'running' || this.meta.counts.verifying) throw P.fail('RUN_EXISTS');
+        const meta = this._initial(); meta.scope = scope; meta.state = 'running'; meta.step = 'initial-auth';
+        meta.accountGuard = this.meta.accountGuard; meta.cooldownUntil = this.meta.cooldownUntil;
+        meta.intervalMs = Math.max(this.interval, this.meta.intervalMs || this.interval);
+        meta.nextRequestAt = this.meta.nextRequestAt; meta.startedAt = this.now();
+        meta.scans = (scope === 'all' ? ['quixel', 'all'] : ['quixel']).map(value => ({scope: value, expected: null, pages: 0, unique: 0, complete: false, cursor: null, cursors: []}));
+        this._halt = false; await this._save(meta, [], true); return this.status();
+      });
+    }
+    async pause() { this._halt = true; return this._serial(async () => {if (this.meta.state === 'running') await this._save({...this.meta, state: 'paused'}); return this.status();}); }
+    async stop() { this._halt = true; return this._serial(async () => {await this._save({...this.meta, state: 'stopped'}); return this.status();}); }
+    async resume() { return this._serial(async () => {
+      if (!['paused', 'stopped', 'blocked'].includes(this.meta.state) || this.meta.step === 'idle') throw P.fail('NOT_RESUMABLE');
+      this._halt = false; await this._save({...this.meta, state: 'running', error: null}); return this.status();
+    }); }
+    status() {
+      if (!this.meta) return {state: 'idle', initialized: false};
+      const m = this.meta;
+      return {initialized: true, state: m.state, phase: m.step.includes('scan') || m.step === 'summary' || m.step === 'catalog' ? 'scan' : m.step.includes('confirm') ? 'verify' : m.step.includes('auth') ? 'auth' : m.step,
+        scope: m.scope, nextRunAt: Math.max(m.nextRequestAt || 0, m.cooldownUntil || 0), cooldownUntil: m.cooldownUntil || 0,
+        error: m.error, counts: clone(m.counts), requests: m.requests, rateLimits: m.rateLimits,
+        scans: m.scans.map(({scope, expected, pages, unique, complete}) => ({scope, expected, pages, unique, complete})),
+        current: m.current ? {uid: m.current.uid, title: m.current.title, status: m.current.status} : null};
+    }
+    async exportReport() { return this._serial(async () => ({version: 1, exportedAt: new Date(this.now()).toISOString(), status: this.status(), records: (await this.store.list()).map(r => {
+      const {uid, title, seller, status, reason, license, currency, verifiedAt} = r;
+      return {uid, title, seller, url: 'https://www.fab.com/listings/' + uid, status, ...(reason ? {reason} : {}), ...(license ? {license} : {}), ...(currency ? {currency} : {}), ...(verifiedAt ? {verifiedAt} : {}), ...(status === 'added' ? {price: 0} : {})};
+    })})); }
+    async _request(path, {method = 'GET', offerId, inline = false} = {}) {
+      if (this._halt) throw new YieldTick();
+      if (!P.validRequest({path, method, offerId})) throw P.fail('ENDPOINT_BLOCKED');
+      if (this.now() < this.meta.cooldownUntil) throw new YieldTick();
+      const delay = this.meta.nextRequestAt - this.now();
+      if (delay > 0) {if (!inline || delay > 5000) throw new YieldTick(); await this.wait(delay);}
+      if (this._halt || this.now() < this.meta.cooldownUntil) throw new YieldTick();
+      await this._save({...this.meta, requests: this.meta.requests + 1, nextRequestAt: this.now() + this.meta.intervalMs});
+      let response;
+      try { response = await this.transport.request({path, method, ...(offerId ? {offerId} : {})}); }
+      catch (_) {throw P.fail(method === 'POST' ? 'WRITE_UNCERTAIN' : 'NETWORK_ERROR');}
+      if (!response || !Number.isInteger(response.status)) throw P.fail(method === 'POST' ? 'WRITE_UNCERTAIN' : 'RESPONSE_SCHEMA');
+      if (response.status === 401 || response.status === 403) throw P.fail('AUTH_OR_ACCESS_' + response.status);
+      if (response.status === 429 || (method === 'GET' && response.status === 503)) {
+        await this._save({...this.meta, cooldownUntil: Math.max(this.meta.cooldownUntil, P.retryAfter(response.retryAfter, this.now())), rateLimits: this.meta.rateLimits + 1, intervalMs: Math.min(3000, this.meta.intervalMs * 2)});
+        throw new YieldTick();
+      }
+      if (response.status < 200 || response.status >= 300) throw P.fail(method === 'POST' && response.status >= 500 ? 'WRITE_UNCERTAIN' : 'HTTP_' + response.status);
+      return response.json;
+    }
+    async _account(inline = false) {
+      const value = await this._request('/i/users/me', {inline});
+      if (value?.isAnonymous === true) throw P.fail('SIGN_IN_REQUIRED');
+      if (typeof value?.uid !== 'string' || !/^[\w-]{1,128}$/.test(value.uid) || ['anonymous', 'null', 'undefined'].includes(value.uid.toLowerCase())) throw P.fail('ACCOUNT_SCHEMA');
+      const bytes = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(value.uid));
+      const guard = Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
+      if (this.meta.accountGuard && this.meta.accountGuard !== guard) throw P.fail('ACCOUNT_CHANGED');
+      if (!this.meta.accountGuard) await this._save({...this.meta, accountGuard: guard});
+      return this.now();
+    }
+    _query(scan, extra = {}) {
+      const params = new URLSearchParams({is_free: '1', sort_by: '-firstPublishedAt', ...extra});
+      if (scan.scope === 'quixel') params.set('seller', 'Quixel Megascans');
+      return '/i/listings/search?' + params;
+    }
+    async _scanPage() {
+      const index = this.meta.scanIndex, scan = this.meta.scans[index];
+      const data = P.page(await this._request(this._query(scan, scan.cursor ? {cursor: scan.cursor} : {})), scan.scope);
+      if (data.next && scan.cursors.includes(data.next)) throw P.fail('CURSOR_LOOP');
+      const ids = [...new Set(data.items.map(r => r.uid))], old = await this.store.getMany(ids), byId = new Map(data.items.map(r => [r.uid, r]));
+      const draft = clone(this.meta), current = draft.scans[index];
+      const records = ids.map((uid, i) => {
+        const row = byId.get(uid), record = old[i] || {uid, seller: row.user.uid, title: P.clean(row.title), status: 'pending', priority: row.user.uid === P.QU ? 0 : 1, seen: []};
+        if (record.seller !== row.user.uid) throw P.fail('SELLER_CHANGED');
+        if (!record.seen.includes(scan.scope)) {record.seen.push(scan.scope); current.unique++;}
+        return record;
+      });
+      current.pages++; current.cursor = data.next;
+      let scanError = data.next !== null && current.unique === scan.unique ? 'CATALOG_NO_PROGRESS' : null;
+      if (data.next) current.cursors.push(data.next);
+      if (current.unique > current.expected) scanError = 'SCAN_TOTAL_CHANGED';
+      if (data.next === null) {
+        if (current.unique !== current.expected) scanError = 'INCOMPLETE_SCAN';
+        if (!scanError) {
+          current.complete = true; current.cursors = [];
+          draft.scanIndex++;
+          draft.step = draft.scanIndex < draft.scans.length ? 'scan-auth' : 'select';
+        }
+      }
+      await this._save(draft, records);
+      if (scanError) throw P.fail(scanError);
+    }
+    async _finishCurrent(status, extra = {}) {
+      const record = {...this.meta.current, ...extra, status};
+      delete record.offer; delete record.offerAt;
+      const queue = [...this.meta.batchQueue], next = queue.length ? await this.store.get(queue.shift()) : null;
+      await this._save({...this.meta, current: next || null, batchQueue: queue, step: next ? 'detail' : 'select', observedOwned: null}, [record]);
+    }
+    async _write() {
+      let record = this.meta.current;
+      if (this.now() - record.offerAt > 10000) {
+        const detail = await this._request('/i/listings/' + record.uid, {inline: true});
+        const offer = P.freeOffer(detail, record);
+        if (!offer) {await this._finishCurrent('skipped', {reason: 'NO_FREE_OFFER'}); return;}
+        record = {...record, offer, offerAt: this.now(), license: offer.slug || '', currency: P.clean(offer.priceTier.currencyCode)};
+        await this._save({...this.meta, current: record}, [record]);
+      }
+      const accountAt = await this._account(true);
+      const delay = Math.max(0, this.meta.nextRequestAt - this.now());
+      if (delay) await this.wait(delay);
+      if (this._halt || this.now() < this.meta.cooldownUntil) throw new YieldTick();
+      if (this.now() - accountAt > 10000 || this.now() - record.offerAt > 10000) throw P.fail('VALIDATION_EXPIRED');
+      record = {...record, status: 'verifying', attempts: (record.attempts || 0) + 1};
+      // Commit uncertainty BEFORE sending. A suspended worker must read ownership instead of repeating a POST.
+      await this._save({...this.meta, current: record, step: 'confirm-auth-before'}, [record]);
+      try {await this._request('/i/listings/' + record.uid + '/add-to-library', {method: 'POST', offerId: record.offer.offerId, inline: true});}
+      catch (error) {if (!(error instanceof YieldTick) && error.code !== 'WRITE_UNCERTAIN') throw error;}
+    }
+    async tick() {
+      return this._serial(async () => {
+        if (!this.meta) throw P.fail('INIT_REQUIRED');
+        if (this.meta.state !== 'running' || this._halt || this.now() < Math.max(this.meta.cooldownUntil, this.meta.nextRequestAt)) return this.status();
+        try {
+          const step = this.meta.step;
+          if (['initial-auth', 'scan-auth'].includes(step)) {await this._account(); await this._save({...this.meta, step: 'summary'});}
+          else if (step === 'summary') {
+            const draft = clone(this.meta), scan = draft.scans[draft.scanIndex];
+            scan.expected = P.total(await this._request(this._query(scan, {count: '0', aggregate_on: 'listing_type'})));
+            await this._save({...draft, ...{revision: this.meta.revision, requests: this.meta.requests, nextRequestAt: this.meta.nextRequestAt, accountGuard: this.meta.accountGuard}, step: 'catalog'});
+          } else if (step === 'catalog') await this._scanPage();
+          else if (step === 'select') {
+            const records = await this.store.pendingBatch(24);
+            if (records.length) await this._save({...this.meta, current: records[0], batch: records, step: 'claim-auth-before'});
+            else if (this.meta.counts.pending || this.meta.counts.verifying || this.meta.counts.failed || this.meta.scans.some(s => !s.complete)) throw P.fail('UNRESOLVED_ITEMS');
+            else await this._save({...this.meta, state: 'completed', step: 'completed', finishedAt: this.now()});
+          } else if (step === 'claim-auth-before') {await this._account(); await this._save({...this.meta, step: 'state-before'});}
+          else if (step === 'state-before') {
+            const batch = this.meta.batch, params = new URLSearchParams();
+            for (const record of batch) params.append('listing_ids', record.uid);
+            const rows = await this._request('/i/users/me/listings-states?' + params);
+            if (!Array.isArray(rows) || rows.length !== batch.length) throw P.fail('BATCH_OWNERSHIP_SCHEMA');
+            const expected = new Set(batch.map(r => r.uid)), seen = new Set(), owned = [];
+            for (const row of rows) {
+              if (!expected.has(row?.uid) || seen.has(row.uid)) throw P.fail('BATCH_OWNERSHIP_SCHEMA');
+              seen.add(row.uid); if (P.ownership(row, row.uid)) owned.push(row.uid);
+            }
+            await this._save({...this.meta, observedOwned: owned, step: 'claim-auth-after'});
+          } else if (step === 'claim-auth-after') {
+            await this._account();
+            const owned = new Set(this.meta.observedOwned), records = this.meta.batch.filter(r => owned.has(r.uid)).map(r => ({...r, status: 'alreadyOwned'}));
+            const remaining = this.meta.batch.filter(r => !owned.has(r.uid));
+            await this._save({...this.meta, batch: [], current: remaining[0] || null, batchQueue: remaining.slice(1).map(r => r.uid), step: remaining.length ? 'detail' : 'select', observedOwned: null}, records);
+          } else if (step === 'detail') {
+            const record = this.meta.current, detail = await this._request('/i/listings/' + record.uid), offer = P.freeOffer(detail, record);
+            if (!offer) await this._finishCurrent('skipped', {reason: 'NO_FREE_OFFER'});
+            else {const updated = {...record, offer, offerAt: this.now(), license: offer.slug || '', currency: P.clean(offer.priceTier.currencyCode)}; await this._save({...this.meta, current: updated, step: 'write'}, [updated]);}
+          } else if (step === 'write') await this._write();
+          else if (step === 'confirm-auth-before') {await this._account(); await this._save({...this.meta, step: 'confirm'});}
+          else if (step === 'confirm') {
+            const record = this.meta.current, value = await this._request('/i/users/me/listings-states/' + record.uid);
+            await this._save({...this.meta, observedOwned: P.ownership(value, record.uid), step: 'confirm-auth-after'});
+          } else if (step === 'confirm-auth-after') {
+            await this._account();
+            if (this.meta.observedOwned) await this._finishCurrent('added', {verifiedAt: new Date(this.now()).toISOString()});
+            else if ((this.meta.current.attempts || 0) >= 3) {await this._finishCurrent('failed', {reason: 'ACQUISITION_UNCONFIRMED'}); throw P.fail('ACQUISITION_UNCONFIRMED');}
+            else await this._finishCurrent('pending');
+          } else throw P.fail('CHECKPOINT_STEP');
+        } catch (error) {
+          if (!(error instanceof YieldTick)) {
+            const code = error?.code && /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'INTERNAL_ERROR';
+            try {await this._save({...this.meta, state: 'blocked', error: code});}
+            catch (_) {this.meta = {...this.meta, state: 'blocked', error: code.startsWith('STORAGE_') ? code : 'STORAGE_FAILURE'};}
+          }
+        }
+        return this.status();
+      });
+    }
+  }
+  FFC.Collector = Collector;
+})(globalThis);

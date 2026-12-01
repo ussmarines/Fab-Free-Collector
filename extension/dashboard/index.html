@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Fab Free Collector</title>
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace" data-i18n="skip">Aller à la collecte</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Fab Free Collector">
+        <img src="../icons/icon.svg" width="40" height="40" alt="">
+        <span>Fab Free <strong>Collector</strong></span>
+      </a>
+      <div class="topbar-actions">
+        <label class="locale-label" for="locale" data-i18n="language">Langue</label>
+        <select id="locale" aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option></select>
+        <button id="open-fab" class="button button-quiet" type="button"><span data-i18n="openFab">Ouvrir Fab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9M19 14v5H5V5h5"/></svg></button>
+      </div>
+    </header>
+
+    <main id="workspace" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title" data-i18n="title">Votre prochaine collection<br>commence ici.</h1>
+        <p data-i18n="intro">Retrouvez les ressources gratuites de Fab et ajoutez-les à votre bibliothèque, à votre rythme.</p>
+      </section>
+
+      <div id="preview" class="notice notice-preview" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg><p data-i18n="preview">Aperçu de l’interface seulement. Chargez l’extension dans votre navigateur pour démarrer une collecte.</p></div>
+      <div id="connection-error" class="notice notice-error" role="alert" hidden><p id="connection-message"></p><button id="retry" class="text-button" type="button" data-i18n="retry">Réessayer</button></div>
+
+      <div class="workspace-grid">
+        <section class="selection-panel" aria-labelledby="selection-title">
+          <h2 id="selection-title" data-i18n="selectionTitle">Que souhaitez-vous récupérer ?</h2>
+          <fieldset id="scope-fieldset">
+            <legend class="sr-only" data-i18n="scopeLegend">Ressources à rechercher</legend>
+            <label class="scope-choice">
+              <input type="radio" name="scope" value="quixel" checked>
+              <span class="choice-content"><span class="choice-title">Quixel <span class="badge" data-i18n="priority">Prioritaire</span></span><span class="choice-description" data-i18n="quixelDescription">Les ressources Quixel proposées gratuitement sur Fab.</span></span>
+            </label>
+            <label class="scope-choice">
+              <input type="radio" name="scope" value="all">
+              <span class="choice-content"><span class="choice-title" data-i18n="allTitle">Tous les gratuits</span><span class="choice-description" data-i18n="allDescription">Toutes les ressources à 0, avec Quixel en premier.</span></span>
+            </label>
+          </fieldset>
+          <div class="session-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><p data-i18n="sessionNote">Utilise votre session Fab dans ce navigateur. Connectez-vous sur Fab avant de démarrer.</p></div>
+          <p class="price-note" data-i18n="priceNote">Uniquement les offres dont le prix est 0. Aucun achat payant.</p>
+          <div class="actions">
+            <button id="primary-action" class="button button-primary" type="button" disabled><span id="primary-label">Démarrer la collecte</span><svg id="primary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button id="stop" class="button button-stop" type="button" hidden data-i18n="stop">Arrêter</button>
+          </div>
+          <p id="action-hint" class="action-hint" data-i18n="startHint">La collecte commence uniquement à votre demande.</p>
+          <button id="new-search" class="text-button new-search" type="button" hidden data-i18n="restart">Nouvelle recherche</button>
+        </section>
+
+        <section class="progress-panel" aria-labelledby="progress-title">
+          <div class="panel-heading"><h2 id="progress-title" data-i18n="progressTitle">Votre collecte</h2><span id="phase" class="phase" data-tone="neutral">Prête</span></div>
+          <div class="progress-heading"><h3 id="status-title">Tout est prêt.</h3><span id="percentage" class="percentage" aria-hidden="true">0 %</span></div>
+          <p id="status-description" class="status-description">Choisissez vos ressources, puis démarrez la recherche.</p>
+          <label class="sr-only" for="progress" data-i18n="progressLabel">Progression de la collecte</label>
+          <progress id="progress" max="100" value="0">0 %</progress>
+          <div class="progress-meta"><span id="progress-detail">Aucune recherche lancée</span><span id="updated"></span></div>
+          <div id="countdown-panel" class="countdown-panel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><p id="countdown-title" data-i18n="fabPause">Pause demandée par Fab</p><p id="countdown"></p><p id="resume-at"></p></div></div>
+          <div id="state-error" class="state-error" role="alert" hidden><strong id="error-title"></strong><p id="error-description"></p></div>
+          <dl class="stats">
+            <div class="stat stat-confirmed"><dt data-i18n="confirmed">Ajouts confirmés</dt><dd id="confirmed">0</dd></div>
+            <div class="stat"><dt data-i18n="owned">Déjà possédés</dt><dd id="already-owned">0</dd></div>
+            <div class="stat"><dt data-i18n="pending">À traiter</dt><dd id="pending">0</dd></div>
+            <div class="stat"><dt data-i18n="skipped">Ignorés</dt><dd id="skipped">0</dd></div>
+          </dl>
+          <p id="failed-note" class="failed-note" hidden></p>
+          <p id="status-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+      </div>
+
+      <section class="report-panel" aria-labelledby="report-title">
+        <div><h2 id="report-title" data-i18n="reportTitle">Gardez une trace.</h2><p data-i18n="reportDescription">Exportez le bilan disponible, même pendant une collecte.</p></div>
+        <div class="export-actions"><button id="export-csv" class="button button-secondary" type="button" disabled>CSV<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg></button><button id="export-json" class="button button-secondary" type="button" disabled>JSON<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg></button></div>
+      </section>
+      <p id="export-feedback" class="export-feedback" role="status" aria-live="polite"></p>
+    </main>
+    <footer><p data-i18n="privacy">Votre progression reste dans ce navigateur. Aucun identifiant à saisir ici.</p><div class="footer-meta"><p data-i18n="independent">Outil indépendant, non affilié à Fab, Epic Games ou Quixel.</p><a class="support-link" href="https://www.paypal.com/paypalme/ussmarinesdot" target="_blank" rel="noopener noreferrer" data-i18n="supportProject">Soutenir le projet</a></div></footer>
+  </div>
+</body>
+</html>

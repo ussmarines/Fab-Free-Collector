@@ -1,0 +1,89 @@
+# Releases and verification
+
+## Build locally
+
+Use Node.js 24 from the repository root:
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run check
+npm run ai:check
+npm run brain:check
+npm run build
+```
+
+Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
+
+Version 0.1.0 produces `dist/fab-free-collector-0.1.0-chromium.zip`, `dist/fab-free-collector-0.1.0-firefox.zip`, and `dist/SHA256SUMS`.
+
+Packages contain only selected extension files. Exclude working directories, browser data, test captures, credentials, progress databases, Brain tooling, Graphify environments, and development dependencies.
+
+## Publish a version
+
+1. Update package and manifest versions, changelog, and installation documentation together.
+2. Run affected checks and review the exact archive contents.
+3. Merge reviewed source into `main` and verify CI on that commit.
+4. Create and push a matching `vX.Y.Z` tag pointing at the reviewed main commit.
+5. Inspect the release workflow and assets before announcing the release.
+
+The workflow checks tag/package version agreement and requires the tagged commit to belong to `main`. It builds archives and runs browser fixture tests before generating GitHub attestations and publishing ZIPs and checksums with a job-scoped token. A failed browser check prevents attestation and publication. PR CI has read-only repository permissions and no Fab account session.
+
+Versions `v0.*`, including `v0.1.0`, are published with GitHub's prerelease flag. These development archives are previews, independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
+
+Actions are pinned to full commit SHAs. Dependabot proposes updates; review their source and changes before merging.
+
+## Verify downloaded bytes
+
+Download the ZIPs and `SHA256SUMS` from the same release. On Linux:
+
+```sh
+sha256sum --check SHA256SUMS
+```
+
+On macOS:
+
+```sh
+shasum -a 256 --check SHA256SUMS
+```
+
+On PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.0-chromium.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.0-firefox.zip
+```
+
+Compare values with `SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
+
+With a current GitHub CLI, verify provenance:
+
+```sh
+gh attestation verify fab-free-collector-0.1.0-chromium.zip --repo ussmarines/Fab-Free-Collector
+```
+
+Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
+
+## Browser signatures
+
+Mozilla signing is separate from GitHub checksums and attestations. Standard Firefox requires a signed XPI for permanent installation. A maintainer can submit for a public AMO listing or obtain an unlisted signature for self-distribution, with an appropriate Mozilla account and adherence to add-on policies. An unsigned ZIP must not be labelled signed. [Mozilla documentation](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
+
+Before a Mozilla submission, lint the built Firefox folder with the reviewed official tool. This optional maintainer command uses npm's package cache rather than installing a global executable:
+
+```sh
+npx --yes --package web-ext@10.8.0 --ignore-scripts web-ext lint --source-dir dist/firefox --output json
+```
+
+Review warnings as well as errors. A clean lint result does not establish a successful Firefox installation or Mozilla signing review. The manifest requires Firefox desktop 140 and sets Android metadata to 142 for the built-in data-consent display. Android metadata does not establish tested mobile support.
+
+The Firefox manifest declares `websiteContent` and `websiteActivity` for requests and library interactions sent to Fab. This is separate from telemetry: the project has no telemetry service and the maintainer does not receive session credentials. Recheck the declaration against the actual data flow before an AMO submission. Lint does not certify compliance with Mozilla's policies. [Mozilla consent documentation](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).
+
+Chrome Web Store publication is a separate step. The Chromium ZIP is for extracted, developer-mode installation until a real store listing exists. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
+
+This project does not ship a native executable. Should that change, Windows Authenticode and macOS Developer ID/notarization require their own release design. GitHub attestations do not satisfy OS requirements. [Microsoft signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options), [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
+
+## Repository security settings
+
+Verify secret scanning and push protection, enable Dependabot alerts when relevant, and enable private vulnerability reporting. Supported-pattern scanning does not replace checking for browser session material and private local files.
+
+Protect `main` against force pushes/deletion and require CI. CodeQL's default JavaScript setup can be enabled separately; do not claim a scan ran without its result. Browser-store signing keys and Fab sessions do not belong in PR workflows.

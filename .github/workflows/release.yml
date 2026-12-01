@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish verified archives
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install locked development dependencies
+        run: npm ci --ignore-scripts
+      - name: Require matching version and reviewed main history
+        shell: bash
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('package.json', 'utf8')); if (process.env.RELEASE_TAG !== 'v' + p.version || !/^v\d+\.\d+\.\d+$/.test(process.env.RELEASE_TAG)) throw new Error('Release tag must match the stable package version');"
+          git merge-base --is-ancestor HEAD origin/main
+      - name: Run unit tests
+        run: npm test
+      - name: Check source, permissions, and secret boundaries
+        run: npm run check
+      - name: Check contributor tooling contracts
+        run: npm run ai:check
+      - name: Check project knowledge
+        run: npm run brain:check
+      - name: Build browser archives and checksums
+        run: npm run build
+      - name: Install fixture browsers
+        run: npx --no-install playwright install --with-deps chromium firefox
+      - name: Exercise browser fixtures before publication
+        run: npm run test:browser
+      - name: Attest browser archive provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/*.zip
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          release_args=()
+          if [[ "$RELEASE_TAG" == v0.* ]]; then
+            release_args+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS --verify-tag --title "Fab Free Collector $RELEASE_TAG" --generate-notes "${release_args[@]}"

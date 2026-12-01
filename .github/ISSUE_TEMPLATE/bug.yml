@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible collector problem without account data.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste cookies, tokens, CSRF values, authentication headers, HAR files, browser profiles, or account screenshots. Use public product links and redacted descriptions only. Security vulnerabilities follow SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Edge, Brave, Firefox, Other desktop Chromium]
+    validations:
+      required: true
+  - type: input
+    id: browser-version
+    attributes:
+      label: Browser version
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, Linux, macOS]
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Collector scope
+      options: [Quixel Megascans, All free products, Installation or dashboard]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and expected result
+      description: Describe actions and results without account data or raw request/response dumps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed credentials, account identifiers, network captures, and private screenshots from this report.
+          required: true

@@ -1,0 +1,42 @@
+# Architecture
+
+Fab Free Collector 0.1.0 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
+
+## Components
+
+| Component | Responsibility |
+| --- | --- |
+| `extension/dashboard/index.html` | User-facing scope, scan, progress, and collection controls. |
+| Background context | Coordinates durable work and scheduled continuation. Chromium MV3 may suspend it between events. |
+| Fab content bridge | Performs narrow Fab interactions through the existing page session. |
+| Collection core | Validates free offers, tracks candidates, and determines rate-limit waits. |
+| IndexedDB | Persists progress independently of the worker's lifetime. |
+
+Browser-specific manifests declare Fab host access and `storage`/`alarms` permissions. Packaging selects the correct manifest.
+
+## Collection flow
+
+```mermaid
+flowchart LR
+  A[Choose scope and start] --> B[Scan catalogue]
+  B --> C[Persist candidates]
+  C --> E[Validate zero-price offer]
+  E --> F[Add to library]
+  F --> G[Persist outcome]
+  G --> E
+  F --> H[Rate limit]
+  H --> I[Persist wait and schedule continuation]
+  I --> E
+```
+
+Quixel Megascans is the focused scope; all-free scans expand discovery to other publishers. Check an eligible offer before an add request: a free search filter alone is insufficient proof of a zero-price acquisition.
+
+After a rate limit, wait at least 600 seconds and honor a longer `Retry-After`. Persist the deadline so a worker restart does not reset it.
+
+## Session boundary
+
+Fab's session stays in the browser. Cookies and CSRF values required for requests are not progress fields or diagnostics for the maintainer. Browser profile files and authenticated network captures are excluded from source and release packaging.
+
+Acquisitions belong to the Fab account, while scan state belongs to the browser profile. A scan has pagination and availability limits and cannot establish completeness across all Fab products.
+
+Brain captures durable decisions through its CLI. Graphify provides a development navigation index; source and tests establish behavior. Neither is required at runtime, and standard CI does not need AI credentials.

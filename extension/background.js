@@ -1,0 +1,168 @@
+/* Classic worker/event-page entry point shared by Chromium and Firefox. */
+if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/store.js', 'core/collector.js');
+(() => {
+  'use strict';
+  const api = globalThis.browser ?? globalThis.chrome;
+  const alarmName = 'ffc-wake';
+  const origin = 'https://www.fab.com';
+  let collector, initPromise, pumping = false, intervention = false;
+  let boundTabId = null, transportError = null;
+  let gate = Promise.resolve();
+  const exclusive = fn => { const task = gate.then(fn); gate = task.catch(() => {}); return task; };
+  function publicState(raw) {
+    const counts = raw?.counts ?? {};
+    const activeCooldown = Number(raw?.cooldownUntil) > Date.now();
+    let phase = 'idle';
+    if (raw?.state === 'blocked') phase = 'error';
+    else if (raw?.state === 'paused') phase = 'paused';
+    else if (raw?.state === 'stopped') phase = 'stopped';
+    else if (raw?.state === 'completed') phase = 'complete';
+    else if (activeCooldown) phase = 'waiting';
+    else if (raw?.state === 'running') phase = raw.phase === 'scan' || raw.phase === 'auth' ? 'scanning' : 'collecting';
+    return { phase, scope: raw?.scope ?? 'quixel', total: counts.total ?? 0,
+      scanned: counts.total ?? 0, confirmed: counts.added ?? 0, alreadyOwned: counts.alreadyOwned ?? 0,
+      pending: (counts.pending ?? 0) + (counts.verifying ?? 0), skipped: counts.skipped ?? 0,
+      verifying: counts.verifying ?? 0, canResume: ['paused', 'stopped', 'blocked'].includes(raw?.state) && Boolean(raw?.scope),
+      failed: counts.failed ?? 0, nextRunAt: raw?.nextRunAt ?? null, cooldownUntil: raw?.cooldownUntil ?? null,
+      lastError: raw?.error === 'NETWORK_ERROR' && transportError ? transportError : raw?.error ?? null, lastUpdated: Date.now(), current: raw?.current?.title ?? null };
+  }
+  async function fabTab() {
+    const tabs = await api.tabs.query({ url: `${origin}/*` });
+    return tabs.find(tab => tab.active) ?? tabs[0];
+  }
+  async function request(request) {
+    if (intervention && request.method === 'POST') throw Error('USER_PAUSED');
+    let timeout;
+    try {
+      let tab;
+      if (boundTabId !== null) {
+        try { tab = await api.tabs.get(boundTabId); } catch { throw Error('FAB_TAB_REQUIRED'); }
+        if (!tab?.url?.startsWith(`${origin}/`)) throw Error('FAB_TAB_REQUIRED');
+      } else {
+        tab = await fabTab();
+        if (!tab?.id) throw Error('FAB_TAB_REQUIRED');
+        boundTabId = tab.id;
+      }
+      // Recheck after the asynchronous tab lookup: STOP can arrive while it is pending.
+      if (intervention && request.method === 'POST') throw Error('USER_PAUSED');
+      const result = await Promise.race([
+        api.tabs.sendMessage(tab.id, { type: 'FFC_REQUEST', request }, { frameId: 0 }),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('REQUEST_TIMEOUT')), 25000); })
+      ]);
+      if (!result?.ok) throw Error(result?.error && /^[A-Z_]{1,80}$/.test(result.error) ? result.error : 'TRANSPORT_ERROR');
+      transportError = null;
+      return result.result;
+    } catch (error) {
+      transportError = /^(?:FAB_TAB_|REQUEST_TIMEOUT|CSRF_|INVALID_|FREE_FILTER_|NETWORK_ERROR|RESPONSE_|UNEXPECTED_|TRANSPORT_ERROR)/.test(error.message) ? error.message : 'FAB_TAB_REFRESH_REQUIRED';
+      if (error.message === 'USER_PAUSED') throw error;
+      if (/^(?:FAB_TAB_|REQUEST_TIMEOUT|CSRF_|INVALID_|FREE_FILTER_|NETWORK_ERROR|RESPONSE_|UNEXPECTED_|TRANSPORT_ERROR)/.test(error.message)) throw error;
+      throw Error('FAB_TAB_REFRESH_REQUIRED');
+    } finally { clearTimeout(timeout); }
+  }
+  async function init() {
+    if (!initPromise) initPromise = (async () => {
+      collector = new globalThis.FFC.Collector({ transport: { request }, store: new globalThis.FFC.IndexedDbStore() });
+      await collector.init();
+      return collector;
+    })().catch(error => { initPromise = null; throw error; });
+    return initPromise;
+  }
+  async function wakeAlarm(status) {
+    if (status.state !== 'running') { await api.alarms.clear(alarmName); return; }
+    // The alarm is the recovery path if the worker/event page is suspended.
+    const due = Math.max(Date.now() + 60000, Number(status.cooldownUntil) || Number(status.nextRunAt) || 0);
+    await api.alarms.create(alarmName, { when: due });
+  }
+  async function pump() {
+    if (pumping || intervention) return;
+    pumping = true;
+    try {
+      const engine = await init();
+      await wakeAlarm(engine.status());
+      const deadline = Date.now() + 20000;
+      while (!intervention && Date.now() < deadline) {
+        let status = engine.status();
+        if (status.state !== 'running') break;
+        const due = Math.max(Number(status.cooldownUntil) || 0, Number(status.nextRunAt) || 0);
+        if (due > Date.now()) {
+          if (due - Date.now() > 1500) break;
+          await new Promise(resolve => setTimeout(resolve, Math.max(1, due - Date.now())));
+        }
+        await exclusive(() => engine.tick());
+        status = engine.status();
+        await api.storage.local.set({ summary: publicState(status) });
+      }
+      const status = engine.status();
+      await wakeAlarm(status);
+    } catch {
+      // The persisted engine state is authoritative. A future alarm can recover an interrupted worker.
+      await api.alarms.create(alarmName, { when: Date.now() + 60000 });
+    } finally {
+      pumping = false;
+      // Re-read after awaited work: an explicit RESUME may have arrived while this pump finished.
+      const current = collector?.status();
+      if (!intervention && current?.state === 'running') {
+        const due = Math.max(Number(current.cooldownUntil) || 0, Number(current.nextRunAt) || 0);
+        if (due - Date.now() <= 1500) setTimeout(() => { void pump(); }, 0);
+        else void wakeAlarm(current);
+      }
+    }
+  }
+  async function openDashboard() {
+    const url = api.runtime.getURL('dashboard/index.html');
+    const tabs = await api.tabs.query({ url });
+    if (tabs[0]?.id) await api.tabs.update(tabs[0].id, { active: true });
+    else await api.tabs.create({ url });
+  }
+  function safeReport(report) {
+    const fields = ['uid', 'title', 'status', 'scope', 'verifiedAt', 'price', 'currency', 'license', 'reason'];
+    return { status: publicState(report.status), records: (report.records ?? []).map(record => {
+      const row = {};
+      for (const key of fields) if (['string', 'number', 'boolean'].includes(typeof record[key]) || record[key] === null) row[key] = record[key];
+      return row;
+    }) };
+  }
+  async function command(message) {
+    const engine = await init();
+    switch (message.type) {
+      case 'FFC_STATUS': return { ok: true, state: publicState(engine.status()) };
+      case 'FFC_START':
+        if (!['quixel', 'all'].includes(message.scope)) throw Error('INVALID_SCOPE');
+        intervention = true;
+        try { await exclusive(async () => { await engine.start(message.scope); boundTabId = null; transportError = null; }); } finally { intervention = false; }
+        void pump(); break;
+      case 'FFC_PAUSE':
+      case 'FFC_STOP':
+        intervention = true;
+        try { await exclusive(() => message.type === 'FFC_PAUSE' ? engine.pause() : engine.stop()); }
+        finally { intervention = false; }
+        await api.alarms.clear(alarmName); break;
+      case 'FFC_RESUME':
+        intervention = true;
+        try { await exclusive(async () => { boundTabId = null; transportError = null; await engine.resume(); }); } finally { intervention = false; }
+        void pump(); break;
+      case 'FFC_OPEN_FAB': {
+        const tab = await fabTab();
+        if (tab?.id) await api.tabs.update(tab.id, { active: true });
+        else await api.tabs.create({ url: `${origin}/sellers/Quixel%20Megascans` });
+        break;
+      }
+      case 'FFC_EXPORT': return { ok: true, report: safeReport(await engine.exportReport()) };
+      default: throw Error('INVALID_COMMAND');
+    }
+    return { ok: true, state: publicState(engine.status()) };
+  }
+  api.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== api.runtime.id || !sender.url?.startsWith(api.runtime.getURL('')) || !message || typeof message.type !== 'string') return false;
+    command(message).then(respond, error => respond({ ok: false, error: /^[A-Z_]{1,80}$/.test(error.message) ? error.message : 'EXTENSION_ERROR' }));
+    return true;
+  });
+  api.alarms.onAlarm.addListener(alarm => { if (alarm.name === alarmName) void pump(); });
+  api.action.onClicked.addListener(() => { void openDashboard(); });
+  api.runtime.onStartup.addListener(() => { void pump(); });
+  api.runtime.onInstalled.addListener(details => {
+    void init().then(() => pump());
+    if (details.reason === 'install') void openDashboard();
+  });
+  void init().then(() => pump()).catch(() => {});
+})();
