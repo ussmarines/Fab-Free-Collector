@@ -71,5 +71,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Install fixture browsers
         run: npx --no-install playwright install --with-deps chromium firefox
+      - name: Build browser archives
+        run: npm run build
       - name: Exercise browser fixtures
         run: npm run test:browser
