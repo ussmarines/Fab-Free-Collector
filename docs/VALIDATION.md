@@ -10,11 +10,39 @@ Recorded on 1 December 2026. This is a bounded validation record, not a guarante
 - The PayPal link is a user-clicked navigation with `noopener noreferrer`. It adds no host permission, background request or payment integration.
 - Release archives use an explicit reviewed file list and normalized line endings, with SHA-256 checksums. Browser profiles, private checkpoints and developer dependencies are excluded.
 
+## Distribution layout
+
+The recommended download is `fab-free-collector-0.1.0.zip`: an `INSTALL.md` guide plus `chromium/` and `firefox/` builds. Each browser folder includes its manifest and the MIT `LICENSE` notice for ussmarines. The two browser-only ZIPs remain available.
+
+This layout is one download with two builds, not a universal browser installer or a Mozilla-signed XPI. Changing packaging requires checking the new archive contents and checksums; the earlier CI baseline below must not be assigned to later packaging or interface edits without their own checks.
+
+## Dependency and action versions
+
+Release-preparation snapshot recorded on **1 December 2026**. These are the versions and results already checked during release preparation, rather than a new audit of subsequent edits.
+
+| Development dependency | Recorded version | Registry result |
+| --- | --- | --- |
+| `playwright` | `1.65.1` | Matches the registry's latest version at the recorded date. |
+| `@mindmux/brain-md` | `0.4.2` | Matches the registry's latest version at the recorded date. |
+
+The recorded `npm outdated` JSON result was `{}`. The recorded `npm audit` result reported **0 vulnerabilities** for that dependency snapshot. This does not establish that all code is free of vulnerabilities or that future registry results will remain unchanged. Production npm dependencies remain **zero**; these two packages are development-only.
+
+| GitHub Action | Recorded current official version |
+| --- | --- |
+| `actions/checkout` | `7.0.1` |
+| `actions/setup-node` | `7.1.0` |
+| `actions/upload-artifact` | `7.0.2` |
+| `actions/attest` | `4.2.2` |
+
+Workflow references use full commit SHAs rather than mutable version tags. Dependabot PR #1 was merged as `1a6b2ff`; its baseline CI completed all four required jobs successfully. Those jobs are `Checks (ubuntu-latest)`, `Checks (windows-latest)`, `Checks (macos-latest)`, and `Browser fixture checks`. Main-branch protection requires those four checks and blocks force pushes and branch deletion. These are dated configuration and baseline observations, not results for later source changes.
+
 ## Checks performed
 
-- Node unit and regression tests cover numeric zero prices, account changes, uncertain writes, stop/resume, pagination counts, hostile messages, ten-minute and longer server waits, storage conflicts, CSV formula neutralization and release packaging.
+- All 48 Node unit and regression tests passed locally. They cover numeric zero prices, account changes, uncertain writes, stop/resume, pagination counts, hostile messages, ten-minute and longer server waits, storage conflicts, CSV formula neutralization and release packaging.
 - Chromium: the actual unpacked MV3 extension completed a synthetic one-asset acquisition in an isolated profile. All network requests were intercepted locally; the fixture checked the CSRF request, confirmed ownership, exports and real IndexedDB reload/index/CAS behavior.
 - Firefox: real headless Firefox rendered the shared responsive dashboard and exercised native IndexedDB. This is not a signed Firefox add-on installation test.
+- The final browser fixtures checked English by default, persisted FR/EN choices, the dark palette, readable contrast and a 390 px layout without horizontal overflow. Repository illustrations are genuine captures of the unpacked extension in that isolated profile.
+- Both catalogue aggregates and the final account check must complete before acquisition. Tests cover a changing total, suspension between validation steps and explicit rescan without losing cooldown or confirmed ownership.
 - Mozilla `web-ext` 10.8.0 validated the generated Firefox manifest with zero errors, warnings or notices.
 - Source syntax, narrow permissions, unsafe HTML/execution sinks and common secret formats are checked by `npm run check`. This scanner does not detect every possible secret format.
 - Brain pages are read and written through the pinned reference CLI. Graphify builds a local code-only graph; CI checks its source fingerprints without an LLM or Graphify installation.
@@ -24,6 +52,8 @@ Recorded on 1 December 2026. This is a bounded validation record, not a guarante
 Independent reviews found and led to fixes for stopped jobs awaiting confirmation, a STOP race during asynchronous tab lookup and changing the active Fab tab between account checks and writes. Regression tests cover those paths.
 
 The managed Codex Security scan was **NOT EXECUTED**: its Windows output-directory ACL validation failed before source analysis. It must not be reported as a successful scan. The source reviews and tests above are separate evidence.
+
+GitHub CodeQL default setup is enabled for JavaScript/TypeScript and Actions, with the extended suite, remote and local sources, and weekly analysis. Its first analysis completed on commit `1a6b2ff34515948f6783c1da1e232f09b8107264`. Five development-tool findings were statically triaged: three VM calls execute fixed repository sources in test fixtures, and two CLI wrappers accept explicit developer executable overrides. No Fab/runtime input reaches these paths; tools and tests are excluded from the extension archives. The three test findings were classified as **used in tests** and the two operator-configuration findings as **false positives**, with individual rationales retained on alerts 1–5. This is static triage, not runtime validation or a claim that CodeQL proves the software safe. Review future changes to these boundaries.
 
 The new extension has not been used to acquire assets from a real Fab account during these tests. The owner's separate, authorized collection was left running independently. Fab's interfaces are not a public stability contract and may change.
 

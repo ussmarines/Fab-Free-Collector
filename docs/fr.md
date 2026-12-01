@@ -8,13 +8,15 @@ L'extension propose un périmètre **Quixel Megascans**, prioritaire, ou **tous 
 
 ## Installer la version 0.1.0
 
-La version 0.1.0 est une préversion de développement. Consultez les versions GitHub pour les téléchargements publiés ; les versions 0.x y portent le statut de préversion. Ces archives ne sont pas des publications Chrome Web Store ou des XPI signés par Mozilla.
+Téléchargez **`fab-free-collector-0.1.0.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+
+La version 0.1.0 est une préversion de développement ; les versions 0.x portent le statut de préversion sur GitHub. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
 ### Chrome, Edge, Brave et navigateurs Chromium
 
-1. Téléchargez `fab-free-collector-0.1.0-chromium.zip` dans les versions GitHub, puis décompressez l'archive dans un dossier que vous conserverez.
+1. Décompressez l'archive commune.
 2. Ouvrez `chrome://extensions`, `edge://extensions` ou `brave://extensions`.
-3. Activez le **mode développeur**, choisissez **Charger l'extension non empaquetée**, puis sélectionnez le dossier contenant `manifest.json`.
+3. Activez le **mode développeur**, choisissez **Charger l'extension non empaquetée**, puis sélectionnez le sous-dossier **`chromium`**, qui contient `manifest.json`.
 4. Ouvrez [Fab](https://www.fab.com/), connectez-vous normalement, puis ouvrez le collecteur depuis son icône.
 
 Il s'agit d'une installation en mode développeur. La publication sur Chrome Web Store n'est pas annoncée comme disponible.
@@ -23,12 +25,14 @@ Il s'agit d'une installation en mode développeur. La publication sur Chrome Web
 
 Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les catégories `websiteContent` et `websiteActivity` pour les requêtes et actions de bibliothèque envoyées à Fab. Le mainteneur ne reçoit ni télémétrie ni identifiants de session.
 
-1. Téléchargez et décompressez `fab-free-collector-0.1.0-firefox.zip`.
+1. Décompressez l'archive commune.
 2. Ouvrez `about:debugging#/runtime/this-firefox`.
-3. Cliquez sur **Charger un module complémentaire temporaire**, puis choisissez `manifest.json`.
+3. Cliquez sur **Charger un module complémentaire temporaire**, puis choisissez **`firefox/manifest.json`** dans le dossier extrait.
 4. Ouvrez Fab, connectez-vous et lancez le collecteur depuis son icône.
 
 Cette installation disparaît à la fermeture de Firefox. Une installation permanente dans Firefox standard exige un **XPI signé par Mozilla**. L'archive ZIP de GitHub ne remplace pas cette signature. [Détails](releases.md#browser-signatures).
+
+Les archives séparées `fab-free-collector-0.1.0-chromium.zip` et `fab-free-collector-0.1.0-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
 ## Scanner et collecter
 
@@ -59,3 +63,9 @@ Projet communautaire indépendant, sans affiliation ni approbation d'Epic Games,
 ## Soutenir le projet
 
 Si Fab Free Collector vous fait gagner du temps, vous pouvez soutenir son développement avec un [don PayPal](https://www.paypal.com/paypalme/ussmarinesdot). Les dons sont facultatifs ; toutes les fonctionnalités restent accessibles sans paiement.
+
+## Licence et crédits
+
+Projet créé par [ussmarines](https://github.com/ussmarines), publié en open source sous [licence MIT](../LICENSE). Les forks et redistributions doivent conserver la notice de copyright et de licence, avec le crédit à ussmarines. Le fichier `LICENSE` est inclus dans chacun des deux dossiers navigateur de l'archive commune et dans les deux archives séparées.
+
+Crédit proposé pour votre fork : **Basé sur [Fab Free Collector](https://github.com/ussmarines/Fab-Free-Collector), par ussmarines.**

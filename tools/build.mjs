@@ -57,6 +57,8 @@ function png(size) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 const hashes = [];
+const license = Buffer.from((await readFile(join(root, 'LICENSE'), 'utf8')).replace(/\r\n/g, '\n'));
+const bundleEntries = [{ name: 'INSTALL.md', data: Buffer.from((await readFile(join(root, 'docs/INSTALL.md'), 'utf8')).replace(/\r\n/g, '\n')) }];
 for (const browser of ['chromium', 'firefox']) {
   const manifest = structuredClone(base);
   manifest.icons = { 16: 'icons/icon16.png', 48: 'icons/icon48.png', 128: 'icons/icon128.png' };
@@ -64,6 +66,7 @@ for (const browser of ['chromium', 'firefox']) {
   if (browser === 'chromium') { delete manifest.background.scripts; delete manifest.browser_specific_settings; }
   else { delete manifest.background.service_worker; delete manifest.minimum_chrome_version; }
   const entries = source.filter(file => file.name !== 'manifest.json' && !/^icons\/icon(?:16|48|128)\.png$/.test(file.name));
+  entries.push({ name: 'LICENSE', data: license });
   entries.push({ name: 'manifest.json', data: Buffer.from(JSON.stringify(manifest, null, 2) + '\n') });
   for (const size of [16, 48, 128]) entries.push({ name: `icons/icon${size}.png`, data: png(size) });
   entries.sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -72,6 +75,12 @@ for (const browser of ['chromium', 'firefox']) {
   const name = `fab-free-collector-${version}-${browser}.zip`, archive = zip(entries);
   await writeFile(join(dist, name), archive);
   hashes.push(`${createHash('sha256').update(archive).digest('hex')}  ${name}`);
+  bundleEntries.push(...entries.map(entry => ({ name: `${browser}/${entry.name}`, data: entry.data })));
   console.log(`${name}: ${archive.length} bytes, ${entries.length} files`);
 }
+bundleEntries.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const bundleName = `fab-free-collector-${version}.zip`, bundle = zip(bundleEntries);
+await writeFile(join(dist, bundleName), bundle);
+hashes.push(`${createHash('sha256').update(bundle).digest('hex')}  ${bundleName}`);
+console.log(`${bundleName}: ${bundle.length} bytes, ${bundleEntries.length} files`);
 await writeFile(join(dist, 'SHA256SUMS'), hashes.join('\n') + '\n');

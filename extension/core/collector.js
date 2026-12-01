@@ -17,6 +17,12 @@
         await this.store.init(); this.meta = await this.store.loadMeta();
         if (!this.meta) await this._save(this._initial());
         if (this.meta.version !== 1) throw P.fail('CHECKPOINT_VERSION');
+        const draft = clone(this.meta);
+        let invalid = false;
+        for (const scan of draft.scans) if (scan.complete && !this._verifiedScan(scan)) {scan.complete = false; invalid = true;}
+        if (invalid || (draft.state === 'completed' && !this._verifiedScans(draft))) {
+          await this._save({...draft, state: 'blocked', error: 'SCAN_REVALIDATION_REQUIRED'});
+        }
         return this.status();
       });
     }
@@ -42,7 +48,7 @@
         meta.accountGuard = this.meta.accountGuard; meta.cooldownUntil = this.meta.cooldownUntil;
         meta.intervalMs = Math.max(this.interval, this.meta.intervalMs || this.interval);
         meta.nextRequestAt = this.meta.nextRequestAt; meta.startedAt = this.now();
-        meta.scans = (scope === 'all' ? ['quixel', 'all'] : ['quixel']).map(value => ({scope: value, expected: null, pages: 0, unique: 0, complete: false, cursor: null, cursors: []}));
+        meta.scans = (scope === 'all' ? ['quixel', 'all'] : ['quixel']).map(value => ({scope: value, generation: 1, expected: null, expectedAfter: null, pages: 0, unique: 0, complete: false, cursor: null, cursors: []}));
         this._halt = false; await this._save(meta, [], true); return this.status();
       });
     }
@@ -50,15 +56,20 @@
     async stop() { this._halt = true; return this._serial(async () => {await this._save({...this.meta, state: 'stopped'}); return this.status();}); }
     async resume() { return this._serial(async () => {
       if (!['paused', 'stopped', 'blocked'].includes(this.meta.state) || this.meta.step === 'idle') throw P.fail('NOT_RESUMABLE');
-      this._halt = false; await this._save({...this.meta, state: 'running', error: null}); return this.status();
+      this._halt = false;
+      const verifying = this.meta.current?.status === 'verifying';
+      const scanBlocked = this.meta.error === 'SCAN_REVALIDATION_REQUIRED' || (this.meta.state === 'blocked' && ['summary', 'catalog', 'summary-after', 'scan-final-auth', 'scan-auth', 'initial-auth'].includes(this.meta.step));
+      if (scanBlocked && !verifying) await this._restartScan(this._firstUnverifiedScan());
+      else await this._save({...this.meta, state: 'running', error: null});
+      return this.status();
     }); }
     status() {
       if (!this.meta) return {state: 'idle', initialized: false};
       const m = this.meta;
-      return {initialized: true, state: m.state, phase: m.step.includes('scan') || m.step === 'summary' || m.step === 'catalog' ? 'scan' : m.step.includes('confirm') ? 'verify' : m.step.includes('auth') ? 'auth' : m.step,
+      return {initialized: true, state: m.state, phase: m.step.includes('scan') || m.step.startsWith('summary') || m.step === 'catalog' ? 'scan' : m.step.includes('confirm') ? 'verify' : m.step.includes('auth') ? 'auth' : m.step,
         scope: m.scope, nextRunAt: Math.max(m.nextRequestAt || 0, m.cooldownUntil || 0), cooldownUntil: m.cooldownUntil || 0,
         error: m.error, counts: clone(m.counts), requests: m.requests, rateLimits: m.rateLimits,
-        scans: m.scans.map(({scope, expected, pages, unique, complete}) => ({scope, expected, pages, unique, complete})),
+        scans: m.scans.map(({scope, expected, expectedAfter, pages, unique, complete}) => ({scope, expected, expectedAfter: expectedAfter ?? null, pages, unique, complete})),
         current: m.current ? {uid: m.current.uid, title: m.current.title, status: m.current.status} : null};
     }
     async exportReport() { return this._serial(async () => ({version: 1, exportedAt: new Date(this.now()).toISOString(), status: this.status(), records: (await this.store.list()).map(r => {
@@ -100,6 +111,21 @@
       if (scan.scope === 'quixel') params.set('seller', 'Quixel Megascans');
       return '/i/listings/search?' + params;
     }
+    _verifiedScan(scan) {
+      return scan?.complete === true && Number.isSafeInteger(scan.expected) && scan.expected >= 0 &&
+        scan.expected === scan.expectedAfter && scan.expected === scan.unique;
+    }
+    _verifiedScans(meta = this.meta) { return meta.scans.length > 0 && meta.scans.every(scan => this._verifiedScan(scan)); }
+    _firstUnverifiedScan() {const index = this.meta.scans.findIndex(scan => !this._verifiedScan(scan)); return index < 0 ? 0 : index;}
+    _scanToken(scan) {return scan.generation ? `${scan.scope}:${scan.generation}` : scan.scope;}
+    async _restartScan(index) {
+      const draft = clone(this.meta);
+      for (let i = index; i < draft.scans.length; i++) {
+        const scan = draft.scans[i];
+        Object.assign(scan, {generation: (scan.generation || 0) + 1, expected: null, expectedAfter: null, pages: 0, unique: 0, complete: false, cursor: null, cursors: []});
+      }
+      await this._save({...draft, state: 'running', error: null, scanIndex: index, step: 'scan-auth', current: null, batch: [], batchQueue: [], observedOwned: null});
+    }
     async _scanPage() {
       const index = this.meta.scanIndex, scan = this.meta.scans[index];
       const data = P.page(await this._request(this._query(scan, scan.cursor ? {cursor: scan.cursor} : {})), scan.scope);
@@ -109,20 +135,18 @@
       const records = ids.map((uid, i) => {
         const row = byId.get(uid), record = old[i] || {uid, seller: row.user.uid, title: P.clean(row.title), status: 'pending', priority: row.user.uid === P.QU ? 0 : 1, seen: []};
         if (record.seller !== row.user.uid) throw P.fail('SELLER_CHANGED');
-        if (!record.seen.includes(scan.scope)) {record.seen.push(scan.scope); current.unique++;}
+        const token = this._scanToken(scan);
+        if (!record.seen.includes(token)) {
+          record.seen = record.seen.filter(value => value !== scan.scope && !value.startsWith(scan.scope + ':'));
+          record.seen.push(token); current.unique++;
+        }
         return record;
       });
       current.pages++; current.cursor = data.next;
       let scanError = data.next !== null && current.unique === scan.unique ? 'CATALOG_NO_PROGRESS' : null;
       if (data.next) current.cursors.push(data.next);
-      if (current.unique > current.expected) scanError = 'SCAN_TOTAL_CHANGED';
       if (data.next === null) {
-        if (current.unique !== current.expected) scanError = 'INCOMPLETE_SCAN';
-        if (!scanError) {
-          current.complete = true; current.cursors = [];
-          draft.scanIndex++;
-          draft.step = draft.scanIndex < draft.scans.length ? 'scan-auth' : 'select';
-        }
+        if (!scanError) draft.step = 'summary-after';
       }
       await this._save(draft, records);
       if (scanError) throw P.fail(scanError);
@@ -130,7 +154,7 @@
     async _finishCurrent(status, extra = {}) {
       const record = {...this.meta.current, ...extra, status};
       delete record.offer; delete record.offerAt;
-      const queue = [...this.meta.batchQueue], next = queue.length ? await this.store.get(queue.shift()) : null;
+      const queue = this._verifiedScans() ? [...this.meta.batchQueue] : [], next = queue.length ? await this.store.get(queue.shift()) : null;
       await this._save({...this.meta, current: next || null, batchQueue: queue, step: next ? 'detail' : 'select', observedOwned: null}, [record]);
     }
     async _write() {
@@ -165,9 +189,31 @@
             scan.expected = P.total(await this._request(this._query(scan, {count: '0', aggregate_on: 'listing_type'})));
             await this._save({...draft, ...{revision: this.meta.revision, requests: this.meta.requests, nextRequestAt: this.meta.nextRequestAt, accountGuard: this.meta.accountGuard}, step: 'catalog'});
           } else if (step === 'catalog') await this._scanPage();
+          else if (step === 'summary-after') {
+            const scan = this.meta.scans[this.meta.scanIndex];
+            const expectedAfter = P.total(await this._request(this._query(scan, {count: '0', aggregate_on: 'listing_type'})));
+            const draft = clone(this.meta); draft.scans[draft.scanIndex].expectedAfter = expectedAfter;
+            await this._save({...draft, step: 'scan-final-auth'});
+          } else if (step === 'scan-final-auth') {
+            await this._account();
+            const draft = clone(this.meta), scan = draft.scans[draft.scanIndex];
+            if (!Number.isSafeInteger(scan.expected) || scan.expected < 0 || !Number.isSafeInteger(scan.expectedAfter) || scan.expectedAfter < 0) throw P.fail('CATALOG_TOTAL_SCHEMA');
+            if (scan.expected !== scan.expectedAfter) throw P.fail('SCAN_TOTAL_CHANGED');
+            if (scan.unique !== scan.expected) throw P.fail('INCOMPLETE_SCAN');
+            scan.complete = true; scan.cursors = []; draft.scanIndex++;
+            draft.step = draft.scanIndex < draft.scans.length ? 'scan-auth' : 'select';
+            await this._save(draft);
+          }
           else if (step === 'select') {
+            if (!this._verifiedScans()) {await this._restartScan(this._firstUnverifiedScan()); return this.status();}
             const records = await this.store.pendingBatch(24);
-            if (records.length) await this._save({...this.meta, current: records[0], batch: records, step: 'claim-auth-before'});
+            const finalScan = this.meta.scans.find(scan => scan.scope === this.meta.scope);
+            const eligible = [], stale = [];
+            for (const record of records) {
+              if (record.seen.includes(this._scanToken(finalScan))) eligible.push(record);
+              else stale.push({...record, status: 'skipped', reason: 'NOT_IN_VERIFIED_CATALOG'});
+            }
+            if (records.length) await this._save({...this.meta, current: eligible[0] || null, batch: eligible, step: eligible.length ? 'claim-auth-before' : 'select'}, stale);
             else if (this.meta.counts.pending || this.meta.counts.verifying || this.meta.counts.failed || this.meta.scans.some(s => !s.complete)) throw P.fail('UNRESOLVED_ITEMS');
             else await this._save({...this.meta, state: 'completed', step: 'completed', finishedAt: this.now()});
           } else if (step === 'claim-auth-before') {await this._account(); await this._save({...this.meta, step: 'state-before'});}

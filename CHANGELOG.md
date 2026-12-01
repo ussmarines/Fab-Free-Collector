@@ -7,11 +7,13 @@ First development preview of Fab Free Collector. Version 0.1.0 uses GitHub's pre
 - Browser extension with a dedicated collection dashboard.
 - Quixel Megascans and all-free catalogue scopes.
 - Catalogue scanning followed by collection, with pause/resume and stop controls.
-- French/English dashboard and local CSV/JSON report exports.
+- Dark dashboard, English by default with a remembered French option, and local CSV/JSON report exports.
 - Local IndexedDB progress and worker-restart recovery.
 - Zero-price offer checks and rate-limit waits of at least 600 seconds, with longer `Retry-After` handling.
-- Browser-specific Chromium and Firefox development archives.
+- One download containing the Chromium and Firefox folders, plus optional browser-specific development archives.
+- MIT licence and ussmarines copyright notice included in every browser package; optional PayPal support link.
 - Cross-platform CI, archive checksums, and a GitHub provenance workflow.
 - English documentation, French installation guide, and explicit privacy boundaries.
+- Genuine English screenshots of the installed extension, cross-platform checks, Dependabot and CodeQL.
 
 The GitHub archives are development distributions. A Firefox ZIP is not a Mozilla-signed XPI, and a GitHub release does not imply publication in a browser store.

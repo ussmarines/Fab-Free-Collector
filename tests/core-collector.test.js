@@ -143,3 +143,99 @@ test('catalog pages that repeat all assets with fresh cursors are bounded by no-
   await h.runUntil(s => s.state === 'blocked');
   assert.equal(h.collector.status().error, 'CATALOG_NO_PROGRESS'); assert.equal(h.data.posts.length, 0);
 });
+const aggregate = count => ({aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: count}}}}});
+test('a growing or shrinking catalog never passes on its initial count alone', async () => {
+  for (const [before, after] of [[1, 2], [2, 1]]) {
+    let reads = 0;
+    const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads === 1 ? before : after)} : undefined}).init();
+    await h.runUntil(s => s.state === 'blocked');
+    const scan = h.collector.status().scans[0];
+    assert.equal(h.collector.status().error, 'SCAN_TOTAL_CHANGED');
+    assert.equal(scan.expected, before); assert.equal(scan.expectedAfter, after); assert.equal(scan.complete, false);
+    assert.equal(reads, 2); assert.equal(h.data.posts.length, 0);
+  }
+});
+test('an unavailable final aggregate leaves the scan incomplete and prevents claiming', async () => {
+  let reads = 0;
+  const h = await harness({intercept: request => request.path.includes('count=0') && ++reads === 2 ? {status: 200, json: {}} : undefined}).init();
+  await h.runUntil(s => s.state === 'blocked');
+  assert.equal(h.collector.status().error, 'CATALOG_TOTAL_UNAVAILABLE');
+  assert.equal(h.collector.status().scans[0].complete, false); assert.equal(h.data.posts.length, 0);
+});
+test('worker suspension before the final aggregate preserves the unverified state', async () => {
+  const h = await harness().init();
+  await h.runUntil(() => h.collector.meta.step === 'summary-after');
+  assert.equal(h.collector.status().phase, 'scan');
+  assert.equal(h.collector.status().scans[0].complete, false);
+  assert.equal(h.data.calls.filter(r => r.path.includes('count=0')).length, 1);
+  await h.restart(); await h.tick();
+  assert.equal(h.collector.meta.step, 'scan-final-auth');
+  assert.equal(h.collector.status().scans[0].expectedAfter, 1);
+  assert.equal(h.collector.status().scans[0].complete, false);
+  assert.equal(h.data.posts.length, 0);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.calls.filter(r => r.path.includes('count=0')).length, 2);
+});
+test('the account is checked after the final aggregate even across worker suspension', async () => {
+  const h = await harness().init(); await h.runUntil(() => h.collector.meta.step === 'scan-final-auth');
+  await h.restart(); h.data.account = 'changed-after-aggregate'; await h.tick();
+  assert.equal(h.collector.status().error, 'ACCOUNT_CHANGED'); assert.equal(h.collector.status().scans[0].complete, false);
+  assert.equal(h.data.posts.length, 0);
+});
+test('explicit resume restarts a drifting scan with fresh membership and no stale acquisitions', async () => {
+  let reads = 0;
+  const first = {uid: uid(1), title: 'Removed before rescan', user: {uid: QU}};
+  const h = await harness({catalog: [first], intercept: request => request.path.includes('count=0') && ++reads === 1 ? {status: 200, json: aggregate(2)} : undefined}).init();
+  await h.runUntil(s => s.state === 'blocked');
+  assert.equal(h.collector.status().error, 'SCAN_TOTAL_CHANGED');
+  const guard = h.store.meta.accountGuard, previousGeneration = h.store.meta.scans[0].generation;
+  h.data.catalog = [{uid: uid(3), title: 'Current asset', user: {uid: QU}}];
+  await h.collector.resume();
+  assert.equal(h.collector.meta.step, 'scan-auth'); assert.equal(h.store.meta.scans[0].generation, previousGeneration + 1);
+  await h.runUntil(s => s.state === 'completed');
+  assert.deepEqual(h.data.posts, [uid(3)]); assert.equal(h.store.meta.accountGuard, guard);
+  assert.equal(h.collector.status().counts.added, 1); assert.equal(h.collector.status().counts.skipped, 1);
+  const old = await h.store.get(uid(1)); assert.equal(old.reason, 'NOT_IN_VERIFIED_CATALOG');
+  assert.equal(h.collector.status().scans[0].unique, 1);
+});
+test('scan restart preserves cooldown, increased pacing and account guard', async () => {
+  const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(2)} : undefined}).init();
+  await h.runUntil(s => s.state === 'blocked');
+  const meta = structuredClone(h.store.meta), guard = meta.accountGuard;
+  meta.cooldownUntil = h.now() + 600000; meta.intervalMs = 1400;
+  await h.store.commit(meta, [], {expectedRevision: meta.revision}); await h.restart();
+  await h.collector.resume();
+  assert.equal(h.store.meta.cooldownUntil, meta.cooldownUntil); assert.equal(h.store.meta.intervalMs, 1400); assert.equal(h.store.meta.accountGuard, guard);
+  const calls = h.data.calls.length; await h.collector.tick(); assert.equal(h.data.calls.length, calls);
+});
+test('legacy completed scans without a final proof are not silently accepted after reload', async () => {
+  const h = await harness().init(); await h.runUntil(s => s.state === 'completed');
+  const legacy = structuredClone(h.store.meta); delete legacy.scans[0].expectedAfter;
+  await h.store.commit(legacy, [], {expectedRevision: legacy.revision}); await h.restart();
+  assert.equal(h.collector.status().state, 'blocked'); assert.equal(h.collector.status().error, 'SCAN_REVALIDATION_REQUIRED');
+  assert.equal(h.collector.status().scans[0].complete, false); assert.equal(h.collector.status().counts.added, 1);
+  await h.collector.stop(); assert.equal(h.collector.status().state, 'stopped');
+  await h.collector.resume(); await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 1); assert.equal(h.collector.status().counts.added, 1);
+});
+test('migration reconciles an uncertain prior POST before restarting unproved scans', async () => {
+  const h = await harness().init(); await h.runUntil(s => s.counts.verifying === 1);
+  const legacy = structuredClone(h.store.meta); delete legacy.scans[0].expectedAfter;
+  await h.store.commit(legacy, [], {expectedRevision: legacy.revision}); await h.restart();
+  assert.equal(h.collector.status().error, 'SCAN_REVALIDATION_REQUIRED');
+  await h.collector.resume(); assert.equal(h.collector.meta.step, 'confirm-auth-before');
+  await h.runUntil(s => s.counts.added === 1);
+  assert.equal(h.data.posts.length, 1); assert.equal(h.collector.status().counts.verifying, 0);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 1); assert.ok(h.collector.status().scans[0].complete);
+});
+test('ordinary paused pagination resumes its saved cursor without unnecessarily restarting', async () => {
+  const catalog = Array.from({length: 3}, (_, index) => ({uid: uid(index + 1), title: 'Asset ' + index, user: {uid: QU}}));
+  const h = await harness({catalog, pageSize: 1}).init();
+  await h.runUntil(s => s.scans[0].pages === 1);
+  const generation = h.store.meta.scans[0].generation;
+  await h.collector.pause(); await h.restart(); await h.collector.resume(); await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.store.meta.scans[0].generation, generation);
+  assert.equal(h.data.calls.filter(r => r.path.startsWith('/i/listings/search?') && !r.path.includes('count=0')).length, 3);
+  assert.equal(h.collector.status().counts.added, 3);
+});

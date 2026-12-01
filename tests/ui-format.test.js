@@ -50,11 +50,12 @@ test('real engine errors have localized recovery guidance, while unknown server 
     assert.ok(!fallback.join(' ').includes('<script>'));
     for (const code of ['SIGN_IN_REQUIRED', 'AUTH_OR_ACCESS_401', 'AUTH_OR_ACCESS_403', 'ACCOUNT_CHANGED', 'PRICE_SCHEMA',
       'BATCH_OWNERSHIP_SCHEMA', 'INCOMPLETE_SCAN', 'CATALOG_NO_PROGRESS', 'STORAGE_QUOTA', 'STORAGE_CONFLICT',
-      'CHECKPOINT_VERSION', 'VALIDATION_EXPIRED', 'RUN_EXISTS', 'UNRESOLVED_ITEMS', 'FAB_TAB_REFRESH_REQUIRED']) {
+      'CHECKPOINT_VERSION', 'VALIDATION_EXPIRED', 'RUN_EXISTS', 'UNRESOLVED_ITEMS', 'FAB_TAB_REFRESH_REQUIRED', 'SCAN_REVALIDATION_REQUIRED']) {
       assert.notDeepEqual(describeError(code, language), fallback, `${language}: ${code}`);
     }
     assert.deepEqual(describeError({ code: 'SIGN_IN_REQUIRED' }, language), describeError('AUTH_REQUIRED', language));
     assert.notDeepEqual(describeError('FAB_TAB_REFRESH_REQUIRED', language), describeError('FAB_TAB_REQUIRED', language));
     assert.match(describeError('FAB_TAB_REFRESH_REQUIRED', language)[1], /manuellement|manually/);
+    assert.match(describeError('SCAN_REVALIDATION_REQUIRED', language)[1], /Reprendre|Resume/);
   }
 });
