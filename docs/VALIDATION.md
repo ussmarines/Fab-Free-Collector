@@ -10,6 +10,18 @@ Local validation of the 0.1.2 patch: all **61 Node tests passed**, including a r
 
 Historical CI, dependency and CodeQL observations below retain their stated source scope. Use the workflow results for the exact published 0.1.2 revision as the current remote evidence.
 
+## Focused Firefox 0.1.2 static check — 1 December 2026
+
+Mozilla's official `web-ext` **10.8.0** linter inspected the generated Firefox 0.1.2 build and exited with code **0**, reporting **0 errors, 0 warnings, and 0 notices**. Its metadata identified version 0.1.2 and minimum Firefox version 140.0.
+
+The Firefox ZIP contained **14 files**, each matching the generated Firefox build folder byte for byte. The checked artifact was `fab-free-collector-0.1.2-firefox.zip`, with SHA-256:
+
+```text
+5ec89ea557dec09712612a0e173942e94c6b00b656154c3097065c5cf0e85796
+```
+
+This was a static lint and package-content check. It did not install or run the actual extension in Firefox, and does not establish Firefox extension runtime compatibility, Mozilla signing, or AMO submission or approval. Earlier shared-dashboard and IndexedDB checks are separate evidence and do not close that installation/runtime gap.
+
 ## Published 0.1.1 baseline
 
 [The 0.1.1 preview](https://github.com/ussmarines/Fab-Free-Collector/releases/tag/v0.1.1) was published from source `bf7a3c1`. Its combined, Chromium-only, and Firefox-only ZIPs matched the local SHA-256 values and had their GitHub provenance verified. CI and CodeQL were successful, with 54 Node tests recorded. This evidence qualifies that 0.1.1 source, not later changes.
