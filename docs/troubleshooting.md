@@ -14,6 +14,14 @@ Pause other collectors using the same account before continuing. More concurrent
 
 Paid, unavailable, or uncertain offers are skipped. A free-filtered search result still needs a valid zero-price offer at collection time. Review its listing directly on Fab without purchasing it if it shows a price.
 
+### `BUNDLE_REQUIRES_SITE_FLOW`
+
+The product is a known Fab bundle. A zero price does not make it compatible with the individual-product library request. In version 0.1.1 the collector skips it and continues eligible free individual products.
+
+Open the bundle's own page on Fab and follow its acquisition flow manually, reviewing its price and licence. It may show **Buy now** or **Add to cart** even for a free bundle. The collector does not automate this flow or treat the skipped bundle as owned.
+
+The bundle remains in **Skipped** and the CSV/JSON report with the reason `BUNDLE_REQUIRES_SITE_FLOW`. A completed queue can contain skipped bundles; compare confirmed additions and skipped entries rather than treating completion as acquisition of every product.
+
 ## Progress stopped after closing the browser
 
 The browser must run to process work. Open it again with the same profile, keep the Fab session available, then inspect the dashboard. Removing the extension or clearing its storage can delete progress.

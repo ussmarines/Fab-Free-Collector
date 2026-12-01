@@ -9,7 +9,7 @@ const write = { path: '/i/listings/00000000-0000-0000-0000-000000000001/add-to-l
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
-async function harness({ query, get, stop } = {}) {
+async function harness({ query, get, stop, report } = {}) {
   let transport, handler;
   const calls = [], queries = [], reads = [];
   const event = { addListener() {} };
@@ -21,6 +21,7 @@ async function harness({ query, get, stop } = {}) {
     // Transport tests keep the scheduler idle; no real collector or network is run.
     async resume() { this.state = 'idle'; }
     async start() { this.state = 'idle'; }
+    async exportReport() { return report; }
   }
   const runtime = {
     id: 'test-extension', getURL: path => `chrome-extension://test-extension/${path}`,
@@ -88,4 +89,20 @@ test('explicit resume permits binding to the newly selected Fab tab', async () =
   await h.request({ path: '/i/users/me' });
   assert.deepEqual(h.calls.map(call => call.id), [1, 2]);
   assert.equal(h.queries.length, 2);
+});
+
+test('public report links use canonical Fab routes and never copy private fields or supplied URLs', async () => {
+  const uid = '00000000-0000-4000-a000-000000000001';
+  const h = await harness({report: {status: {state: 'completed', scope: 'all', counts: {}}, accountGuard: 'private-test-binding', records: [
+    {uid, title: 'Bundle', status: 'skipped', reason: 'BUNDLE_REQUIRES_SITE_FLOW', url: 'https://example.invalid/', accountGuard: 'private-test-binding'},
+    {uid, title: 'Asset', status: 'added', url: 'https://example.invalid/'},
+    {uid: '../invalid', title: 'Invalid identifier', status: 'skipped', url: 'https://example.invalid/'}
+  ]}});
+  const result = await h.command({type: 'FFC_EXPORT'});
+  assert.equal(result.ok, true);
+  assert.equal(result.report.records[0].url, `https://www.fab.com/bundles/${uid}`);
+  assert.equal(result.report.records[1].url, `https://www.fab.com/listings/${uid}`);
+  assert.equal(result.report.records[2].url, undefined);
+  assert.ok(!JSON.stringify(result.report).includes('private-test-binding'));
+  assert.ok(!JSON.stringify(result.report).includes('example.invalid'));
 });

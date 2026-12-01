@@ -239,3 +239,39 @@ test('ordinary paused pagination resumes its saved cursor without unnecessarily 
   assert.equal(h.data.calls.filter(r => r.path.startsWith('/i/listings/search?') && !r.path.includes('count=0')).length, 3);
   assert.equal(h.collector.status().counts.added, 3);
 });
+function bundleDetail(record, price = 0, listingType = 'bundle') {
+  return {uid: record.uid, user: record.user, listingType, licenses: ['personal', 'professional'].map((slug, index) => ({slug, offerId: String(index).repeat(32), priceTier: {price, currencyCode: 'EUR'}}))};
+}
+test('free bundle is excluded before POST while the following ordinary free asset is acquired', async () => {
+  const bundle = {uid: uid(1), title: 'Synthetic free bundle', user: {uid: OTHER}}, ordinary = {uid: uid(2), title: 'Synthetic ordinary item', user: {uid: OTHER}};
+  const h = await harness({catalog: [bundle, ordinary], intercept: request => request.path === '/i/listings/' + bundle.uid ? {status: 200, json: bundleDetail(bundle)} : undefined}).init('all');
+  await h.runUntil(s => s.state === 'completed');
+  assert.deepEqual(h.data.posts, [ordinary.uid]); assert.equal(h.collector.status().counts.skipped, 1); assert.equal(h.collector.status().counts.added, 1);
+  const exported = (await h.collector.exportReport()).records.find(r => r.uid === bundle.uid);
+  assert.equal(exported.reason, 'BUNDLE_REQUIRES_SITE_FLOW'); assert.equal(exported.status, 'skipped');
+  assert.equal(exported.url, 'https://www.fab.com/bundles/' + bundle.uid);
+});
+test('already-owned bundle stays already owned and does not require detail or a POST', async () => {
+  const bundle = {uid: uid(1), title: 'Owned bundle', user: {uid: OTHER}};
+  const h = await harness({catalog: [bundle]}).init('all'); h.data.owned.add(bundle.uid);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.collector.status().counts.alreadyOwned, 1); assert.equal(h.collector.status().counts.skipped, 0);
+  assert.equal(h.data.posts.length, 0); assert.equal(h.data.calls.some(r => r.path === '/i/listings/' + bundle.uid), false);
+});
+test('a fresh detail changing to bundle after suspension is excluded before the write', async () => {
+  const bundle = {uid: uid(1), title: 'Initially ordinary listing', user: {uid: QU}};
+  let detailReads = 0;
+  const h = await harness({catalog: [bundle], intercept: request => request.path === '/i/listings/' + bundle.uid ? {status: 200, json: bundleDetail(bundle, 0, ++detailReads === 1 ? '3d-model' : 'bundle')} : undefined}).init();
+  await h.runUntil(() => h.collector.meta.step === 'write'); h.advance(60000);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 0); assert.equal((await h.collector.exportReport()).records[0].reason, 'BUNDLE_REQUIRES_SITE_FLOW');
+});
+test('bundle handling never bypasses seller or price validation and never treats generic HTTP 400 as an exclusion', async () => {
+  const row = {uid: uid(1), title: 'Synthetic item', user: {uid: QU}};
+  const changed = await harness({catalog: [row], intercept: request => request.path === '/i/listings/' + row.uid ? {status: 200, json: {...bundleDetail(row), user: {uid: OTHER}}} : undefined}).init();
+  await changed.runUntil(s => s.state === 'blocked'); assert.equal(changed.collector.status().error, 'DETAIL_SCHEMA'); assert.equal(changed.collector.status().counts.skipped, 0);
+  const paid = await harness({catalog: [row], intercept: request => request.path === '/i/listings/' + row.uid ? {status: 200, json: bundleDetail(row, 12)} : undefined}).init();
+  await paid.runUntil(s => s.state === 'completed'); assert.equal(paid.data.posts.length, 0); assert.equal((await paid.collector.exportReport()).records[0].reason, 'NO_FREE_OFFER');
+  const refused = await harness({intercept: request => request.method === 'POST' ? {status: 400, json: {}} : undefined}).init();
+  await refused.runUntil(s => s.state === 'blocked'); assert.equal(refused.collector.status().error, 'HTTP_400'); assert.equal(refused.collector.status().counts.skipped, 0);
+});

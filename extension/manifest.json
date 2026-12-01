@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fab Free Collector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Collect free Fab assets with local progress, resumable runs and respectful request limits.",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://www.fab.com/*"],

@@ -1,6 +1,20 @@
-# Validation of the initial preview
+# Validation record
 
 Recorded on 1 December 2026. This is a bounded validation record, not a guarantee of immunity from defects or browser warnings.
+
+## 0.1.1 bundle-handling scope
+
+The 0.1.1 change skips known bundles with `BUNDLE_REQUIRES_SITE_FLOW`, including listings with zero-price offers, while eligible free individual assets continue. Bundle acquisition uses Fab's own site flow and is not automated by this change. Skipped bundles remain visible in the report and are not confirmed acquisitions.
+
+The motivating site observation was a free bundle whose detail data identified `listingType: bundle`; the individual-product library request returned HTTP 400, while its bundle page offered **Buy now** and **Add to cart**. This observation does not establish a general public API contract or a successful automated bundle acquisition.
+
+Local validation of the 0.1.1 patch: all **54 Node tests passed**, including a bundle and an ordinary free asset in the same catalogue, ownership of an existing bundle, an offer refreshed to a bundle, and canonical report links that ignore supplied URLs and private fields. The actual Chromium extension fixture confirmed one ordinary addition and one skipped bundle, with zero POSTs for the bundle and both aggregates checked before the ordinary POST. Chromium and Firefox dashboard/storage checks also passed. Source/permission/secret-boundary checks and Brain links passed. These checks use synthetic data and do not establish bundle acquisition through Fab.
+
+The dependency and security observations below retain their stated baseline scope. Consult the CI and CodeQL results for the exact published source revision.
+
+## Published 0.1.0 baseline
+
+[The 0.1.0 preview](https://github.com/ussmarines/Fab-Free-Collector/releases/tag/v0.1.0) was published from source `3f9369f`. SHA-256 values and provenance were verified for its combined, Chromium-only, and Firefox-only archives. This release evidence belongs to that source and does not qualify 0.1.1 changes.
 
 ## Runtime and privacy boundaries
 
@@ -10,9 +24,9 @@ Recorded on 1 December 2026. This is a bounded validation record, not a guarante
 - The PayPal link is a user-clicked navigation with `noopener noreferrer`. It adds no host permission, background request or payment integration.
 - Release archives use an explicit reviewed file list and normalized line endings, with SHA-256 checksums. Browser profiles, private checkpoints and developer dependencies are excluded.
 
-## Distribution layout
+## 0.1.0 distribution layout
 
-The recommended download is `fab-free-collector-0.1.0.zip`: an `INSTALL.md` guide plus `chromium/` and `firefox/` builds. Each browser folder includes its manifest and the MIT `LICENSE` notice for ussmarines. The two browser-only ZIPs remain available.
+The published 0.1.0 combined download is `fab-free-collector-0.1.0.zip`: an `INSTALL.md` guide plus `chromium/` and `firefox/` builds. Each browser folder includes its manifest and the MIT `LICENSE` notice for ussmarines. The release also includes the two browser-only ZIPs.
 
 This layout is one download with two builds, not a universal browser installer or a Mozilla-signed XPI. Changing packaging requires checking the new archive contents and checksums; the earlier CI baseline below must not be assigned to later packaging or interface edits without their own checks.
 
@@ -36,7 +50,7 @@ The recorded `npm outdated` JSON result was `{}`. The recorded `npm audit` resul
 
 Workflow references use full commit SHAs rather than mutable version tags. Dependabot PR #1 was merged as `1a6b2ff`; its baseline CI completed all four required jobs successfully. Those jobs are `Checks (ubuntu-latest)`, `Checks (windows-latest)`, `Checks (macos-latest)`, and `Browser fixture checks`. Main-branch protection requires those four checks and blocks force pushes and branch deletion. These are dated configuration and baseline observations, not results for later source changes.
 
-## Checks performed
+## Checks performed for the 0.1.0 baseline
 
 - All 48 Node unit and regression tests passed locally. They cover numeric zero prices, account changes, uncertain writes, stop/resume, pagination counts, hostile messages, ten-minute and longer server waits, storage conflicts, CSV formula neutralization and release packaging.
 - Chromium: the actual unpacked MV3 extension completed a synthetic one-asset acquisition in an isolated profile. All network requests were intercepted locally; the fixture checked the CSRF request, confirmed ownership, exports and real IndexedDB reload/index/CAS behavior.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Skip known Fab bundles with `BUNDLE_REQUIRES_SITE_FLOW`, including zero-price bundles, instead of sending them through the individual-product library flow.
+- Continue processing eligible free individual assets. Bundle acquisition remains manual on Fab's own site; no automated bundle checkout is included.
+- Explain skipped bundles in the report and documentation. Queue completion does not mean that skipped products were acquired.
+- Update the combined and browser-specific installation/archive references to 0.1.1.
+
 ## 0.1.0
 
 First development preview of Fab Free Collector. Version 0.1.0 uses GitHub's prerelease status.

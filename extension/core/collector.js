@@ -74,7 +74,7 @@
     }
     async exportReport() { return this._serial(async () => ({version: 1, exportedAt: new Date(this.now()).toISOString(), status: this.status(), records: (await this.store.list()).map(r => {
       const {uid, title, seller, status, reason, license, currency, verifiedAt} = r;
-      return {uid, title, seller, url: 'https://www.fab.com/listings/' + uid, status, ...(reason ? {reason} : {}), ...(license ? {license} : {}), ...(currency ? {currency} : {}), ...(verifiedAt ? {verifiedAt} : {}), ...(status === 'added' ? {price: 0} : {})};
+      return {uid, title, seller, url: 'https://www.fab.com/' + (reason === 'BUNDLE_REQUIRES_SITE_FLOW' ? 'bundles/' : 'listings/') + uid, status, ...(reason ? {reason} : {}), ...(license ? {license} : {}), ...(currency ? {currency} : {}), ...(verifiedAt ? {verifiedAt} : {}), ...(status === 'added' ? {price: 0} : {})};
     })})); }
     async _request(path, {method = 'GET', offerId, inline = false} = {}) {
       if (this._halt) throw new YieldTick();
@@ -163,6 +163,7 @@
         const detail = await this._request('/i/listings/' + record.uid, {inline: true});
         const offer = P.freeOffer(detail, record);
         if (!offer) {await this._finishCurrent('skipped', {reason: 'NO_FREE_OFFER'}); return;}
+        if (detail.listingType === 'bundle') {await this._finishCurrent('skipped', {reason: 'BUNDLE_REQUIRES_SITE_FLOW'}); return;}
         record = {...record, offer, offerAt: this.now(), license: offer.slug || '', currency: P.clean(offer.priceTier.currencyCode)};
         await this._save({...this.meta, current: record}, [record]);
       }
@@ -236,6 +237,7 @@
           } else if (step === 'detail') {
             const record = this.meta.current, detail = await this._request('/i/listings/' + record.uid), offer = P.freeOffer(detail, record);
             if (!offer) await this._finishCurrent('skipped', {reason: 'NO_FREE_OFFER'});
+            else if (detail.listingType === 'bundle') await this._finishCurrent('skipped', {reason: 'BUNDLE_REQUIRES_SITE_FLOW'});
             else {const updated = {...record, offer, offerAt: this.now(), license: offer.slug || '', currency: P.clean(offer.priceTier.currencyCode)}; await this._save({...this.meta, current: updated, step: 'write'}, [updated]);}
           } else if (step === 'write') await this._write();
           else if (step === 'confirm-auth-before') {await this._account(); await this._save({...this.meta, step: 'confirm'});}

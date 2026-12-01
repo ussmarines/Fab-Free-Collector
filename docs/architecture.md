@@ -1,6 +1,6 @@
 # Architecture
 
-Fab Free Collector 0.1.0 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
+Fab Free Collector 0.1.1 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
 
 ## Components
 
@@ -20,16 +20,23 @@ Browser-specific manifests declare Fab host access and `storage`/`alarms` permis
 flowchart LR
   A[Choose scope and start] --> B[Scan catalogue]
   B --> C[Persist candidates]
-  C --> E[Validate zero-price offer]
+  C --> J{Known bundle?}
+  J -->|Yes| K[Skip: BUNDLE_REQUIRES_SITE_FLOW]
+  K --> G[Persist outcome]
+  J -->|No| E[Validate zero-price offer]
   E --> F[Add to library]
   F --> G[Persist outcome]
-  G --> E
+  G --> J
   F --> H[Rate limit]
   H --> I[Persist wait and schedule continuation]
   I --> E
 ```
 
 Quixel Megascans is the focused scope; all-free scans expand discovery to other publishers. Check an eligible offer before an add request: a free search filter alone is insufficient proof of a zero-price acquisition.
+
+Known bundle listings are skipped with `BUNDLE_REQUIRES_SITE_FLOW` before the individual-product add request. Fab's bundle pages use their own acquisition flow, including for zero-price bundles. The extension does not implement that checkout flow. Users acquire bundles directly on Fab; the collector continues eligible free individual listings.
+
+Skipped bundles count as processed and skipped, not confirmed acquisitions. CSV/JSON reports retain the reason, so queue completion does not imply ownership of every entry.
 
 After a rate limit, wait at least 600 seconds and honor a longer `Retry-After`. Persist the deadline so a worker restart does not reset it.
 

@@ -119,6 +119,9 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
     return { status: publicState(report.status), records: (report.records ?? []).map(record => {
       const row = {};
       for (const key of fields) if (['string', 'number', 'boolean'].includes(typeof record[key]) || record[key] === null) row[key] = record[key];
+      if (typeof row.uid === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(row.uid)) {
+        row.url = `${origin}/${row.reason === 'BUNDLE_REQUIRES_SITE_FLOW' ? 'bundles' : 'listings'}/${row.uid}`;
+      }
       return row;
     }) };
   }
