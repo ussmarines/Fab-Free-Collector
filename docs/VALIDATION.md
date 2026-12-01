@@ -2,6 +2,18 @@
 
 Recorded on 1 December 2026. This is a bounded validation record, not a guarantee of immunity from defects or browser warnings.
 
+## 0.1.2 promotional-offer scope
+
+The 0.1.2 change classifies normally paid offers with a temporary 100% discount as `PROMOTION_REQUIRES_SITE_FLOW`, both on initial inspection and on refresh before acquisition. It keeps normally zero-priced eligible individual assets automatic and preserves `BUNDLE_REQUIRES_SITE_FLOW` for known bundles. The reports provide Fab links for manual site acquisition; skipped products are not confirmed acquisitions. No bundle or promotional checkout automation is added.
+
+Local validation of the 0.1.2 patch: all **61 Node tests passed**, including a restored promotional offer, refresh after suspension, permanent zero-priced offers and ownership handling. The actual isolated Chromium extension fixture processed three products: one standard addition and two site-flow exclusions, with exactly one ordinary POST and no bundle or promotion POST. Both aggregate reads, report reasons and canonical links were checked. Chromium and Firefox dashboard/storage, dark palette, FR/EN persistence, responsive layout and privacy checks passed. Source/permission/secret-boundary checks, Brain links and Graphify fingerprints also passed.
+
+Historical CI, dependency and CodeQL observations below retain their stated source scope. Use the workflow results for the exact published 0.1.2 revision as the current remote evidence.
+
+## Published 0.1.1 baseline
+
+[The 0.1.1 preview](https://github.com/ussmarines/Fab-Free-Collector/releases/tag/v0.1.1) was published from source `bf7a3c1`. Its combined, Chromium-only, and Firefox-only ZIPs matched the local SHA-256 values and had their GitHub provenance verified. CI and CodeQL were successful, with 54 Node tests recorded. This evidence qualifies that 0.1.1 source, not later changes.
+
 ## 0.1.1 bundle-handling scope
 
 The 0.1.1 change skips known bundles with `BUNDLE_REQUIRES_SITE_FLOW`, including listings with zero-price offers, while eligible free individual assets continue. Bundle acquisition uses Fab's own site flow and is not automated by this change. Skipped bundles remain visible in the report and are not confirmed acquisitions.

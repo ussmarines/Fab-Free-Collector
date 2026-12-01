@@ -2,7 +2,7 @@
 slug: architecture
 title: "Frontières de confiance"
 role: system architecture
-updated: "2026-12-01T19:05:37"
+updated: "2026-12-01T19:58:18"
 ---
 
 # Frontières de confiance
@@ -26,3 +26,5 @@ Les alarmes et le stockage permettent de reprendre après la suspension MV3. Les
 Un scan vérifié exige un total connu avant et après pagination, égal au nombre d’identifiants uniques, puis une nouvelle vérification du compte. Ces étapes sont persistées pour résister à une suspension MV3. La reprise explicite d’un scan bloqué relance le scope concerné avec une nouvelle génération d’appartenance ; elle préserve le compte, les délais et les acquisitions confirmées. Les éléments absents du catalogue revalidé ne sont pas acquis.
 
 Les bundles identifiés par listingType=bundle suivent un parcours Fab distinct (Buy now / Add to cart) ; l’endpoint d’ajout individuel les refuse. Même avec une offre zéro vérifiée, le collecteur les exclut avant le POST avec BUNDLE_REQUIRES_SITE_FLOW et continue les ressources individuelles. Aucun panier ni paiement n’est automatisé. Le bilan renvoie ces bundles vers Fab et ne les présente pas comme acquis.
+
+Les offres dont le prix normal est positif et la remise numérique ramène le prix à zéro utilisent également le parcours d’acquisition Fab. Elles sont signalées par PROMOTION_REQUIRES_SITE_FLOW, y compris si une offre ancienne était déjà en attente dans un checkpoint. Les offres normalement gratuites continuent automatiquement. Ces exclusions ne sont jamais présentées comme des acquisitions confirmées et les liens du bilan renvoient vers le site.

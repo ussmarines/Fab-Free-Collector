@@ -1,6 +1,6 @@
 # Compatibility
 
-Version 0.1.1 targets current desktop Chromium browsers and Firefox. Packaging and automated checks do not replace browser testing on each physical operating system.
+Version 0.1.2 targets current desktop Chromium browsers and Firefox. Packaging and automated checks do not replace browser testing on each physical operating system.
 
 | Environment | Distribution | Validation boundary |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Version 0.1.1 targets current desktop Chromium browsers and Firefox. Packaging a
 
 CI runs Node tests and static checks on Ubuntu, Windows, and macOS, plus browser fixture checks on Ubuntu. Fixtures exercise Chromium/Firefox with synthetic responses. They do not sign in to a real Fab account or certify live collection on those systems.
 
-The combined `fab-free-collector-0.1.1.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
+The combined `fab-free-collector-0.1.2.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
 
 ## Chromium installation limits
 
@@ -26,6 +26,8 @@ Temporary `about:debugging` installation ends when Firefox closes. Mozilla signa
 
 ## Account and service requirements
 
-Fab bundles use a separate site acquisition flow. Version 0.1.1 skips known bundles with `BUNDLE_REQUIRES_SITE_FLOW`, even if priced at zero, and continues eligible free individual products. Complete bundle acquisition manually on Fab. Skipped products are not confirmed acquisitions, and this release does not provide automated bundle checkout.
+Fab bundles use a separate site acquisition flow. Version 0.1.2 skips known bundles with `BUNDLE_REQUIRES_SITE_FLOW`, even if priced at zero, and continues eligible free individual products. Complete bundle acquisition manually on Fab. Skipped products are not confirmed acquisitions, and this release does not provide automated bundle checkout.
+
+Normally paid products temporarily discounted by 100% also require Fab's site flow. They are skipped with `PROMOTION_REQUIRES_SITE_FLOW`, on the initial offer inspection or refresh before acquisition. Use their Fab links in the CSV/JSON report and follow the site's normal steps manually. Normally zero-priced eligible individual assets remain automatic; queue completion does not mean skipped promotions were acquired.
 
 Use your own signed-in Fab account and keep a Fab tab available. Session expiry, licence prompts, account checks, catalogue changes, and rate limits can interrupt collection. Browser storage eviction or removing the extension can remove saved progress.

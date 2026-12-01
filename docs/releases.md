@@ -15,12 +15,12 @@ npm run build
 
 Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
 
-Version 0.1.1 produces:
+Version 0.1.2 produces:
 
 ```text
-dist/fab-free-collector-0.1.1.zip
-dist/fab-free-collector-0.1.1-chromium.zip
-dist/fab-free-collector-0.1.1-firefox.zip
+dist/fab-free-collector-0.1.2.zip
+dist/fab-free-collector-0.1.2-chromium.zip
+dist/fab-free-collector-0.1.2-firefox.zip
 dist/SHA256SUMS
 ```
 
@@ -30,7 +30,7 @@ Packages contain only selected extension files. Exclude working directories, bro
 
 ## Publish a version
 
-Version 0.1.1 documents and handles known bundles as skipped entries requiring Fab's site flow. It does not add automated bundle checkout. Before publishing, verify that reports preserve `BUNDLE_REQUIRES_SITE_FLOW` and that eligible individual products can continue; do not describe unperformed checks as passing.
+Version 0.1.2 adds `PROMOTION_REQUIRES_SITE_FLOW` for normally paid offers temporarily discounted by 100%, on initial inspection and refresh before acquisition. Known bundles retain `BUNDLE_REQUIRES_SITE_FLOW`. Both require manual acquisition through Fab's normal site flow, with links in the report. Normally zero-priced eligible individual products remain automatic; no bundle or promotional checkout is automated. Before publishing, verify both report reasons and continued processing of ordinary zero-price assets; do not describe unperformed checks as passing.
 
 1. Update package and manifest versions, changelog, and installation documentation together.
 2. Run affected checks and review the exact archive contents.
@@ -40,9 +40,13 @@ Version 0.1.1 documents and handles known bundles as skipped entries requiring F
 
 The workflow checks tag/package version agreement and requires the tagged commit to belong to `main`. It builds archives and runs browser fixture tests before generating GitHub attestations and publishing ZIPs and checksums with a job-scoped token. A failed browser check prevents attestation and publication. PR CI has read-only repository permissions and no Fab account session.
 
-Versions `v0.*`, including `v0.1.1`, are published with GitHub's prerelease flag. These development archives are previews, independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
+Versions `v0.*`, including `v0.1.2`, are published with GitHub's prerelease flag. These development archives are previews, independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
 
 Actions are pinned to full commit SHAs. Dependabot proposes updates; review their source and changes before merging.
+
+### Published 0.1.1 baseline
+
+[Version 0.1.1](https://github.com/ussmarines/Fab-Free-Collector/releases/tag/v0.1.1) was published from source `bf7a3c1`. All three published ZIPs matched their local SHA-256 values and had their GitHub provenance verified. Its CI and CodeQL checks were successful, with 54 Node tests recorded. These results belong to 0.1.1 and do not establish validation of 0.1.2.
 
 ### Published 0.1.0 baseline
 
@@ -55,19 +59,19 @@ Version tags are protected by enforced GitHub ruleset `28498838`, which disallow
 Download the combined ZIP and `SHA256SUMS` from the same release. On Linux:
 
 ```sh
-sha256sum fab-free-collector-0.1.1.zip
+sha256sum fab-free-collector-0.1.2.zip
 ```
 
 On macOS:
 
 ```sh
-shasum -a 256 fab-free-collector-0.1.1.zip
+shasum -a 256 fab-free-collector-0.1.2.zip
 ```
 
 On PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.1.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.1.2.zip
 ```
 
 Compare the printed hash with the entry for that exact filename in `SHA256SUMS`. For a browser-only download, substitute its filename. If all three ZIPs are present, Linux users can also run `sha256sum --check SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
@@ -75,7 +79,7 @@ Compare the printed hash with the entry for that exact filename in `SHA256SUMS`.
 With a current GitHub CLI, verify provenance:
 
 ```sh
-gh attestation verify fab-free-collector-0.1.1.zip --repo ussmarines/Fab-Free-Collector
+gh attestation verify fab-free-collector-0.1.2.zip --repo ussmarines/Fab-Free-Collector
 ```
 
 Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).

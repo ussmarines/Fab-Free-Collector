@@ -6,11 +6,11 @@ L'extension propose un périmètre **Quixel Megascans**, prioritaire, ou **tous 
 
 [README anglais](../README.md) · [Versions](https://github.com/ussmarines/Fab-Free-Collector/releases) · [Confidentialité](../PRIVACY.md)
 
-## Installer la version 0.1.1
+## Installer la version 0.1.2
 
-Téléchargez **`fab-free-collector-0.1.1.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+Téléchargez **`fab-free-collector-0.1.2.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
 
-La version 0.1.1 est une préversion de développement ; les versions 0.x portent le statut de préversion sur GitHub. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
+La version 0.1.2 est une préversion de développement ; les versions 0.x portent le statut de préversion sur GitHub. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
 ### Chrome, Edge, Brave et navigateurs Chromium
 
@@ -32,7 +32,7 @@ Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les
 
 Cette installation disparaît à la fermeture de Firefox. Une installation permanente dans Firefox standard exige un **XPI signé par Mozilla**. L'archive ZIP de GitHub ne remplace pas cette signature. [Détails](releases.md#browser-signatures).
 
-Les archives séparées `fab-free-collector-0.1.1-chromium.zip` et `fab-free-collector-0.1.1-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
+Les archives séparées `fab-free-collector-0.1.2-chromium.zip` et `fab-free-collector-0.1.2-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
 ## Scanner et collecter
 
@@ -46,11 +46,13 @@ En cas de limitation Fab, le collecteur attend au moins **600 secondes**. Si `Re
 
 Un scan dépend du catalogue et des réponses accessibles au moment de son exécution. Son compteur ne garantit pas que tous les gratuits du site ont été trouvés.
 
-### Les bundles se récupèrent sur Fab
+### Bundles et promotions temporaires : récupération sur Fab
 
-La version 0.1.1 ignore les bundles reconnus, même affichés à zéro, avec le motif `BUNDLE_REQUIRES_SITE_FLOW` dans le bilan. Ouvrez le bundle sur Fab et suivez son parcours d'acquisition, en vérifiant le prix et la licence. L'extension n'automatise pas ce passage ; les autres ressources gratuites individuelles continuent à être traitées.
+La version 0.1.2 ignore les bundles reconnus, même affichés à zéro, avec le motif `BUNDLE_REQUIRES_SITE_FLOW` dans le bilan. Ouvrez le bundle sur Fab et suivez son parcours d'acquisition, en vérifiant le prix et la licence. L'extension n'automatise pas ce passage ; les autres ressources gratuites individuelles continuent à être traitées.
 
-Ces bundles figurent dans **Ignorés** et dans l'export CSV/JSON. Ils ne sont pas comptés comme des ajouts confirmés. Une file terminée signifie que ses entrées ont été traitées, pas que tous les produits découverts ont été acquis.
+Les offres temporairement remisées à 100 % sont également ignorées, avec le motif `PROMOTION_REQUIRES_SITE_FLOW`. Leur prix normal est positif et leur récupération passe par le parcours Fab, même pendant la gratuité promotionnelle. Ce contrôle s'applique à la première lecture de l'offre et lors de son actualisation avant l'ajout. Les ressources individuelles éligibles dont le prix normal est zéro restent automatisées.
+
+Utilisez les liens Fab de l'export CSV/JSON pour consulter ces produits et suivre manuellement les étapes normales du site. L'extension n'automatise pas leur passage en caisse. Ils figurent dans **Ignorés**, sans être comptés comme des ajouts confirmés. Une file terminée signifie que ses entrées ont été traitées, pas que tous les produits découverts ont été acquis.
 
 ## Données et permissions
 

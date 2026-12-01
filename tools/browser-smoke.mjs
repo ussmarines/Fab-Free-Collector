@@ -10,8 +10,9 @@ await mkdir(scratch, { recursive: true });
 const profile = await mkdtemp(join(scratch, 'profile-'));
 const uid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b1256e', seller = '45ea3429-f62c-4f17-aa15-5bb9dfcd0079';
 const bundleUid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b1256f';
+const promotionUid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b12570';
 const offerId = 'e6efacc62f0944aabbaaee03df960d78';
-let owned = false, writes = 0, bundleWrites = 0, catalogChecks = 0;
+let owned = false, writes = 0, bundleWrites = 0, promotionWrites = 0, catalogChecks = 0;
 const html = '<!doctype html><meta charset="utf-8"><title>Local Fab fixture — no real account</title><p>Isolated test fixture</p>';
 const json = value => ({ status: 200, contentType: 'application/json', body: JSON.stringify(value) });
 let context;
@@ -29,21 +30,27 @@ try {
     if (url.pathname === '/i/listings/search') {
       if (url.searchParams.get('count') === '0') {
         catalogChecks++;
-        return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: 1}, bundle: {docCount: 1}}}}, results: [], cursors: {next: null}}));
+        return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: 2}, bundle: {docCount: 1}}}}, results: [], cursors: {next: null}}));
       }
       return route.fulfill(json({results: [
         {uid, title: 'Synthetic free test asset', listingType: '3d-model', user: {uid: seller}, startingPrice: {price: 0}},
-        {uid: bundleUid, title: 'Synthetic free test bundle', listingType: 'bundle', user: {uid: seller}, startingPrice: {price: 0}}
+        {uid: bundleUid, title: 'Synthetic free test bundle', listingType: 'bundle', user: {uid: seller}, startingPrice: {price: 0}},
+        {uid: promotionUid, title: 'Synthetic temporarily free promotion', listingType: '3d-model', user: {uid: seller}, startingPrice: {price: 49.99, discountedPrice: 0}}
       ], cursors: {next: null}}));
     }
-    if (url.pathname === '/i/users/me/listings-states' || [uid, bundleUid].some(id => url.pathname === '/i/users/me/listings-states/'+id)) {
+    if (url.pathname === '/i/users/me/listings-states' || [uid, bundleUid, promotionUid].some(id => url.pathname === '/i/users/me/listings-states/'+id)) {
       const state = id => ({uid: id, acquired: id === uid && owned, ownership: id === uid && owned ? [{slug: 'personal'}] : null});
       return route.fulfill(json(url.search ? url.searchParams.getAll('listing_ids').map(state) : state(url.pathname.split('/').at(-1))));
     }
     if (url.pathname === '/i/listings/'+uid) return route.fulfill(json({uid, listingType: '3d-model', user: {uid: seller}, licenses: [{slug: 'personal', offerId, priceTier: {price: 0, discountedPrice: null, currencyCode: 'EUR'}}]}));
     if (url.pathname === '/i/listings/'+bundleUid) return route.fulfill(json({uid: bundleUid, listingType: 'bundle', user: {uid: seller}, licenses: [{slug: 'personal', offerId: 'f'.repeat(32), priceTier: {price: 0, discountedPrice: null, currencyCode: 'EUR'}}]}));
+    if (url.pathname === '/i/listings/'+promotionUid) return route.fulfill(json({uid: promotionUid, listingType: '3d-model', user: {uid: seller}, licenses: [{slug: 'personal', offerId: 'd'.repeat(32), priceTier: {price: 49.99, discountedPrice: 0, currencyCode: 'EUR'}}]}));
     if (url.pathname === '/i/listings/'+bundleUid+'/add-to-library') {
       bundleWrites++;
+      return route.fulfill({status: 400, contentType: 'application/json', body: '{}'});
+    }
+    if (url.pathname === '/i/listings/'+promotionUid+'/add-to-library') {
+      promotionWrites++;
       return route.fulfill({status: 400, contentType: 'application/json', body: '{}'});
     }
     if (url.pathname === '/i/listings/'+uid+'/add-to-library') {
@@ -116,23 +123,27 @@ try {
     await new Promise(resolve => setTimeout(resolve, 250));
   }
   assert.equal(state.phase, 'complete', JSON.stringify(state));
-  assert.equal(state.confirmed, 1); assert.equal(state.skipped, 1); assert.equal(state.total, 2);
-  assert.equal(writes, 1); assert.equal(bundleWrites, 0); assert.equal(catalogChecks, 2);
+  assert.equal(state.confirmed, 1); assert.equal(state.skipped, 2); assert.equal(state.total, 3);
+  assert.equal(writes, 1); assert.equal(bundleWrites, 0); assert.equal(promotionWrites, 0); assert.equal(catalogChecks, 2);
   await dashboard.bringToFront();
-  await dashboard.waitForFunction(() => document.getElementById('skipped').textContent === '1');
+  await dashboard.waitForFunction(() => document.getElementById('phase').textContent === 'Complete'
+    && document.getElementById('skipped').textContent === '2');
   assert.equal(await dashboard.locator('#status-title').textContent(), 'Run finished with skipped resources.');
-  assert.match(await dashboard.locator('#skipped-note').textContent(), /Skipped resources were not added.*Export the report.*Bundles require Fab/);
+  assert.match(await dashboard.locator('#skipped-note').textContent(), /Skipped resources were not added.*Export the report.*Bundles and temporarily free promotions require Fab/);
   await dashboard.locator('#locale').selectOption('fr');
   assert.match(await dashboard.locator('#status-title').textContent(), /ressources ignorées/);
-  assert.match(await dashboard.locator('#skipped-note').textContent(), /packs.*Fab/);
+  assert.match(await dashboard.locator('#skipped-note').textContent(), /packs.*promotions temporairement gratuites.*Fab/);
   await dashboard.locator('#locale').selectOption('en');
   const report = (await send({type: 'FFC_EXPORT'})).report;
-  assert.equal(report.records.length, 2);
+  assert.equal(report.records.length, 3);
   assert.equal(report.records.find(record => record.uid === uid).status, 'added');
   assert.equal(report.records.find(record => record.uid === bundleUid).status, 'skipped');
   assert.equal(report.records.find(record => record.uid === bundleUid).reason, 'BUNDLE_REQUIRES_SITE_FLOW');
   assert.equal(report.records.find(record => record.uid === bundleUid).url, `https://www.fab.com/bundles/${bundleUid}`);
   assert.equal(report.records.find(record => record.uid === uid).url, `https://www.fab.com/listings/${uid}`);
+  assert.equal(report.records.find(record => record.uid === promotionUid).status, 'skipped');
+  assert.equal(report.records.find(record => record.uid === promotionUid).reason, 'PROMOTION_REQUIRES_SITE_FLOW');
+  assert.equal(report.records.find(record => record.uid === promotionUid).url, `https://www.fab.com/listings/${promotionUid}`);
   assert.ok(!JSON.stringify(report).includes('synthetic-smoke-account'));
   assert.ok(!JSON.stringify(report).includes('synthetic-browser-only'));
   assert.equal((await send({type: 'UNRECOGNIZED'})).ok, false);
@@ -151,7 +162,7 @@ try {
     const result = {uid:pending.uid,revision:(await reopened.loadMeta()).revision,conflict}; reopened.close(); return result;
   }, {uid,seller});
   assert.deepEqual(dbProof, {uid,revision:1,conflict:true});
-  console.log('PASS: real Chromium MV3 extension, English dark screenshots, persisted FR/EN, contrast, mobile layout, mock-only ordinary acquisition + skipped bundle with report/manual guidance, privacy, IndexedDB reload/index/CAS');
+  console.log('PASS: real Chromium MV3 extension, English dark screenshots, persisted FR/EN, contrast, mobile layout, mock-only ordinary acquisition + skipped bundle/promotion with report/manual guidance, privacy, IndexedDB reload/index/CAS');
 } finally {
   await context?.close();
   if (!relative(scratch, profile).startsWith('..')) await rm(profile, {recursive:true,force:true});

@@ -62,8 +62,8 @@ test('real engine errors have localized recovery guidance, while unknown server 
 
 test('a completed run with skipped resources directs users to review the report without claiming every resource was added', () => {
   for (const language of ['fr', 'en']) {
-    const mixed = progressCopy({ phase: 'complete', confirmed: 1, skipped: 1 }, language);
-    const allAdded = progressCopy({ phase: 'complete', confirmed: 2, skipped: 0 }, language);
+    const mixed = progressCopy({ phase: 'complete', confirmed: 1, skipped: 2 }, language);
+    const allAdded = progressCopy({ phase: 'complete', confirmed: 3, skipped: 0 }, language);
     assert.notEqual(mixed.title, allAdded.title);
     assert.match(mixed.title, /ignorées|skipped/);
     assert.match(mixed.description, /bilan|report/);
