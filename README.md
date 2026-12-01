@@ -3,7 +3,7 @@
 **Fill your Fab library with free assets. Pick up where you left off.**
 
 [![CI](https://github.com/ussmarines/Fab-Free-Collector/actions/workflows/ci.yml/badge.svg)](https://github.com/ussmarines/Fab-Free-Collector/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ussmarines/Fab-Free-Collector)](https://github.com/ussmarines/Fab-Free-Collector/releases)
+[![Release](https://img.shields.io/github/v/release/ussmarines/Fab-Free-Collector?include_prereleases)](https://github.com/ussmarines/Fab-Free-Collector/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-315d40)
 ![Permissions: storage + alarms](https://img.shields.io/badge/permissions-storage_%2B_alarms-315d40)
