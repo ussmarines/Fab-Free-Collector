@@ -1224,7 +1224,7 @@
       "label": ".tick()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L181",
+      "source_location": "L185",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2265,6 +2265,15 @@
       "_origin": "ast"
     },
     {
+      "id": "tests_core_collector_test_promotionaldetail",
+      "label": "promotionalDetail()",
+      "file_type": "code",
+      "source_file": "tests/core-collector.test.js",
+      "source_location": "L278",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "tests_core_policy_test",
       "label": "core-policy.test.js",
       "file_type": "code",
@@ -2376,7 +2385,7 @@
       "label": "json()",
       "file_type": "code",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L16",
+      "source_location": "L17",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2385,7 +2394,7 @@
       "label": "server",
       "file_type": "code",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L161",
+      "source_location": "L172",
       "_origin": "ast"
     },
     {
@@ -4376,7 +4385,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L181",
+      "source_location": "L185",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4805,7 +4814,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L168",
+      "source_location": "L169",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4816,7 +4825,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L170",
+      "source_location": "L174",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4827,7 +4836,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L173",
+      "source_location": "L177",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4838,7 +4847,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L182",
+      "source_location": "L186",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4849,7 +4858,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L184",
+      "source_location": "L188",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4860,7 +4869,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L187",
+      "source_location": "L191",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4871,7 +4880,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L187",
+      "source_location": "L191",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4882,7 +4891,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L190",
+      "source_location": "L194",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4893,7 +4902,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L190",
+      "source_location": "L194",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4904,7 +4913,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L192",
+      "source_location": "L196",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4915,7 +4924,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L209",
+      "source_location": "L213",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4926,7 +4935,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L209",
+      "source_location": "L213",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4937,7 +4946,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L209",
+      "source_location": "L213",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4948,7 +4957,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L214",
+      "source_location": "L218",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4959,7 +4968,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L239",
+      "source_location": "L243",
       "weight": 1,
       "_origin": "ast"
     },
@@ -4970,7 +4979,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L242",
+      "source_location": "L247",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7016,6 +7025,16 @@
     },
     {
       "source": "tests_core_collector_test",
+      "target": "tests_core_collector_test_promotionaldetail",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/core-collector.test.js",
+      "source_location": "L278",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_core_collector_test",
       "target": "tests_core_collector_test_aggregate",
       "relation": "calls",
       "context": "call",
@@ -7033,6 +7052,17 @@
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
       "source_location": "L247",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_core_collector_test",
+      "target": "tests_core_collector_test_promotionaldetail",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/core-collector.test.js",
+      "source_location": "L283",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7463,7 +7493,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7473,7 +7503,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L161",
+      "source_location": "L172",
       "weight": 1,
       "_origin": "ast"
     },

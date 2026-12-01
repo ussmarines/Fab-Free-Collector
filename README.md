@@ -30,19 +30,20 @@ Real extension dashboard in English and dark mode, captured in an isolated Chrom
 | Visible controls | A dedicated dashboard shows progress and provides pause/resume controls. |
 | Local reports | Export a CSV or JSON collection report from the dashboard. |
 | Free bundles | Mark known bundles for manual acquisition through Fab's own site flow. |
+| Temporary free promotions | Mark 100%-discount offers for manual acquisition on Fab, with links in the report. |
 
 A scan is a snapshot of the products it could reach, not proof that every free listing has been found. Fab can change its catalogue and request behavior. The extension adds library entries; it does not download the asset files.
 
 ## Install
 
-Download **`fab-free-collector-0.1.1.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
+Download **`fab-free-collector-0.1.2.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
 
 | Browser | Folder to load |
 | --- | --- |
 | Chrome, Edge, Brave, Chromium | `chromium/` |
 | Firefox desktop 140+ | `firefox/manifest.json` |
 
-Version **0.1.1** is a development preview. Versions 0.x are marked as GitHub prereleases. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
+Version **0.1.2** is a development preview. Versions 0.x are marked as GitHub prereleases. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
 
 ### Chrome, Edge, Brave, and other Chromium browsers
 
@@ -64,7 +65,7 @@ Use Firefox desktop **140 or later**. The manifest declares website content and 
 
 This temporary installation ends when Firefox closes. Permanent installation in standard Firefox requires a **Mozilla-signed XPI**; an unsigned GitHub ZIP is not a signed add-on. [Signing details](docs/releases.md#browser-signatures).
 
-If you prefer a smaller browser-only download, the release also provides `fab-free-collector-0.1.1-chromium.zip` and `fab-free-collector-0.1.1-firefox.zip`. Their extracted root already contains the correct `manifest.json`; load that folder or manifest directly.
+If you prefer a smaller browser-only download, the release also provides `fab-free-collector-0.1.2-chromium.zip` and `fab-free-collector-0.1.2-firefox.zip`. Their extracted root already contains the correct `manifest.json`; load that folder or manifest directly.
 
 ## Use it
 
@@ -76,11 +77,13 @@ If you prefer a smaller browser-only download, the release also provides `fab-fr
 
 If Fab asks you to sign in again, review a licence, or complete an account check, handle that directly on Fab before continuing. Use the same signed-in account for the whole run. [Troubleshooting](docs/troubleshooting.md).
 
-### Bundles need Fab's site flow
+### Bundles and temporary free promotions need Fab's site flow
 
-Version 0.1.1 skips known bundles with the report reason `BUNDLE_REQUIRES_SITE_FLOW`, even when their displayed price is zero. Open the bundle on Fab and use its own acquisition flow, reviewing the price and licence there. The extension does not automate bundle checkout; other eligible free individual products continue through the queue.
+Version 0.1.2 skips known bundles with the report reason `BUNDLE_REQUIRES_SITE_FLOW`, even when their displayed price is zero. Open the bundle on Fab and use its own acquisition flow, reviewing the price and licence there. The extension does not automate bundle checkout; other eligible free individual products continue through the queue.
 
-Skipped bundles appear in **Skipped** and in the CSV/JSON report. They are not confirmed acquisitions. A completed queue means that its entries were processed, not that every discovered product was added to your library.
+It also skips temporarily 100%-discounted offers with `PROMOTION_REQUIRES_SITE_FLOW`. These normally paid products use Fab's site acquisition flow even while their promotional price is zero. This applies when first inspecting an offer and when refreshing it before acquisition. Normally zero-priced eligible individual assets remain automatic.
+
+Use the Fab links in the CSV/JSON report to review and acquire these products manually through the site's normal steps. The extension does not automate their checkout. Both kinds appear in **Skipped**, not in confirmed additions. A completed queue means its entries were processed, not that every discovered product was acquired.
 
 ## Your session stays in the browser
 
@@ -123,9 +126,9 @@ Linux CI installs browser system dependencies with `playwright install --with-de
 The build produces:
 
 ```text
-dist/fab-free-collector-0.1.1.zip
-dist/fab-free-collector-0.1.1-chromium.zip
-dist/fab-free-collector-0.1.1-firefox.zip
+dist/fab-free-collector-0.1.2.zip
+dist/fab-free-collector-0.1.2-chromium.zip
+dist/fab-free-collector-0.1.2-firefox.zip
 dist/SHA256SUMS
 ```
 
@@ -133,7 +136,7 @@ Graphify is optional contributor tooling, separate from runtime and standard CI.
 
 ## Project status
 
-Version 0.1.1 is a development preview. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
+Version 0.1.2 is a development preview. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
 
 The [validation record](docs/VALIDATION.md#dependency-and-action-versions) includes the dependency and GitHub Actions versions checked on 1 December 2026. Runtime has zero production npm dependencies; browser testing and project knowledge tools remain development-only.
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Fab Free Collector 0.1.1 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
+Fab Free Collector 0.1.2 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
 
 ## Components
 
@@ -23,7 +23,10 @@ flowchart LR
   C --> J{Known bundle?}
   J -->|Yes| K[Skip: BUNDLE_REQUIRES_SITE_FLOW]
   K --> G[Persist outcome]
-  J -->|No| E[Validate zero-price offer]
+  J -->|No| L{Temporary 100% discount?}
+  L -->|Yes| M[Skip: PROMOTION_REQUIRES_SITE_FLOW]
+  M --> G
+  L -->|No| E[Validate zero-price offer]
   E --> F[Add to library]
   F --> G[Persist outcome]
   G --> J
@@ -37,6 +40,8 @@ Quixel Megascans is the focused scope; all-free scans expand discovery to other 
 Known bundle listings are skipped with `BUNDLE_REQUIRES_SITE_FLOW` before the individual-product add request. Fab's bundle pages use their own acquisition flow, including for zero-price bundles. The extension does not implement that checkout flow. Users acquire bundles directly on Fab; the collector continues eligible free individual listings.
 
 Skipped bundles count as processed and skipped, not confirmed acquisitions. CSV/JSON reports retain the reason, so queue completion does not imply ownership of every entry.
+
+Normally paid offers with a temporary 100% discount are skipped with `PROMOTION_REQUIRES_SITE_FLOW`. Classification occurs on the initial offer inspection and on the pre-acquisition refresh. Normally zero-priced eligible individual assets continue automatically. The collector does not implement promotional checkout; report links let users complete the normal Fab site flow manually. Skipped promotions are processed entries, not confirmed acquisitions.
 
 After a rate limit, wait at least 600 seconds and honor a longer `Retry-After`. Persist the deadline so a worker restart does not reset it.
 

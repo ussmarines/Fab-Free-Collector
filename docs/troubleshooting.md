@@ -16,11 +16,17 @@ Paid, unavailable, or uncertain offers are skipped. A free-filtered search resul
 
 ### `BUNDLE_REQUIRES_SITE_FLOW`
 
-The product is a known Fab bundle. A zero price does not make it compatible with the individual-product library request. In version 0.1.1 the collector skips it and continues eligible free individual products.
+The product is a known Fab bundle. A zero price does not make it compatible with the individual-product library request. In version 0.1.2 the collector skips it and continues eligible free individual products.
 
 Open the bundle's own page on Fab and follow its acquisition flow manually, reviewing its price and licence. It may show **Buy now** or **Add to cart** even for a free bundle. The collector does not automate this flow or treat the skipped bundle as owned.
 
 The bundle remains in **Skipped** and the CSV/JSON report with the reason `BUNDLE_REQUIRES_SITE_FLOW`. A completed queue can contain skipped bundles; compare confirmed additions and skipped entries rather than treating completion as acquisition of every product.
+
+### `PROMOTION_REQUIRES_SITE_FLOW`
+
+The offer has a normally positive price and is temporarily discounted by 100%. A promotional price of zero does not make it compatible with the collector's normal individual-product library flow. Version 0.1.2 skips it and continues eligible individual assets whose normal price is zero.
+
+Use the product's Fab link in the CSV/JSON report. Review the current price and licence, then follow Fab's normal acquisition steps manually. The collector does not automate this checkout or count the skipped promotion as acquired. This classification also applies when an offer is refreshed before acquisition.
 
 ## Progress stopped after closing the browser
 

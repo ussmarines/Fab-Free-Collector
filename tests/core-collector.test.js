@@ -275,3 +275,59 @@ test('bundle handling never bypasses seller or price validation and never treats
   const refused = await harness({intercept: request => request.method === 'POST' ? {status: 400, json: {}} : undefined}).init();
   await refused.runUntil(s => s.state === 'blocked'); assert.equal(refused.collector.status().error, 'HTTP_400'); assert.equal(refused.collector.status().counts.skipped, 0);
 });
+function promotionalDetail(record, price = 36.74, discountedPrice = 0) {
+  return {uid: record.uid, user: record.user, listingType: '3d-model', licenses: ['personal', 'professional'].map((slug, index) => ({slug, offerId: String(index).repeat(32), priceTier: {price: price * (index + 1), discountedPrice, currencyCode: 'EUR'}}))};
+}
+test('zero promotion uses an explicit site-flow exclusion and ordinary permanently free assets continue', async () => {
+  const promo = {uid: uid(1), title: 'Synthetic temporary promotion', user: {uid: OTHER}}, ordinary = {uid: uid(2), title: 'Ordinary free asset', user: {uid: OTHER}};
+  const h = await harness({catalog: [promo, ordinary], intercept: request => request.path === '/i/listings/' + promo.uid ? {status: 200, json: promotionalDetail(promo)} : undefined}).init('all');
+  await h.runUntil(s => s.state === 'completed');
+  assert.deepEqual(h.data.posts, [ordinary.uid]); assert.equal(h.collector.status().counts.skipped, 1); assert.equal(h.collector.status().counts.added, 1);
+  const exported = (await h.collector.exportReport()).records.find(r => r.uid === promo.uid);
+  assert.equal(exported.status, 'skipped'); assert.equal(exported.reason, 'PROMOTION_REQUIRES_SITE_FLOW');
+  assert.equal(exported.url, 'https://www.fab.com/listings/' + promo.uid);
+});
+test('owned promotional assets remain already owned without a detail or write request', async () => {
+  const promo = {uid: uid(1), title: 'Owned promotional asset', user: {uid: OTHER}};
+  const h = await harness({catalog: [promo]}).init('all'); h.data.owned.add(promo.uid);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.collector.status().counts.alreadyOwned, 1); assert.equal(h.collector.status().counts.skipped, 0);
+  assert.equal(h.data.posts.length, 0); assert.equal(h.data.calls.some(r => r.path === '/i/listings/' + promo.uid), false);
+});
+test('base-zero permanent offer with explicit zero discounted price stays supported', async () => {
+  const record = {uid: uid(1), title: 'Permanently free', user: {uid: QU}};
+  const h = await harness({catalog: [record], intercept: request => request.path === '/i/listings/' + record.uid ? {status: 200, json: promotionalDetail(record, 0, 0)} : undefined}).init();
+  await h.runUntil(s => s.state === 'completed');
+  assert.deepEqual(h.data.posts, [record.uid]); assert.equal(h.collector.status().counts.added, 1); assert.equal(h.collector.status().counts.skipped, 0);
+});
+test('a stale permanent offer refreshed into a zero promotion is excluded before its first POST', async () => {
+  const record = {uid: uid(1), title: 'Changed offer', user: {uid: QU}};
+  let detailReads = 0;
+  const h = await harness({catalog: [record], intercept: request => request.path === '/i/listings/' + record.uid ? {status: 200, json: promotionalDetail(record, ++detailReads === 1 ? 0 : 36.74, 0)} : undefined}).init();
+  await h.runUntil(() => h.collector.meta.step === 'write'); h.advance(60000);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 0); assert.equal(detailReads, 2);
+  assert.equal((await h.collector.exportReport()).records[0].reason, 'PROMOTION_REQUIRES_SITE_FLOW');
+});
+test('a fresh promotional offer queued by an older checkpoint is excluded without a POST', async () => {
+  const h = await harness().init(); await h.runUntil(() => h.collector.meta.step === 'write');
+  const legacy = structuredClone(h.store.meta);
+  legacy.current.offer.priceTier.price = 36.74; legacy.current.offer.priceTier.discountedPrice = 0;
+  await h.store.commit(legacy, [legacy.current], {expectedRevision: legacy.revision}); await h.restart();
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 0); assert.equal((await h.collector.exportReport()).records[0].reason, 'PROMOTION_REQUIRES_SITE_FLOW');
+});
+test('nonzero and invalid discount values cannot be written or confused with zero promotions', async () => {
+  const record = {uid: uid(1), title: 'Discounted asset', user: {uid: QU}};
+  const paid = await harness({catalog: [record], intercept: request => request.path === '/i/listings/' + record.uid ? {status: 200, json: promotionalDetail(record, 36.74, 0.01)} : undefined}).init();
+  await paid.runUntil(s => s.state === 'completed'); assert.equal(paid.data.posts.length, 0); assert.equal((await paid.collector.exportReport()).records[0].reason, 'NO_FREE_OFFER');
+  const invalid = await harness({catalog: [record], intercept: request => request.path === '/i/listings/' + record.uid ? {status: 200, json: promotionalDetail(record, 36.74, '0')} : undefined}).init();
+  await invalid.runUntil(s => s.state === 'blocked'); assert.equal(invalid.data.posts.length, 0); assert.equal(invalid.collector.status().error, 'PRICE_SCHEMA'); assert.equal(invalid.collector.status().counts.skipped, 0);
+});
+test('promotion classification does not bypass seller validation or absorb ordinary HTTP 400 failures', async () => {
+  const record = {uid: uid(1), title: 'Synthetic asset', user: {uid: QU}};
+  const changed = await harness({catalog: [record], intercept: request => request.path === '/i/listings/' + record.uid ? {status: 200, json: {...promotionalDetail(record), user: {uid: OTHER}}} : undefined}).init();
+  await changed.runUntil(s => s.state === 'blocked'); assert.equal(changed.collector.status().error, 'DETAIL_SCHEMA'); assert.equal(changed.collector.status().counts.skipped, 0);
+  const ordinary = await harness({intercept: request => request.method === 'POST' ? {status: 400, json: {}} : undefined}).init();
+  await ordinary.runUntil(s => s.state === 'blocked'); assert.equal(ordinary.collector.status().error, 'HTTP_400'); assert.equal(ordinary.collector.status().counts.skipped, 0);
+});

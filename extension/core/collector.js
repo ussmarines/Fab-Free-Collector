@@ -164,9 +164,13 @@
         const offer = P.freeOffer(detail, record);
         if (!offer) {await this._finishCurrent('skipped', {reason: 'NO_FREE_OFFER'}); return;}
         if (detail.listingType === 'bundle') {await this._finishCurrent('skipped', {reason: 'BUNDLE_REQUIRES_SITE_FLOW'}); return;}
+        if (offer.priceTier.price > 0 && offer.priceTier.discountedPrice === 0) {await this._finishCurrent('skipped', {reason: 'PROMOTION_REQUIRES_SITE_FLOW'}); return;}
         record = {...record, offer, offerAt: this.now(), license: offer.slug || '', currency: P.clean(offer.priceTier.currencyCode)};
         await this._save({...this.meta, current: record}, [record]);
       }
+      // Also cover a fresh queued offer restored from a version that did not
+      // distinguish zero promotions from permanently free listings.
+      if (record.offer.priceTier.price > 0 && record.offer.priceTier.discountedPrice === 0) {await this._finishCurrent('skipped', {reason: 'PROMOTION_REQUIRES_SITE_FLOW'}); return;}
       const accountAt = await this._account(true);
       const delay = Math.max(0, this.meta.nextRequestAt - this.now());
       if (delay) await this.wait(delay);
@@ -238,6 +242,7 @@
             const record = this.meta.current, detail = await this._request('/i/listings/' + record.uid), offer = P.freeOffer(detail, record);
             if (!offer) await this._finishCurrent('skipped', {reason: 'NO_FREE_OFFER'});
             else if (detail.listingType === 'bundle') await this._finishCurrent('skipped', {reason: 'BUNDLE_REQUIRES_SITE_FLOW'});
+            else if (offer.priceTier.price > 0 && offer.priceTier.discountedPrice === 0) await this._finishCurrent('skipped', {reason: 'PROMOTION_REQUIRES_SITE_FLOW'});
             else {const updated = {...record, offer, offerAt: this.now(), license: offer.slug || '', currency: P.clean(offer.priceTier.currencyCode)}; await this._save({...this.meta, current: updated, step: 'write'}, [updated]);}
           } else if (step === 'write') await this._write();
           else if (step === 'confirm-auth-before') {await this._account(); await this._save({...this.meta, step: 'confirm'});}

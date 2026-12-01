@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Skip normally paid offers temporarily discounted by 100% with `PROMOTION_REQUIRES_SITE_FLOW`, on initial inspection and refresh before acquisition.
+- Keep normally zero-priced eligible individual assets automatic. Bundles continue to use `BUNDLE_REQUIRES_SITE_FLOW`.
+- Direct manual cases to Fab through the CSV/JSON report links. The extension does not automate bundle or promotional checkout, and skipped products are not confirmed acquisitions.
+- Update the combined and browser-specific installation/archive references to 0.1.2.
+
 ## 0.1.1
 
 - Skip known Fab bundles with `BUNDLE_REQUIRES_SITE_FLOW`, including zero-price bundles, instead of sending them through the individual-product library flow.
