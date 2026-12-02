@@ -2,6 +2,8 @@
 
 Prepared December 2, 2026. These files prepare the owner to submit the extension; they do not represent a store upload, signature, approval or legal certification.
 
+Version **0.2.1 is an official release**. Leave Firefox's **This add-on is experimental** option unchecked. Store review and signing remain separate.
+
 ## Upload the right files
 
 | Destination | Upload | Procedure and English fields |
