@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCsv, describeError, formatDuration, normalizeState, primaryCommand, progressCopy } from '../extension/dashboard/app.js';
+import { createCsv, describeError, formatDuration, normalizeState, primaryCommand, progressCopy, reviewPageInfo, reviewRecord, waitInfo } from '../extension/dashboard/app.js';
 
 test('a ten-minute Fab cooldown remains readable and never displays negative time', () => {
   assert.equal(formatDuration(600000), '10:00');
@@ -69,4 +69,94 @@ test('a completed run with skipped resources directs users to review the report 
     assert.match(mixed.description, /bilan|report/);
     assert.match(mixed.description, /Fab/);
   }
+});
+
+test('automatic network retries show the retry count and the latest applicable deadline', () => {
+  const now = Date.parse('2026-12-02T10:00:00Z');
+  const wait = waitInfo({ phase: 'waiting', retryUntil: now + 60000, nextRunAt: now + 120000,
+    retryAttempts: 2, retryReason: 'NETWORK_ERROR' }, now, 'en');
+  assert.equal(wait.visible, true);
+  assert.equal(wait.automatic, true);
+  assert.equal(wait.kind, 'retry');
+  assert.equal(wait.countdown, '02:00');
+  assert.match(wait.attempts, /2 \/ 6/);
+  assert.match(wait.description, /connection.*retry automatically/i);
+  const malformed = normalizeState({ retryAttempts: -3, retryUntil: Infinity, retryReason: {} });
+  assert.equal(malformed.retryAttempts, 0);
+  assert.equal(malformed.retryUntil, 0);
+  assert.equal(malformed.retryReason, null);
+});
+
+test('server cooldowns and item retry waits have distinct copy and retain long server delays', () => {
+  const now = Date.parse('2026-12-02T10:00:00Z');
+  const server = waitInfo({ phase: 'waiting', cooldownUntil: now + 7200000, retryUntil: now + 30000,
+    retryAttempts: 1, retryReason: 'NETWORK_ERROR' }, now, 'en');
+  assert.equal(server.kind, 'server');
+  assert.equal(server.countdown, '120:00');
+  assert.match(server.title, /Fab/);
+  const item = waitInfo({ phase: 'waiting', retryUntil: now + 600000, retryReason: 'ITEM_RETRY_WAIT' }, now, 'en');
+  assert.equal(item.kind, 'queue');
+  assert.equal(item.countdown, '10:00');
+  assert.equal(item.attempts, '');
+  assert.match(item.description, /ownership checks/);
+});
+
+test('manual pause, stop, and blocked states never promise automatic continuation', () => {
+  const now = Date.parse('2026-12-02T10:00:00Z');
+  for (const language of ['fr', 'en']) {
+    for (const phase of ['paused', 'stopped', 'error']) {
+      const state = { phase, canResume: true, retryUntil: now + 600000, retryAttempts: 3, retryReason: 'HTTP_500' };
+      const wait = waitInfo(state, now, language);
+      assert.equal(wait.automatic, false);
+      assert.equal(wait.kind, 'manual');
+      assert.match(wait.description, /Aucune reprise automatique|No automatic resume/);
+      assert.equal(primaryCommand(state), 'FFC_RESUME');
+    }
+  }
+  const unknown = waitInfo({ phase: 'waiting', retryUntil: now + 30000, retryReason: '<script>private-api-body</script>' }, now, 'en');
+  assert.ok(!unknown.description.includes('private-api-body'));
+  assert.match(progressCopy({ phase: 'error', failed: 1 }, 'en').description, /will not continue without your action/);
+});
+
+test('recap links are rebuilt from strict IDs and ignore hostile URLs, while text stays literal', () => {
+  const uid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b1256e';
+  const hostileTitle = '<img src=x onerror=alert(1)> & a title';
+  const record = reviewRecord({ uid, title: hostileTitle, status: 'pending', url: 'javascript:alert(1)', reason: '<script>secret</script>' }, 'en');
+  assert.equal(record.title, hostileTitle);
+  assert.equal(record.url, `https://www.fab.com/listings/${uid}`);
+  assert.ok(!record.reason.includes('secret'));
+  assert.equal(reviewRecord({ uid: 'https://evil.invalid/', url: 'https://www.fab.com/unsafe' }, 'en').url, null);
+  assert.equal(reviewRecord({ uid: `${uid}/../../checkout` }, 'en').url, null);
+  assert.equal(typeof reviewRecord({ reason: '__proto__' }, 'en').reason, 'string');
+  assert.equal(typeof reviewRecord({ reason: 'constructor' }, 'en').reason, 'string');
+});
+
+test('recap translates manual bundle/promotion steps and failed/pending ownership states', () => {
+  const uid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b1256e';
+  for (const language of ['fr', 'en']) {
+    const bundle = reviewRecord({ uid, status: 'skipped', reason: 'BUNDLE_REQUIRES_SITE_FLOW' }, language);
+    const promotion = reviewRecord({ uid, status: 'skipped', reason: 'PROMOTION_REQUIRES_SITE_FLOW' }, language);
+    const failed = reviewRecord({ uid, status: 'failed', reason: 'ACQUISITION_UNCONFIRMED' }, language);
+    assert.equal(bundle.url, `https://www.fab.com/bundles/${uid}`);
+    assert.equal(promotion.url, `https://www.fab.com/listings/${uid}`);
+    assert.match(bundle.reason, /Fab/);
+    assert.match(promotion.reason, /Promotion|promotion/);
+    assert.match(failed.reason, /confirm/);
+    assert.notEqual(reviewRecord({ uid, status: 'verifying' }, language).label, reviewRecord({ uid, status: 'pending' }, language).label);
+  }
+});
+
+test('recap navigation stays bounded to fifty records and disables unavailable pages', () => {
+  const first = reviewPageInfo(0, 50, true);
+  assert.equal(first.canPrevious, false);
+  assert.equal(first.canNext, true);
+  assert.equal(first.nextOffset, 50);
+  assert.deepEqual([first.start, first.end], [1, 50]);
+  const last = reviewPageInfo(50, 1, false);
+  assert.equal(last.canPrevious, true);
+  assert.equal(last.canNext, false);
+  assert.equal(last.previousOffset, 0);
+  assert.deepEqual([last.start, last.end], [51, 51]);
+  assert.equal(reviewPageInfo(-50, 500, 'true').end, 50);
+  assert.equal(reviewPageInfo(0, 0, true).canNext, false);
 });

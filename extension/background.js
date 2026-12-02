@@ -5,6 +5,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
   const api = globalThis.browser ?? globalThis.chrome;
   const alarmName = 'ffc-wake';
   const origin = 'https://www.fab.com';
+  const workTabUrl = `${origin}/sellers/Quixel%20Megascans#ffc-work`;
   let collector, initPromise, pumping = false, intervention = false;
   let boundTabId = null, transportError = null;
   let gate = Promise.resolve();
@@ -12,35 +13,47 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
   function publicState(raw) {
     const counts = raw?.counts ?? {};
     const activeCooldown = Number(raw?.cooldownUntil) > Date.now();
+    const activeRetry = Number(raw?.retryUntil) > Date.now();
     let phase = 'idle';
     if (raw?.state === 'blocked') phase = 'error';
     else if (raw?.state === 'paused') phase = 'paused';
     else if (raw?.state === 'stopped') phase = 'stopped';
     else if (raw?.state === 'completed') phase = 'complete';
-    else if (activeCooldown) phase = 'waiting';
+    else if (raw?.state === 'running' && (activeCooldown || activeRetry)) phase = 'waiting';
     else if (raw?.state === 'running') phase = raw.phase === 'scan' || raw.phase === 'auth' ? 'scanning' : 'collecting';
     return { phase, scope: raw?.scope ?? 'quixel', total: counts.total ?? 0,
       scanned: counts.total ?? 0, confirmed: counts.added ?? 0, alreadyOwned: counts.alreadyOwned ?? 0,
       pending: (counts.pending ?? 0) + (counts.verifying ?? 0), skipped: counts.skipped ?? 0,
       verifying: counts.verifying ?? 0, canResume: ['paused', 'stopped', 'blocked'].includes(raw?.state) && Boolean(raw?.scope),
       failed: counts.failed ?? 0, nextRunAt: raw?.nextRunAt ?? null, cooldownUntil: raw?.cooldownUntil ?? null,
+      retryUntil: raw?.retryUntil ?? null, retryAttempts: raw?.retryAttempts ?? 0, retryReason: raw?.retryReason ?? null,
       lastError: raw?.error === 'NETWORK_ERROR' && transportError ? transportError : raw?.error ?? null, lastUpdated: Date.now(), current: raw?.current?.title ?? null };
   }
   async function fabTab() {
     const tabs = await api.tabs.query({ url: `${origin}/*` });
-    return tabs.find(tab => tab.active) ?? tabs[0];
+    return tabs.find(tab => tab.url === workTabUrl) ?? tabs.find(tab => tab.active) ?? tabs[0];
   }
   async function request(request) {
     if (intervention && request.method === 'POST') throw Error('USER_PAUSED');
-    let timeout;
+    let timeout, tab;
     try {
-      let tab;
       if (boundTabId !== null) {
-        try { tab = await api.tabs.get(boundTabId); } catch { throw Error('FAB_TAB_REQUIRED'); }
-        if (!tab?.url?.startsWith(`${origin}/`)) throw Error('FAB_TAB_REQUIRED');
-      } else {
+        try { tab = await api.tabs.get(boundTabId); } catch { tab = null; }
+        if (!tab?.url?.startsWith(`${origin}/`)) {
+          // A POST must stay on the tab whose account was just verified.
+          // Only a subsequent read may bind to another tab and revalidate it.
+          if (request.method === 'POST') throw Error('FAB_TAB_REQUIRED');
+          boundTabId = null; tab = null;
+        }
+      }
+      if (!tab) {
         tab = await fabTab();
-        if (!tab?.id) throw Error('FAB_TAB_REQUIRED');
+        if (!tab?.id) {
+          if (request.method === 'POST') throw Error('FAB_TAB_REQUIRED');
+          if (intervention) throw Error('USER_PAUSED');
+          tab = await api.tabs.create({ url: workTabUrl, active: false });
+        }
+        if (!tab?.id || !tab.url?.startsWith(`${origin}/`)) throw Error('FAB_TAB_REQUIRED');
         boundTabId = tab.id;
       }
       // Recheck after the asynchronous tab lookup: STOP can arrive while it is pending.
@@ -53,6 +66,19 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
       transportError = null;
       return result.result;
     } catch (error) {
+      // Tabs that were open before installation may not have a content script.
+      // Leave that user page untouched and prepare one dedicated read context.
+      if (request.method !== 'POST' && !intervention && tab?.url !== workTabUrl && /receiving end does not exist|could not establish connection|no matching message handler/i.test(error.message)) {
+        try {
+          const tabs = await api.tabs.query({url: `${origin}/*`});
+          if (!intervention) {
+            const work = tabs.find(candidate => candidate.url === workTabUrl) ?? await api.tabs.create({url: workTabUrl, active: false});
+            if (work?.id) boundTabId = work.id;
+          }
+        } catch { /* The persisted retry budget still bounds unavailable browser APIs. */ }
+        transportError = 'FAB_TAB_REFRESH_REQUIRED';
+        throw Error('FAB_TAB_REFRESH_REQUIRED');
+      }
       transportError = /^(?:FAB_TAB_|REQUEST_TIMEOUT|CSRF_|INVALID_|FREE_FILTER_|NETWORK_ERROR|RESPONSE_|UNEXPECTED_|TRANSPORT_ERROR)/.test(error.message) ? error.message : 'FAB_TAB_REFRESH_REQUIRED';
       if (error.message === 'USER_PAUSED') throw error;
       if (/^(?:FAB_TAB_|REQUEST_TIMEOUT|CSRF_|INVALID_|FREE_FILTER_|NETWORK_ERROR|RESPONSE_|UNEXPECTED_|TRANSPORT_ERROR)/.test(error.message)) throw error;
@@ -70,7 +96,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
   async function wakeAlarm(status) {
     if (status.state !== 'running') { await api.alarms.clear(alarmName); return; }
     // The alarm is the recovery path if the worker/event page is suspended.
-    const due = Math.max(Date.now() + 60000, Number(status.cooldownUntil) || Number(status.nextRunAt) || 0);
+    const due = Math.max(Date.now() + 60000, Number(status.cooldownUntil) || 0, Number(status.retryUntil) || 0, Number(status.nextRunAt) || 0);
     await api.alarms.create(alarmName, { when: due });
   }
   async function pump() {
@@ -83,7 +109,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
       while (!intervention && Date.now() < deadline) {
         let status = engine.status();
         if (status.state !== 'running') break;
-        const due = Math.max(Number(status.cooldownUntil) || 0, Number(status.nextRunAt) || 0);
+        const due = Math.max(Number(status.cooldownUntil) || 0, Number(status.retryUntil) || 0, Number(status.nextRunAt) || 0);
         if (due > Date.now()) {
           if (due - Date.now() > 1500) break;
           await new Promise(resolve => setTimeout(resolve, Math.max(1, due - Date.now())));
@@ -102,7 +128,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
       // Re-read after awaited work: an explicit RESUME may have arrived while this pump finished.
       const current = collector?.status();
       if (!intervention && current?.state === 'running') {
-        const due = Math.max(Number(current.cooldownUntil) || 0, Number(current.nextRunAt) || 0);
+        const due = Math.max(Number(current.cooldownUntil) || 0, Number(current.retryUntil) || 0, Number(current.nextRunAt) || 0);
         if (due - Date.now() <= 1500) setTimeout(() => { void pump(); }, 0);
         else void wakeAlarm(current);
       }
@@ -151,6 +177,12 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
         break;
       }
       case 'FFC_EXPORT': return { ok: true, report: safeReport(await engine.exportReport()) };
+      case 'FFC_REVIEW': {
+        const offset = message.offset ?? 0, limit = message.limit ?? 50;
+        if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw Error('REVIEW_RANGE');
+        const report = await engine.reviewReport({offset, limit});
+        return {ok: true, report: {...safeReport(report), offset, limit, hasMore: report.hasMore === true}};
+      }
       default: throw Error('INVALID_COMMAND');
     }
     return { ok: true, state: publicState(engine.status()) };

@@ -64,7 +64,7 @@
           <label class="sr-only" for="progress" data-i18n="progressLabel">Collection progress</label>
           <progress id="progress" max="100" value="0">0 %</progress>
           <div class="progress-meta"><span id="progress-detail">No search started</span><span id="updated"></span></div>
-          <div id="countdown-panel" class="countdown-panel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><p id="countdown-title" data-i18n="fabPause">Fab requested a pause</p><p id="countdown"></p><p id="resume-at"></p></div></div>
+          <div id="countdown-panel" class="countdown-panel" role="region" aria-labelledby="countdown-title" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><p id="countdown-title">Fab requested a pause</p><p id="wait-description"></p><p id="retry-attempts" hidden></p><p id="countdown"></p><p id="resume-at"></p></div></div>
           <div id="state-error" class="state-error" role="alert" hidden><strong id="error-title"></strong><p id="error-description"></p></div>
           <dl class="stats">
             <div class="stat stat-confirmed"><dt data-i18n="confirmed">Confirmed additions</dt><dd id="confirmed">0</dd></div>
@@ -77,6 +77,26 @@
           <p id="status-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
         </section>
       </div>
+
+      <section id="review-section" class="review-section" aria-labelledby="review-title" hidden>
+        <h2 id="review-title" data-i18n="reviewTitle">Collection recap</h2>
+        <p class="review-intro" data-i18n="reviewIntro">Review resources that were not added and any remaining steps. Confirmed additions are counted separately.</p>
+        <dl class="review-counts">
+          <div><dt data-i18n="confirmed">Confirmed additions</dt><dd id="review-added">0</dd></div>
+          <div><dt data-i18n="owned">Already owned</dt><dd id="review-owned">0</dd></div>
+          <div><dt data-i18n="pending">To process</dt><dd id="review-pending">0</dd></div>
+          <div><dt data-i18n="failedLabel">Needs review</dt><dd id="review-failed">0</dd></div>
+          <div><dt data-i18n="skipped">Skipped</dt><dd id="review-skipped">0</dd></div>
+        </dl>
+        <p id="review-loading" class="review-message" role="status" data-i18n="reviewLoading" hidden>Loading resources to review…</p>
+        <div id="review-error" class="review-error" role="alert" hidden><p data-i18n="reviewError">The recap could not be loaded. Try again.</p><button id="review-retry" class="text-button" type="button" data-i18n="retry">Try again</button></div>
+        <p id="review-empty" class="review-message" data-i18n="reviewEmpty" hidden>No unacquired resources are recorded in this report.</p>
+        <ol id="review-list" class="review-list"></ol>
+        <nav id="review-pagination" class="review-pagination" aria-label="Collection recap pages">
+          <span id="review-range" role="status" aria-live="polite"></span>
+          <div><button id="review-previous" class="button button-secondary" type="button" disabled data-i18n="reviewPrevious">Previous</button><button id="review-next" class="button button-secondary" type="button" disabled data-i18n="reviewNext">Next</button></div>
+        </nav>
+      </section>
 
       <section class="report-panel" aria-labelledby="report-title">
         <div><h2 id="report-title" data-i18n="reportTitle">Keep a record.</h2><p data-i18n="reportDescription">Export the available report, even while collecting.</p></div>

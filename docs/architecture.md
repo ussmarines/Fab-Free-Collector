@@ -1,6 +1,6 @@
 # Architecture
 
-Fab Free Collector 0.1.2 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
+Fab Free Collector 0.2.0 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
 
 ## Components
 
@@ -39,11 +39,31 @@ Quixel Megascans is the focused scope; all-free scans expand discovery to other 
 
 Known bundle listings are skipped with `BUNDLE_REQUIRES_SITE_FLOW` before the individual-product add request. Fab's bundle pages use their own acquisition flow, including for zero-price bundles. The extension does not implement that checkout flow. Users acquire bundles directly on Fab; the collector continues eligible free individual listings.
 
-Skipped bundles count as processed and skipped, not confirmed acquisitions. CSV/JSON reports retain the reason, so queue completion does not imply ownership of every entry.
+Skipped bundles count as processed and skipped, not confirmed acquisitions. The dashboard's not-acquired list and optional CSV/JSON exports retain the reason and a direct Fab link, so queue completion does not imply ownership of every entry.
 
-Normally paid offers with a temporary 100% discount are skipped with `PROMOTION_REQUIRES_SITE_FLOW`. Classification occurs on the initial offer inspection and on the pre-acquisition refresh. Normally zero-priced eligible individual assets continue automatically. The collector does not implement promotional checkout; report links let users complete the normal Fab site flow manually. Skipped promotions are processed entries, not confirmed acquisitions.
+Normally paid offers with a temporary 100% discount are skipped with `PROMOTION_REQUIRES_SITE_FLOW`. Classification occurs on the initial offer inspection and on the pre-acquisition refresh. Normally zero-priced eligible individual assets continue automatically. The collector does not implement promotional checkout; dashboard report links let users complete the normal Fab site flow manually. Skipped promotions are processed entries, not confirmed acquisitions.
 
-After a rate limit, wait at least 600 seconds and honor a longer `Retry-After`. Persist the deadline so a worker restart does not reset it.
+After a rate limit, persist a deadline no earlier than 600 seconds from the response and honor any later `Retry-After` deadline. Short numeric headers, past dates, and near-future dates cannot shorten this minimum. Worker/browser restart, stop, and a new search do not clear a saved deadline. Revalidate account and price after waits.
+
+## Persisted local recovery
+
+Transient GET/network/5xx failures use a persisted sequence of up to six retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds. Browser wake-up can occur later; the background alarm floor is one minute, so the 30-second value is not a promise of a wake at that exact time. Retry exhaustion becomes a manual block. Catalogue drift can restart a scan automatically at most three times; an unresolved scan blocks acquisition.
+
+During a read, an unavailable or no-longer-Fab bound tab can be replaced by another available Fab tab. If none exists, an active run can create an inactive Fab tab and reuse it. Recovery does not navigate or reload user pages. Repeated closures can cause later replacements, so this is not a lifetime single-tab guarantee. User stop/pause prevents automatic creation. Browser tab IDs are not persisted across browser restarts because IDs may be reused; account and collection state are persisted instead.
+
+A Fab tab opened before extension installation may lack its content script. When a read encounters the recognized missing-connection error, recovery can create one recognized inactive Fab work tab and reuse it, instead of reloading the user's page. GET recovery remains bounded; this fallback is never applied directly to a POST.
+
+A POST remains pinned to its chosen tab. If that context disappears, the write is treated as uncertain; account and ownership are read before any new write context is selected.
+
+Uncertain writes require an ownership read before a further POST. An unowned product is deferred for ten minutes while other eligible products continue, with no more than three POST attempts per product. Exhausted products fail, and unresolved failures cause a final block instead of a false completion.
+
+Rate-limit waits continue automatically after their saved deadline, subject to an awake browser and the same account in an available signed-in Fab tab. Active state survives worker/browser restart. No collection occurs while the browser is closed or the computer sleeps. User pause/stop, authentication, account checks, and server deadlines are never bypassed. Once blocked after recovery limits or a persistent error, user action is required.
+
+Recovery uses local state and deterministic rules, not an AI model or remote provider. No additional permission or provider key is needed. Optional AI assistance with the UI or reports is outside the recovery loop.
+
+## Dashboard report
+
+The partial/final dashboard separates added, already-owned, and not-acquired counts. A status-indexed query retrieves only not-acquired entries for a 50-row paginated list, including skipped bundles/promotions, failed products, and pending/verifying entries. Each row has a direct Fab link and reason/status. Pending or verifying entries remain unconfirmed until reconciliation completes. Exports are optional, and the dashboard needs no AI to expose this information.
 
 ## Session boundary
 
