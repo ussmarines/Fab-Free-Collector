@@ -43,6 +43,8 @@ const manifest = JSON.parse(await readFile(join(root, 'extension/manifest.json')
 assert.equal(pkg.version, manifest.version);
 assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'storage']);
 assert.deepEqual(manifest.host_permissions, ['https://www.fab.com/*']);
+assert.equal(manifest.incognito, 'not_allowed');
+assert.deepEqual([...manifest.browser_specific_settings.gecko.data_collection_permissions.required].sort(), ['authenticationInfo', 'websiteActivity', 'websiteContent']);
 assert.ok(!manifest.externally_connectable);
 assert.ok(!manifest.web_accessible_resources);
 assert.ok(!manifest.content_security_policy.extension_pages.includes('unsafe-'));

@@ -1,48 +1,51 @@
 # Privacy policy
 
-Effective for Fab Free Collector 0.1.0, December 2026.
+Effective December 2, 2026, for Fab Free Collector 0.2.1 and later until this policy is updated.
 
-Fab Free Collector works locally in your browser and contacts Fab to discover products and add eligible free products to your library. It has no project-operated backend, analytics service, advertising service, or AI provider.
+Fab Free Collector runs in your browser and contacts Fab to find resources, check ownership and add eligible free resources to your library. The project has no backend, telemetry, analytics, advertising service or AI provider. The maintainer receives no account data, collection progress or authentication values from the extension. Data is not sold or used for advertising.
 
 ## Data handled
 
 | Data | Purpose and location |
 | --- | --- |
-| Product identifiers and basic product information | Identify candidates and avoid repeated work; stored locally with progress. |
-| Scan cursors, queue status, counters, and timestamps | Pause, resume, and recover after worker suspension; stored locally in IndexedDB. |
-| Collector preferences and scheduling state | Keep your chosen scope and resume behavior; browser-local storage. |
-| Fab authentication and request verification values | Used within the browser's Fab request flow. Cookies and CSRF tokens are not exported as progress or sent to a project service. |
+| Fab user ID | Received during the account check, hashed locally with SHA-256 and retained only as a local account guard to prevent an unnoticed account switch. The hash is pseudonymous, not a claim of anonymity. |
+| Product IDs, titles, seller information, available offers and ownership responses | Select and verify resources; product and ownership metadata is saved in browser-local IndexedDB. |
+| Scan cursors, queue entries, result reasons, counters and timestamps | Resume work, respect waiting periods and display the recap; saved locally. |
+| Scope, interface language and status summary | Keep preferences and display progress; browser-local storage. |
+| Existing Fab session and request-verification information | Authenticate requests directly to Fab; never saved in collection progress or exported. |
 
-The extension does not request your Epic password. Sign in through Fab's own pages. It does not need access to unrelated browsing history or other websites.
+Sign in on Fab's own pages. The extension does not request or read your Epic password. The browser attaches existing Fab session cookies to authenticated requests to Fab. For a library-add request, the content script accesses document.cookie to extract fab_csrftoken and sends it directly to Fab in the x-csrftoken header. The token is not returned to the background controller, saved in progress or exported. Other cookie values are not parsed, saved or exported by the extension.
 
-## Permissions
+Account, catalogue and library API requests are restricted to https://www.fab.com. Fab receives authenticated requests, selected resource or offer IDs and normal browser request metadata. Fab and Epic apply their own privacy policies to these interactions. The extension does not access unrelated browsing history or other websites. Private/incognito browsing is disabled.
 
-- `storage`: store local settings and collection state.
-- `alarms`: schedule a later continuation, including rate-limit waits.
-- Host access to `https://www.fab.com/*`: communicate with Fab through the existing signed-in page session.
+## Controls and permissions
 
-It does not request `cookies`, `debugger`, broad `tabs`, or `<all_urls>` access. The archives include their manifests so you can inspect permissions before loading them.
+Collection starts when you select **Start**. **Resume** is explicit. While a run remains active, bounded recovery can continue without an AI service or further supervision. **Pause** and **Stop** prevent automatic continuation until you explicitly resume. An already dispatched request may finish; an uncertain result must be checked before another addition.
 
-## Sharing and retention
+- **storage**: store a small local progress summary and state.
+- **alarms**: schedule later continuation, including server-requested waits.
+- Host access to **https://www.fab.com/**: communicate through your signed-in Fab page session.
 
-### Firefox data declaration
+The extension does not request cookies, debugger, broad tabs or all-sites permissions. Its API protocol is narrower than its single-host permission.
 
-The Firefox manifest declares `websiteContent` and `websiteActivity` as required data-transmission categories. Fab requests use website content and request-verification information, and collection sends library actions to Fab. These categories describe the extension's core Fab interactions; they do not mean that the maintainer receives your session or activity.
+Firefox desktop 140 or later displays the required websiteContent, websiteActivity and authenticationInfo categories at installation. These describe the authenticated Fab request flow and library actions, not telemetry sent to the maintainer. The authentication category is a conservative classification of session/request-verification use; it does not mean passwords are read. Declining required data permissions prevents installation. Mobile operation is not claimed as validated.
 
-Firefox desktop 140 or later provides the built-in consent display for these categories. The Android metadata sets a minimum of 142, but this release does not claim tested mobile support. The extension has no telemetry service, and authentication credentials are not collected by the maintainer. See [Mozilla's taxonomy](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).
+Fab Free Collector complies with the Chrome Web Store User Data Policy, including its Limited Use requirements. User data is used only to provide the collection features described in this policy.
 
-### Destinations and local state
+## Retention and deletion
 
-Catalogue and library requests go to Fab. Fab and Epic apply their own privacy policies to that activity. The extension sends no progress or account data to the project author.
+Progress stays in the current browser profile until extension data is cleared or removed. Starting a new search replaces the local report; the account guard remains until extension data is cleared. Uninstalling the extension or removing its browser profile can remove saved state. Clearing local progress does not remove resources already acquired in your Fab account.
 
-Progress stays on the current browser profile until removed or the extension's local data is cleared. Browser or profile removal can delete it. Clearing a collector queue does not remove assets already acquired in your Fab account.
+CSV and JSON exports are created only when you choose to export. The browser saves them to a location you control. Reports contain collection results and resource links, not session cookies, CSRF values or the account guard. Product selections and activity can be personal: keep reports private. Uninstalling the extension does not delete exported files; remove those copies yourself when no longer needed.
 
-CSV and JSON reports are downloaded to the location chosen by your browser. They describe collection results, not your authentication session. Keep those files private if their product selection or activity is personal.
+## Distribution and donations
 
-When filing a public issue, share browser/version information and a redacted description. Never upload cookies, CSRF values, authentication headers, HAR files, account pages, or browser-profile folders. See [SECURITY.md](SECURITY.md) for private vulnerability reporting.
+Downloading or installing through GitHub or a browser store contacts that distribution service and is governed by its policies. These interactions are separate from the extension's collection requests.
 
-## Distribution services
+The optional **Support the project** link in the dashboard and documentation opens PayPal only when clicked. No PayPal script, tracking iframe or payment page is embedded. PayPal handles any donation under its own policies. The extension does not process payments, and no feature requires a donation.
 
-Downloading a release contacts GitHub. Browser-store distribution, if added later, involves the relevant store. Those services have their own policies; download requests are separate from the extension's runtime activity.
+## Contact
 
-The optional donation link in the project documentation opens PayPal's public page. PayPal handles any payment you choose to make; the extension does not process payments.
+For privacy questions, use the project's [support page](https://github.com/ussmarines/Fab-Free-Collector/issues). Do not post personal account information publicly. Report sensitive vulnerabilities through [private security reporting](https://github.com/ussmarines/Fab-Free-Collector/security/advisories/new); see [SECURITY.md](SECURITY.md). Never attach cookies, authentication headers, CSRF values, HAR files, account pages or browser-profile folders to public requests.
+
+Fab Free Collector is independent and is not affiliated with Fab, Epic Games or Quixel.

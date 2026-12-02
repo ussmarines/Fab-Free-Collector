@@ -2,7 +2,7 @@
 slug: background
 title: Fab Free Collector
 role: project background
-updated: "2026-12-01T18:21:15"
+updated: "2026-12-02T13:33:53"
 ---
 
 # Fab Free Collector
@@ -14,3 +14,7 @@ Les scopes sont Quixel Megascans et tous les gratuits, avec Quixel prioritaire. 
 Aucun paiement, téléchargement massif de fichiers, serveur distant, télémétrie, moteur IA ou contournement de CAPTCHA et de quotas. Les identifiants de connexion sont saisis sur Fab dans le navigateur, jamais dans l'extension.
 
 Le propriétaire a choisi une licence open source MIT avec son crédit ussmarines. Les forks et redistributions conservent la notice de copyright et de licence ; les archives navigateur embarquent également LICENSE. Les README proposent un crédit avec le lien vers le dépôt d’origine.
+
+## Publication sur les stores
+
+Le propriétaire publie lui-même les extensions sur Firefox AMO et Chrome Web Store. La préparation livre les archives propres à chaque navigateur, des textes anglais, des captures réelles de données synthétiques et des procédures sourcées. Les identités légales, déclarations commerciales et accès évaluateur restent saisis dans les portails privés, jamais dans le dépôt. Une release GitHub, un lint ou un test ne vaut ni signature Mozilla ni acceptation du store. La politique de confidentialité décrit aussi les traitements locaux et les requêtes authentifiées Fab ; absence de télémétrie ne signifie pas absence de données traitées.

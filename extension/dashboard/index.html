@@ -49,6 +49,11 @@
           </fieldset>
           <div class="session-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><p data-i18n="sessionNote">Uses your Fab session in this browser. Sign in on Fab before starting.</p></div>
           <p class="price-note" data-i18n="priceNote">Only offers priced at 0. No paid purchases.</p>
+          <div class="data-disclosure" aria-labelledby="data-disclosure-title">
+            <h3 id="data-disclosure-title" data-i18n="dataDisclosureTitle">Fab-only requests</h3>
+            <p data-i18n="dataDisclosure">Uses your existing Fab session. Cookies and Fab’s CSRF token go only to Fab. Resource, ownership and progress data are saved locally; none is sent to the maintainer.</p>
+            <a id="privacy-link" href="privacy.html" target="_blank" rel="noopener noreferrer" data-i18n="privacyLink">Privacy policy (English)</a>
+          </div>
           <div class="actions">
             <button id="primary-action" class="button button-primary" type="button" disabled><span id="primary-label">Start collecting</span><svg id="primary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
             <button id="stop" class="button button-stop" type="button" hidden data-i18n="stop">Stop</button>

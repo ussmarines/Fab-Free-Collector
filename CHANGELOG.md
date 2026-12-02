@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Add a visible English/French Fab data disclosure before Start/Resume and a bundled local privacy policy.
+- Clarify session/CSRF handling, the local hashed account guard, exports, retention and optional donations. Declare Firefox authentication information conservatively alongside website content/activity.
+- Disable private/incognito operation to keep persistent collection state out of private sessions.
+- Prepare separate Firefox AMO and Chrome Web Store submission guides, English listing text and genuine store-sized screenshots using isolated sample data.
+- Update Playwright and pinned setup-node actions. Keep zero production dependencies and the same browser permissions.
+
 ## 0.2.0
 
 - Recover from transient network and server failures with bounded, persisted retries, without an AI supervisor. Respect manual pause/stop, account checks and fatal validation failures.

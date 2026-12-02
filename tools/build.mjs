@@ -25,7 +25,7 @@ async function files(dir, prefix = '') {
   return found;
 }
 const source = await files(join(root, 'extension'));
-const allowed = new Set(['background.js','content.js','manifest.json','core/policy.js','core/store.js','core/collector.js','dashboard/index.html','dashboard/styles.css','dashboard/app.js','icons/icon.svg']);
+const allowed = new Set(['background.js','content.js','manifest.json','core/policy.js','core/store.js','core/collector.js','dashboard/index.html','dashboard/privacy.html','dashboard/styles.css','dashboard/app.js','icons/icon.svg']);
 for (const file of source) {
   if (!allowed.has(file.name)) throw Error(`File is not on the reviewed release allowlist: ${file.name}`);
   if (!file.name.endsWith('.png')) file.data = Buffer.from(file.data.toString('utf8').replace(/\r\n/g, '\n'));

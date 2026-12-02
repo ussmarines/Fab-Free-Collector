@@ -1,0 +1,60 @@
+{
+  "version": "0.2.1",
+  "capturedAt": "2026-12-02T12:34:25.489Z",
+  "browser": "159.0.8154.6",
+  "syntheticData": true,
+  "realFabRequests": 0,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "format": "jpeg",
+  "quality": 93,
+  "captures": [
+    {
+      "file": "chrome-01-overview.jpg",
+      "width": 1280,
+      "height": 800,
+      "bytes": 102483,
+      "caption": "Sample data: the real English dashboard before collection, including its data-handling notice."
+    },
+    {
+      "file": "chrome-02-recap.jpg",
+      "width": 1280,
+      "height": 800,
+      "bytes": 74922,
+      "caption": "Sample data: one free individual asset added; one bundle and one 100%-discount promotion require manual Fab action."
+    },
+    {
+      "file": "chrome-03-rate-limit.jpg",
+      "width": 1280,
+      "height": 800,
+      "bytes": 110798,
+      "caption": "Sample data: an intercepted HTTP 429 with Retry-After: 600 produces the real automatic rate-limit pause."
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "one-added-two-manual",
+      "phase": "complete",
+      "confirmed": 1,
+      "skipped": 2,
+      "total": 3,
+      "writes": 1,
+      "catalogChecks": 2,
+      "rateResponses": 0,
+      "unexpectedRequests": 0
+    },
+    {
+      "scenario": "http-429-retry-after-600",
+      "phase": "waiting",
+      "confirmed": 0,
+      "skipped": 0,
+      "total": 3,
+      "writes": 0,
+      "catalogChecks": 2,
+      "rateResponses": 1,
+      "unexpectedRequests": 0
+    }
+  ]
+}
