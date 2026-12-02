@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Recover from transient network and server failures with bounded, persisted retries, without an AI supervisor. Respect manual pause/stop, account checks and fatal validation failures.
+- Enforce a ten-minute minimum server pause even for short or past `Retry-After` values, while preserving longer waits.
+- Reconcile uncertain acquisitions before retrying; postpone an unconfirmed product while other eligible products continue. Unresolved failures remain visible and prevent a false success state.
+- Recover a missing Fab tab for reads, opening an inactive Fab tab when needed. Never move a pending POST to another tab before account revalidation.
+- Display a final or partial dashboard recap with paginated unacquired products, reasons and direct Fab links. Bundles and temporarily free promotions keep their manual site flow.
+- Keep the combined archive and browser-specific archives, with the same permissions and no production dependency.
+
 ## 0.1.2
 
 - Skip normally paid offers temporarily discounted by 100% with `PROMOTION_REQUIRES_SITE_FLOW`, on initial inspection and refresh before acquisition.

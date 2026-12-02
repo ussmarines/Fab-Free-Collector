@@ -32,5 +32,6 @@ test('Retry-After dates and values are honored without capping long pauses', () 
   assert.equal(P.retryAfter(null, now), now + 600000);
   assert.equal(P.retryAfter(' ', now), now + 600000);
   assert.equal(P.retryAfter('-1', now), now + 600000);
+  for (const header of ['0', '60', '599', 'Tue, 01 Dec 2026 09:00:00 GMT', 'Tue, 01 Dec 2026 10:05:00 GMT']) assert.equal(P.retryAfter(header, now), now + 600000);
   assert.equal(P.retryAfter('Tue, 01 Dec 2026 12:00:00 GMT', now), now + 7200000);
 });

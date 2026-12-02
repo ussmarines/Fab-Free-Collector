@@ -1,6 +1,32 @@
 # Validation record
 
-Recorded on 1 December 2026. This is a bounded validation record, not a guarantee of immunity from defects or browser warnings.
+Initial record: 1 December 2026. Later changes are dated in their own sections. This is a bounded validation record, not a guarantee of immunity from defects or browser warnings.
+
+## 0.2.0 bounded local-recovery scope — 2 December 2026
+
+Version 0.2.0 adds deterministic recovery using persisted local state, without an AI provider, API key, or additional permission. Transient GET/network/5xx failures have up to six retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds. Browser wake-up can be later; the background alarm floor is one minute. An exhausted recovery sequence becomes a manual block.
+
+For reads, an active run can reattach an available Fab tab or create an inactive one when none is present, then reuse it. It does not navigate or reload user pages, and repeated closures may lead to later replacements. User stop/pause prevents automatic creation. Tab IDs are not persisted across restart. A POST remains pinned to its chosen context; losing it leaves an uncertain result followed by account/ownership reads before another write context is selected.
+
+Uncertain writes are reconciled through ownership before any further POST. An unowned product is deferred for ten minutes while other eligible products continue, with at most three POSTs per product. Exhausted products fail; unresolved failures block final completion. Catalogue drift permits at most three automatic scan restarts before blocking acquisition.
+
+The partial/final dashboard reports added, already-owned, and not-acquired totals. Its not-acquired list has 50 entries per page, direct Fab links, and reasons/statuses for bundles, temporary promotions, failures, and pending/verifying entries. Pending/verifying entries are not yet confirmed. The dashboard requires neither AI assistance nor a CSV export to expose those links.
+
+The documented **600-second minimum** also applies to short numeric, past-date, and near-future `Retry-After` values. Longer server deadlines remain intact across stop, worker/browser restart, and a new search. Account and price must be revalidated after waits. An active run may continue after launch with the same account and a ready, signed-in Fab tab. Browser closure/sleep performs no work, and user pause/stop, sign-in, and account checks are never bypassed.
+
+Local validation reported on **2 December 2026**: the full Node suite passed **91/91 tests**, including the 62-test focused core group, 11 background tests, 12 UI tests, and content/build coverage. A simulated sleep during pre-write validation resumed through fresh checks without an early or duplicate POST. `npm run check` and the Brain link lint also passed. These are local unit/static results, not browser or remote CI results.
+
+The recorded 0.2.0 build produced:
+
+| Archive | Size in bytes | Files |
+| --- | ---: | ---: |
+| `fab-free-collector-0.2.0-chromium.zip` | 38,674 | 14 |
+| `fab-free-collector-0.2.0-firefox.zip` | 38,806 | 14 |
+| `fab-free-collector-0.2.0.zip` | 82,232 | 29 |
+
+The 0.2.0 isolated browser fixture passed on Chromium and Firefox for dashboard/storage behavior. Native IndexedDB v1-to-v2 migration preserved a synthetic 262-record checkpoint, revision, confirmed assets and deadlines. Due-item priority and future-item exclusion, all four unacquired status groups and two-page review of 62 unacquired records were checked while excluding 200 owned records. A tripwire rejected full scans of acquired assets. The actual Chromium MV3 extension also passed the ordinary acquisition, manual bundle/promotion recap links, literal untrusted text, FR/EN, dark/mobile, privacy and compare-and-swap checks.
+
+The Firefox 0.2.0 build also passed Mozilla `web-ext` 10.8.0 static lint with zero errors, warnings or notices. This does not establish actual Firefox extension installation/runtime, Mozilla signing or store approval. No new 0.2.0 CI or CodeQL result is established by these local checks. The managed Codex Security ACL failure below remains separate evidence. Recovery does not guarantee that every backend error can be repaired automatically.
 
 ## 0.1.2 promotional-offer scope
 

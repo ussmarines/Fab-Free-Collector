@@ -56,10 +56,24 @@ test('minute-alarm cadence still performs fresh critical validations and makes p
   for (let i = 0; i < 40 && h.collector.status().state === 'running'; i++) {h.advance(60000); await h.collector.tick();}
   assert.equal(h.collector.status().state, 'completed'); assert.equal(h.data.posts.length, 1);
 });
+
+test('sleep during pre-write account validation retries fresh validation without an early POST', async () => {
+  let slept = false;
+  const h = await harness({intercept: request => {
+    if (!slept && request.path === '/i/users/me' && h.collector.meta.step === 'write') {slept = true; h.advance(20000);}
+  }}).init();
+  await h.runUntil(s => s.retryReason === 'VALIDATION_EXPIRED');
+  assert.equal(h.data.posts.length, 0);
+  assert.equal(h.collector.status().state, 'running');
+  await h.restart();
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 1);
+  assert.equal(h.collector.status().counts.added, 1);
+});
 test('catalog count mismatch blocks before any claim and never marks scan complete', async () => {
   const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: {aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: 2}}}}}} : undefined}).init();
   await h.runUntil(s => s.state === 'blocked');
-  assert.equal(h.collector.status().error, 'INCOMPLETE_SCAN'); assert.equal(h.collector.status().scans[0].complete, false); assert.equal(h.data.posts.length, 0);
+  assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_INCOMPLETE_SCAN'); assert.equal(h.collector.status().scans[0].complete, false); assert.equal(h.data.posts.length, 0);
   assert.equal(h.collector.status().counts.total, 1, 'The final incomplete page is preserved without claiming it');
 });
 test('stop survives alarms and worker reload until explicit resume', async () => {
@@ -141,18 +155,19 @@ test('catalog pages that repeat all assets with fresh cursors are bounded by no-
     if (request.path.startsWith('/i/listings/search?')) return {status: 200, json: {results: data.catalog, cursors: {next: 'fresh-' + data.calls.length}}};
   }}).init();
   await h.runUntil(s => s.state === 'blocked');
-  assert.equal(h.collector.status().error, 'CATALOG_NO_PROGRESS'); assert.equal(h.data.posts.length, 0);
+  assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_CATALOG_NO_PROGRESS'); assert.equal(h.data.posts.length, 0);
 });
 const aggregate = count => ({aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: count}}}}});
 test('a growing or shrinking catalog never passes on its initial count alone', async () => {
   for (const [before, after] of [[1, 2], [2, 1]]) {
     let reads = 0;
-    const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads === 1 ? before : after)} : undefined}).init();
-    await h.runUntil(s => s.state === 'blocked');
-    const scan = h.collector.status().scans[0];
-    assert.equal(h.collector.status().error, 'SCAN_TOTAL_CHANGED');
-    assert.equal(scan.expected, before); assert.equal(scan.expectedAfter, after); assert.equal(scan.complete, false);
+    const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads % 2 ? before : after)} : undefined}).init();
+    await h.runUntil(s => s.retryReason === 'SCAN_TOTAL_CHANGED');
+    assert.equal(h.collector.status().state, 'running'); assert.equal(h.collector.status().scans[0].complete, false);
     assert.equal(reads, 2); assert.equal(h.data.posts.length, 0);
+    await h.runUntil(s => s.state === 'blocked');
+    assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_SCAN_TOTAL_CHANGED');
+    assert.equal(reads, 8); assert.equal(h.data.posts.length, 0);
   }
 });
 test('an unavailable final aggregate leaves the scan incomplete and prevents claiming', async () => {
@@ -183,13 +198,14 @@ test('the account is checked after the final aggregate even across worker suspen
   assert.equal(h.data.posts.length, 0);
 });
 test('explicit resume restarts a drifting scan with fresh membership and no stale acquisitions', async () => {
-  let reads = 0;
+  let reads = 0, drift = true;
   const first = {uid: uid(1), title: 'Removed before rescan', user: {uid: QU}};
-  const h = await harness({catalog: [first], intercept: request => request.path.includes('count=0') && ++reads === 1 ? {status: 200, json: aggregate(2)} : undefined}).init();
+  const h = await harness({catalog: [first], intercept: request => drift && request.path.includes('count=0') ? {status: 200, json: aggregate(++reads % 2 ? 2 : 1)} : undefined}).init();
   await h.runUntil(s => s.state === 'blocked');
-  assert.equal(h.collector.status().error, 'SCAN_TOTAL_CHANGED');
+  assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_SCAN_TOTAL_CHANGED');
   const guard = h.store.meta.accountGuard, previousGeneration = h.store.meta.scans[0].generation;
   h.data.catalog = [{uid: uid(3), title: 'Current asset', user: {uid: QU}}];
+  drift = false;
   await h.collector.resume();
   assert.equal(h.collector.meta.step, 'scan-auth'); assert.equal(h.store.meta.scans[0].generation, previousGeneration + 1);
   await h.runUntil(s => s.state === 'completed');
@@ -330,4 +346,140 @@ test('promotion classification does not bypass seller validation or absorb ordin
   await changed.runUntil(s => s.state === 'blocked'); assert.equal(changed.collector.status().error, 'DETAIL_SCHEMA'); assert.equal(changed.collector.status().counts.skipped, 0);
   const ordinary = await harness({intercept: request => request.method === 'POST' ? {status: 400, json: {}} : undefined}).init();
   await ordinary.runUntil(s => s.state === 'blocked'); assert.equal(ordinary.collector.status().error, 'HTTP_400'); assert.equal(ordinary.collector.status().counts.skipped, 0);
+});
+test('transient GET recovery persists its deadline and attempt count across worker restart', async () => {
+  let failures = 0;
+  const h = await harness({intercept: request => {
+    if (request.path !== '/i/users/me' || failures >= 2) return;
+    if (++failures === 1) throw Error('A private network diagnostic must not be exported');
+    return {status: 502, json: {}};
+  }}).init();
+  const firstAt = h.now(); await h.tick();
+  assert.equal(h.collector.status().state, 'running'); assert.equal(h.collector.status().retryAttempts, 1);
+  assert.equal(h.collector.status().retryUntil, firstAt + 30000); assert.equal(h.collector.status().retryReason, 'NETWORK_ERROR');
+  const requests = h.data.calls.length; await h.restart(); await h.collector.tick(); assert.equal(h.data.calls.length, requests);
+  await h.tick(); assert.equal(h.collector.status().retryAttempts, 2); assert.equal(h.collector.status().retryUntil, h.now() + 60000);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.collector.status().retryUntil, 0); assert.equal(h.collector.status().retryAttempts, 0); assert.equal(h.collector.status().retryReason, null);
+  assert.equal(JSON.stringify(await h.collector.exportReport()).includes('private network diagnostic'), false);
+});
+test('GET retries use all six bounded delays and then block without automatically resuming', async () => {
+  const h = await harness({intercept: request => request.path === '/i/users/me' ? {status: 500, json: {}} : undefined}).init();
+  for (const [index, delay] of [30000, 60000, 120000, 240000, 480000, 600000].entries()) {
+    await h.tick(); assert.equal(h.collector.status().retryAttempts, index + 1); assert.equal(h.collector.status().retryUntil, h.now() + delay);
+  }
+  await h.tick(); assert.equal(h.collector.status().state, 'blocked'); assert.equal(h.collector.status().error, 'RETRY_EXHAUSTED_HTTP_500');
+  assert.equal(h.data.calls.length, 7); h.advance(3600000); await h.collector.tick(); assert.equal(h.data.calls.length, 7);
+});
+test('successful intermediate detail requests cannot reset repeated account-read failures in the write step', async () => {
+  let flaky = true;
+  const h = await harness({intercept: (request, data) => request.path === '/i/users/me' && flaky && data.calls.some(r => /^\/i\/listings\/[a-f\d-]{36}$/.test(r.path)) ? {status: 504, json: {}} : undefined}).init();
+  await h.runUntil(s => s.retryAttempts === 3);
+  assert.equal(h.collector.status().retryReason, 'HTTP_504'); assert.equal(h.collector.meta.step, 'write'); assert.equal(h.data.posts.length, 0);
+  flaky = false; await h.runUntil(s => s.state === 'completed'); assert.equal(h.collector.status().retryAttempts, 0);
+});
+test('a failing uncertain item waits ten minutes, lets other assets finish, and exhausts at three POSTs', async () => {
+  const catalog = [1, 2].map(n => ({uid: uid(n), title: 'Asset ' + n, user: {uid: QU}}));
+  const h = await harness({catalog, intercept: request => request.method === 'POST' && request.path.includes(uid(1)) ? {status: 500, json: {}} : undefined}).init();
+  await h.runUntil(s => s.counts.added === 1 && s.counts.pending === 1);
+  const waiting = await h.store.get(uid(1)), guard = h.store.meta.accountGuard;
+  assert.ok(waiting.retryAt > h.now()); assert.ok(waiting.retryAt >= h.data.calls.find(r => r.method === 'POST' && r.path.includes(uid(1))).at + 600000); assert.equal(waiting.attempts, 1);
+  assert.equal(h.data.calls.filter(r => r.method === 'POST' && r.path.includes(uid(1))).length, 1);
+  await h.restart(); await h.tick(); assert.equal(h.collector.status().retryReason, 'ITEM_RETRY_WAIT'); assert.equal(h.collector.status().nextRunAt, waiting.retryAt);
+  const count = h.data.calls.length; await h.collector.tick(); assert.equal(h.data.calls.length, count);
+  await h.runUntil(s => s.state === 'blocked');
+  assert.equal(h.collector.status().error, 'UNRESOLVED_ITEMS'); assert.equal(h.collector.status().counts.failed, 1); assert.equal(h.collector.status().counts.added, 1);
+  const writes = h.data.calls.filter(r => r.method === 'POST' && r.path.includes(uid(1)));
+  assert.equal(writes.length, 3); assert.ok(writes[1].at - writes[0].at >= 600000); assert.ok(writes[2].at - writes[1].at >= 600000);
+  assert.equal(h.store.meta.accountGuard, guard); assert.equal((await h.store.get(uid(1))).status, 'failed');
+});
+test('ownership appearing during the item wait confirms the original acquisition without a second POST', async () => {
+  const h = await harness({intercept: request => request.method === 'POST' ? {status: 500, json: {}} : undefined}).init();
+  await h.runUntil(s => s.counts.pending === 1 && h.collector.meta.current === null && !!h.store.records.get(uid(1))?.retryAt);
+  h.data.owned.add(uid(1)); await h.restart(); await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 1); assert.equal(h.collector.status().counts.added, 1); assert.equal(h.collector.status().counts.alreadyOwned, 0);
+});
+test('explicit resume requeues exhausted items with a fresh bounded budget and preserves confirmed rows', async () => {
+  let broken = true;
+  const catalog = [1, 2].map(n => ({uid: uid(n), title: 'Asset ' + n, user: {uid: QU}}));
+  const h = await harness({catalog, intercept: request => broken && request.method === 'POST' && request.path.includes(uid(1)) ? {status: 500, json: {}} : undefined}).init();
+  await h.runUntil(s => s.state === 'blocked'); const guard = h.store.meta.accountGuard;
+  broken = false; await h.collector.resume();
+  assert.equal((await h.store.get(uid(1))).attempts, 0); assert.equal(h.collector.status().counts.failed, 0); assert.equal(h.collector.status().counts.added, 1);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.calls.filter(r => r.method === 'POST' && r.path.includes(uid(1))).length, 4);
+  assert.equal(h.data.calls.filter(r => r.method === 'POST' && r.path.includes(uid(2))).length, 1);
+  assert.equal(h.collector.status().counts.added, 2); assert.equal(h.store.meta.accountGuard, guard);
+});
+test('scan drift restarts automatically after backoff and its budget survives worker restart', async () => {
+  let reads = 0;
+  const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads === 1 ? 2 : 1)} : undefined}).init();
+  await h.runUntil(s => s.retryReason === 'SCAN_TOTAL_CHANGED');
+  assert.equal(h.store.meta.scans[0].restarts, 1); const until = h.collector.status().retryUntil;
+  await h.restart(); const count = h.data.calls.length; await h.collector.tick(); assert.equal(h.data.calls.length, count); assert.equal(h.collector.status().retryUntil, until);
+  await h.runUntil(s => s.state === 'completed'); assert.equal(h.store.meta.scans[0].restarts, 1); assert.equal(h.collector.status().counts.added, 1);
+});
+test('stop and pause keep recovery timers inert until an explicit resume', async () => {
+  for (const action of ['stop', 'pause']) {
+    let fails = true;
+    const h = await harness({intercept: () => fails ? {status: 502, json: {}} : undefined}).init();
+    await h.tick(); const until = h.collector.status().retryUntil; await h.collector[action](); await h.restart();
+    h.advance(3600000); const count = h.data.calls.length; await h.collector.tick(); assert.equal(h.data.calls.length, count);
+    assert.equal(h.collector.status().state, action === 'stop' ? 'stopped' : 'paused'); assert.equal(h.collector.status().retryUntil, until);
+    fails = false; await h.collector.resume(); await h.runUntil(s => s.state === 'completed');
+  }
+});
+test('review reports paginate unresolved and excluded rows without returning acquired rows or private fields', async () => {
+  const h = await harness().init();
+  const rows = ['verifying', 'pending', 'failed', 'skipped', 'added', 'alreadyOwned'].map((status, index) => ({uid: uid(index + 1), seller: QU, title: 'Row ' + index, priority: 0, seen: [], status,
+    reason: status === 'skipped' ? 'BUNDLE_REQUIRES_SITE_FLOW' : null, secret: 'must-stay-private'}));
+  await h.collector._save(h.collector.meta, rows);
+  const first = await h.collector.reviewReport({offset: 0, limit: 2});
+  assert.deepEqual(Array.from(first.records, r => r.status), ['skipped', 'failed']); assert.equal(first.hasMore, true); assert.equal(first.records[0].url, 'https://www.fab.com/bundles/' + uid(4));
+  const second = await h.collector.reviewReport({offset: 2, limit: 2});
+  assert.deepEqual(Array.from(second.records, r => r.status), ['pending', 'verifying']); assert.equal(second.hasMore, false);
+  assert.equal(JSON.stringify(first).includes('must-stay-private'), false); assert.equal(JSON.stringify(first).includes('accountGuard'), false);
+  assert.equal((await h.collector.reviewReport({offset: 4, limit: 2})).records.length, 0);
+  for (const range of [{offset: -1}, {offset: 1.5}, {limit: 0}, {limit: 101}]) await assert.rejects(h.collector.reviewReport(range), /REVIEW_RANGE/);
+});
+test('transport security and schema errors block immediately rather than becoming automatic network retries', async () => {
+  for (const code of ['AUTH_OR_ACCESS_403', 'CSRF_MISSING', 'INVALID_REQUEST', 'RESPONSE_SCHEMA', 'UNEXPECTED_RESPONSE', 'FREE_FILTER_REQUIRED']) {
+    const h = await harness({intercept: () => {throw Object.assign(Error(code), {code});}}).init();
+    await h.tick(); assert.equal(h.collector.status().state, 'blocked'); assert.equal(h.collector.status().error, code); assert.equal(h.collector.status().retryAttempts, 0);
+    h.advance(3600000); await h.collector.tick(); assert.equal(h.data.calls.length, 1);
+  }
+});
+test('a transport USER_PAUSED signal prevents subsequent writes without scheduling an automatic retry', async () => {
+  const h = await harness({intercept: () => {throw Error('USER_PAUSED');}}).init();
+  await h.tick(); assert.equal(h.collector.status().retryUntil, 0); assert.equal(h.collector.status().retryAttempts, 0); assert.equal(h.collector.status().state, 'paused');
+  await h.restart();
+  h.advance(3600000); await h.collector.tick(); assert.equal(h.data.calls.length, 1);
+  await h.collector.pause(); assert.equal(h.collector.status().state, 'paused');
+});
+test('a missing Fab tab on a GET recovers with a bounded persisted read retry', async () => {
+  for (const code of ['FAB_TAB_REQUIRED', 'FAB_TAB_REFRESH_REQUIRED']) {
+    let disconnected = true;
+    const h = await harness({intercept: request => {
+      if (request.path === '/i/users/me' && disconnected) {disconnected = false; throw Error(code);}
+    }}).init();
+    await h.tick(); assert.equal(h.collector.status().state, 'running'); assert.equal(h.collector.status().retryReason, 'NETWORK_ERROR'); assert.equal(h.collector.status().retryAttempts, 1);
+    const calls = h.data.calls.length; await h.restart(); await h.collector.tick(); assert.equal(h.data.calls.length, calls);
+    await h.runUntil(s => s.state === 'completed'); assert.equal(h.collector.status().counts.added, 1);
+  }
+});
+test('a pinned-tab failure on POST is reconciled through account and ownership without repeating the POST', async () => {
+  const h = await harness({intercept: (request, data) => {
+    if (request.method === 'POST') {data.owned.add(uid(1)); throw Error('FAB_TAB_REQUIRED');}
+  }}).init();
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.collector.status().counts.added, 1); assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 1);
+});
+test('an account change after GET reattachment blocks before any library write', async () => {
+  let reattached = false;
+  const h = await harness({intercept: (request, data) => {
+    if (!reattached && /^\/i\/listings\/[a-f\d-]{36}$/.test(request.path)) {reattached = true; data.account = 'another-account'; throw Error('FAB_TAB_REFRESH_REQUIRED');}
+  }}).init();
+  await h.runUntil(s => s.retryAttempts === 1); await h.restart();
+  await h.runUntil(s => s.state === 'blocked');
+  assert.equal(h.collector.status().error, 'ACCOUNT_CHANGED'); assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 0);
 });

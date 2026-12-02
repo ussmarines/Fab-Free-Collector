@@ -53,7 +53,7 @@
     const seconds = Number(value);
     if (Number.isFinite(seconds) && seconds < 0) return now + 600000;
     const date = Number.isFinite(seconds) ? now + seconds * 1000 : Date.parse(value);
-    return Number.isFinite(date) ? Math.max(now + 250, date) : now + 600000;
+    return Number.isFinite(date) ? Math.max(now + 600000, date) : now + 600000;
   }
   function validRequest(request) {
     if (!request || typeof request.path !== 'string') return false;

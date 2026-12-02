@@ -2,7 +2,7 @@
 slug: architecture
 title: "Frontières de confiance"
 role: system architecture
-updated: "2026-12-01T19:58:18"
+updated: "2026-12-02T10:02:29"
 ---
 
 # Frontières de confiance
@@ -28,3 +28,10 @@ Un scan vérifié exige un total connu avant et après pagination, égal au nomb
 Les bundles identifiés par listingType=bundle suivent un parcours Fab distinct (Buy now / Add to cart) ; l’endpoint d’ajout individuel les refuse. Même avec une offre zéro vérifiée, le collecteur les exclut avant le POST avec BUNDLE_REQUIRES_SITE_FLOW et continue les ressources individuelles. Aucun panier ni paiement n’est automatisé. Le bilan renvoie ces bundles vers Fab et ne les présente pas comme acquis.
 
 Les offres dont le prix normal est positif et la remise numérique ramène le prix à zéro utilisent également le parcours d’acquisition Fab. Elles sont signalées par PROMOTION_REQUIRES_SITE_FLOW, y compris si une offre ancienne était déjà en attente dans un checkpoint. Les offres normalement gratuites continuent automatiquement. Ces exclusions ne sont jamais présentées comme des acquisitions confirmées et les liens du bilan renvoient vers le site.
+## Autonomie sans supervision IA
+
+L’utilisateur demande que l’extension assure elle-même la surveillance et les relances ordinaires. Cette autonomie reste locale : aucun fournisseur IA, service externe, nouvelle permission ou secret n’est nécessaire. Une IA peut toujours aider en utilisant l’interface et les rapports publics.
+
+Les erreurs temporaires déclenchent des relances bornées et persistées. Une acquisition incertaine exige d’abord une nouvelle lecture de possession ; une fiche défaillante est reportée pour laisser avancer les autres. Une course arrêtée ou mise en pause par l’utilisateur ne repart jamais automatiquement. Les erreurs d’authentification, de compte, de schéma ou de stockage restent des blocages explicites, et la fin ne doit jamais masquer les éléments non résolus.
+
+Le bilan final ou partiel doit être directement exploitable dans le tableau de bord : compteurs, motifs et liens Fab pour chaque élément non acquis, avec pagination. L’utilisateur ne doit pas avoir à ouvrir un export ou solliciter une IA pour trouver les packs et promotions à valider dans Fab. Les paniers, paiements et accords juridiques restent hors de l’automatisation du code distribué.
