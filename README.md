@@ -3,7 +3,7 @@
 **Fill your Fab library with free assets. Pick up where you left off.**
 
 [![CI](https://github.com/ussmarines/Fab-Free-Collector/actions/workflows/ci.yml/badge.svg)](https://github.com/ussmarines/Fab-Free-Collector/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ussmarines/Fab-Free-Collector?include_prereleases)](https://github.com/ussmarines/Fab-Free-Collector/releases)
+[![Release](https://img.shields.io/github/v/release/ussmarines/Fab-Free-Collector)](https://github.com/ussmarines/Fab-Free-Collector/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-315d40)
 ![Permissions: storage + alarms](https://img.shields.io/badge/permissions-storage_%2B_alarms-315d40)
@@ -43,7 +43,7 @@ Download **`fab-free-collector-0.2.1.zip`** from [GitHub Releases](https://githu
 | Chrome, Edge, Brave, Chromium | `chromium/` |
 | Firefox desktop 140+ | `firefox/manifest.json` |
 
-Version **0.2.1** is a development preview. Versions 0.x are marked as GitHub prereleases. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
+Version **0.2.1** is an official release. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
 
 ### Chrome, Edge, Brave, and other Chromium browsers
 
@@ -166,7 +166,7 @@ The [Firefox and Chrome submission kit](docs/store/README.md) provides the corre
 
 ## Project status
 
-Version 0.2.1 is a development preview. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
+Version 0.2.1 is an official release. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
 
 The [validation record](docs/VALIDATION.md#dependency-and-action-versions) includes the dependency and GitHub Actions versions checked on 2 December 2026. Runtime has zero production npm dependencies; browser testing and project knowledge tools remain development-only.
 

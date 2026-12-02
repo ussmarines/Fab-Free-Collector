@@ -63,8 +63,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          release_args=()
-          if [[ "$RELEASE_TAG" == v0.* ]]; then
-            release_args+=(--prerelease)
-          fi
-          gh release create "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS --verify-tag --title "Fab Free Collector $RELEASE_TAG" --generate-notes "${release_args[@]}"
+          gh release create "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS --verify-tag --title "Fab Free Collector $RELEASE_TAG" --generate-notes --prerelease=false --latest

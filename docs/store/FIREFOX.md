@@ -35,6 +35,10 @@ Select at most two available Firefox categories. **Other** alone is appropriate 
 
 No Mozilla source consulted established an AMO-specific DSA trader-status form. Do not copy a Chrome Web Store or Apple requirement into this guide as an established AMO step. If the live portal requests a trader declaration, the publisher must assess and declare their own status; free distribution or optional donations alone do not establish it.
 
+## Official release status
+
+For the owner-approved official 0.2.1 release, leave **This add-on is experimental** unchecked. Do not describe it as a preview in the public listing or reviewer notes. The Firefox package and matching source remain the same verified 0.2.1 artifacts. Official release status does not replace Mozilla review or signing.
+
 ## English listing draft
 
 ### Name

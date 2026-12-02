@@ -52,7 +52,7 @@ The existing `PROMOTION_REQUIRES_SITE_FLOW` and `BUNDLE_REQUIRES_SITE_FLOW` excl
 
 The workflow checks tag/package version agreement and requires the tagged commit to belong to `main`. It builds archives and runs browser fixture tests before generating GitHub attestations and publishing ZIPs and checksums with a job-scoped token. A failed browser check prevents attestation and publication. PR CI has read-only repository permissions and no Fab account session.
 
-Versions `v0.*`, including `v0.2.1`, are published with GitHub's prerelease flag. These development archives are previews, independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
+Starting with the owner-approved promotion of `v0.2.1`, releases are official GitHub releases and marked Latest. The workflow does not infer a preview status from a `0.x` version number. Earlier releases retain their historical status. Promotion changes release metadata and notes, not the existing tag or verified archive bytes. A tagged source snapshot may therefore retain wording from before the promotion; the main README and release page give the current status. GitHub release status remains independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
 
 Actions are pinned to full commit SHAs. Dependabot proposes updates; review their source and changes before merging.
 
