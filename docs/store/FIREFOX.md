@@ -1,6 +1,10 @@
 # Firefox AMO submission — Fab Free Collector 0.2.1
 
-Prepared December 2, 2026. This is a submission draft and evidence record. It does not record an AMO upload, signature, approval or full live Fab acceptance test.
+Prepared December 2, 2026. This is a submission draft and evidence record. Submission status is recorded below from the publisher’s report. This document does not establish a Mozilla signature, approval or full live Fab acceptance test.
+
+## Submission status
+
+The publisher reported submission of **0.2.1 on December 2, 2026**. Planned public listing: [Fab Free Collector](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/). A public page request returned a client challenge, so this check did not confirm availability, signing or approval. Keep the existing addon ID and update this listing for later versions. The checklist below is retained as submission/review guidance.
 
 ## Official requirements and project decisions
 

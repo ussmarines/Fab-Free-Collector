@@ -2,7 +2,7 @@
 slug: background
 title: Fab Free Collector
 role: project background
-updated: "2026-12-02T14:21:19"
+updated: "2026-12-02T14:31:10"
 ---
 
 # Fab Free Collector
@@ -20,3 +20,5 @@ Le propriétaire a choisi une licence open source MIT avec son crédit ussmarine
 Le propriétaire publie lui-même les extensions sur Firefox AMO et Chrome Web Store. La préparation livre les archives propres à chaque navigateur, des textes anglais, des captures réelles de données synthétiques et des procédures sourcées. Les identités légales, déclarations commerciales et accès évaluateur restent saisis dans les portails privés, jamais dans le dépôt. Une release GitHub, un lint ou un test ne vaut ni signature Mozilla ni acceptation du store. La politique de confidentialité décrit aussi les traitements locaux et les requêtes authentifiées Fab ; absence de télémétrie ne signifie pas absence de données traitées.
 
 Le propriétaire demande une publication officielle, sans statut preview ni expérimental. La release 0.2.1 est promue par ses métadonnées GitHub ; les tags et les archives déjà vérifiées restent inchangés. Le numéro 0.x ne déclenche plus automatiquement le mode prerelease. La case Firefox « module expérimental » reste décochée pour cette publication.
+
+L’adresse AMO de référence communiquée par le propriétaire est https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/ . Les prochaines versions Firefox doivent mettre à jour cette même fiche avec le même identifiant de module. Le suivi de soumission et de disponibilité publique se trouve dans docs/store/FIREFOX.md ; une soumission annoncée ne constitue pas une confirmation de signature, d’approbation ou d’installation publique.

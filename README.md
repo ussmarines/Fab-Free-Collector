@@ -56,6 +56,8 @@ These are developer-mode installation steps. Normal public Chrome installation r
 
 ### Firefox
 
+**Mozilla submission reported December 2, 2026:** [planned Firefox Add-ons listing](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/). Public store availability and approval are not yet independently confirmed.
+
 Use Firefox desktop **140 or later**. The manifest declares website content and website activity transmitted to Fab for the collector's core functionality; it does not send telemetry to the maintainer.
 
 1. Extract the combined ZIP.

@@ -4,6 +4,12 @@ Prepared December 2, 2026. These files prepare the owner to submit the extension
 
 Version **0.2.1 is an official release**. Leave Firefox's **This add-on is experimental** option unchecked. Store review and signing remain separate.
 
+## Firefox submission status
+
+On **December 2, 2026**, the publisher reported that version **0.2.1 was submitted to Mozilla**. Planned listing: [Fab Free Collector on Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/). Public availability, signing and approval have not been independently confirmed. The public page check returned a client challenge, which does not establish a publication status.
+
+Keep this listing URL for future updates. The current developer-loading instructions remain available until store installation is verified.
+
 ## Upload the right files
 
 | Destination | Upload | Procedure and English fields |
