@@ -2394,7 +2394,7 @@
       "label": "aggregate()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L146",
+      "source_location": "L160",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2403,7 +2403,7 @@
       "label": "bundleDetail()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L244",
+      "source_location": "L258",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2412,7 +2412,7 @@
       "label": "promotionalDetail()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L280",
+      "source_location": "L294",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7623,7 +7623,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L146",
+      "source_location": "L160",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7633,7 +7633,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L244",
+      "source_location": "L258",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7643,7 +7643,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L280",
+      "source_location": "L294",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7654,7 +7654,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L150",
+      "source_location": "L164",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7665,7 +7665,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L249",
+      "source_location": "L263",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7676,7 +7676,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L285",
+      "source_location": "L299",
       "weight": 1,
       "_origin": "ast"
     },

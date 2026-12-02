@@ -4,7 +4,7 @@
   const clone = value => structuredClone(value);
   const CATEGORIES = ['pending', 'verifying', 'added', 'alreadyOwned', 'skipped', 'failed'];
   const RETRY_DELAYS = [30000, 60000, 120000, 240000, 480000, 600000];
-  const TRANSIENT_GET = new Set(['NETWORK_ERROR', 'HTTP_408', 'HTTP_500', 'HTTP_502', 'HTTP_504']);
+  const TRANSIENT_GET = new Set(['NETWORK_ERROR', 'HTTP_408', 'HTTP_500', 'HTTP_502', 'HTTP_504', 'VALIDATION_EXPIRED']);
   const SCAN_RETRY = new Set(['SCAN_TOTAL_CHANGED', 'INCOMPLETE_SCAN', 'CATALOG_NO_PROGRESS', 'CURSOR_LOOP']);
   class YieldTick extends Error {}
   class Collector {

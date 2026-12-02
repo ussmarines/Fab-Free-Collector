@@ -56,6 +56,20 @@ test('minute-alarm cadence still performs fresh critical validations and makes p
   for (let i = 0; i < 40 && h.collector.status().state === 'running'; i++) {h.advance(60000); await h.collector.tick();}
   assert.equal(h.collector.status().state, 'completed'); assert.equal(h.data.posts.length, 1);
 });
+
+test('sleep during pre-write account validation retries fresh validation without an early POST', async () => {
+  let slept = false;
+  const h = await harness({intercept: request => {
+    if (!slept && request.path === '/i/users/me' && h.collector.meta.step === 'write') {slept = true; h.advance(20000);}
+  }}).init();
+  await h.runUntil(s => s.retryReason === 'VALIDATION_EXPIRED');
+  assert.equal(h.data.posts.length, 0);
+  assert.equal(h.collector.status().state, 'running');
+  await h.restart();
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 1);
+  assert.equal(h.collector.status().counts.added, 1);
+});
 test('catalog count mismatch blocks before any claim and never marks scan complete', async () => {
   const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: {aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: 2}}}}}} : undefined}).init();
   await h.runUntil(s => s.state === 'blocked');

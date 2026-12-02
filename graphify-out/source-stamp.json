@@ -4,7 +4,7 @@
   "sources": {
     "extension/background.js": "5038084d470823e101ae3ecd0bed11d5af4ab7254794da89458aa72f5b921cdf",
     "extension/content.js": "3095db8e61cc759b010240d29ecc5cc4bed4a08d4a26c0b13d1a2d485b44f8c4",
-    "extension/core/collector.js": "a676ee1b183e56ecf9f1b7c05a3a247c5fe2b055663f018c7c185e8459a97a56",
+    "extension/core/collector.js": "93e0ca972e13bbe13ba281c8dedfeae15c0deffd042a18894b4ab096114b2b79",
     "extension/core/policy.js": "10f7d97f1979fea43b9020cffc693702c9a97c98b4440c05bda204d911599440",
     "extension/core/store.js": "d3448b5cb68149a1ad91ffaafeaa1588cb6b5cd496aff680d42ca261f0843177",
     "extension/dashboard/app.js": "8a91aa37f4f7b5d0d7024f440b68ebd994f08c79c6e5c4fe0629366bbc72a5c1",
@@ -17,7 +17,7 @@
     "tests/background.test.js": "3e4505cd5ff99ba45b63d32e56119cd9a70586966a8d3ff1d377515ee3b7929d",
     "tests/build.test.js": "00123bc12e0a0dc508cfc5502a55a104c719a9116315ef19c43381d346b2db95",
     "tests/content.test.js": "5941a1437b1fb29573f75f120d9ec04eaa0317f6486f8086cfe3e5b417a8d4a1",
-    "tests/core-collector.test.js": "53dde52821d85003d55335a17df434dbb0c09ad4e950aa46531b80916cb59219",
+    "tests/core-collector.test.js": "1046ec867ddd85198e8cf8c5ec1e28ccd00e5bb203afa85f862fd7f349172d5c",
     "tests/core-policy.test.js": "4718903df7b6f2862eca259c2fd1a10de94627a501453d21ab0730a81bed1ace",
     "tests/core-store.test.js": "9daca4987e8885c267b559b89e94cb10f6a8c5091b93e0ad1f612d6c3e32e6a2",
     "tests/helpers/core-harness.js": "ddb957819526f0a60df8cc122f477df9401ba63096b916c9263e979ff4600308",

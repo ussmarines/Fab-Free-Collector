@@ -14,15 +14,15 @@ The partial/final dashboard reports added, already-owned, and not-acquired total
 
 The documented **600-second minimum** also applies to short numeric, past-date, and near-future `Retry-After` values. Longer server deadlines remain intact across stop, worker/browser restart, and a new search. Account and price must be revalidated after waits. An active run may continue after launch with the same account and a ready, signed-in Fab tab. Browser closure/sleep performs no work, and user pause/stop, sign-in, and account checks are never bypassed.
 
-Local validation reported on **2 December 2026**: the full Node suite passed **90/90 tests**, including the 61-test focused core group, 11 background tests, 12 UI tests, and content/build coverage. `npm run check` and the Brain link lint also passed. These are local unit/static results, not browser or remote CI results.
+Local validation reported on **2 December 2026**: the full Node suite passed **91/91 tests**, including the 62-test focused core group, 11 background tests, 12 UI tests, and content/build coverage. A simulated sleep during pre-write validation resumed through fresh checks without an early or duplicate POST. `npm run check` and the Brain link lint also passed. These are local unit/static results, not browser or remote CI results.
 
 The recorded 0.2.0 build produced:
 
 | Archive | Size in bytes | Files |
 | --- | ---: | ---: |
-| `fab-free-collector-0.2.0-chromium.zip` | 38,669 | 14 |
-| `fab-free-collector-0.2.0-firefox.zip` | 38,801 | 14 |
-| `fab-free-collector-0.2.0.zip` | 82,222 | 29 |
+| `fab-free-collector-0.2.0-chromium.zip` | 38,674 | 14 |
+| `fab-free-collector-0.2.0-firefox.zip` | 38,806 | 14 |
+| `fab-free-collector-0.2.0.zip` | 82,232 | 29 |
 
 The 0.2.0 isolated browser fixture passed on Chromium and Firefox for dashboard/storage behavior. Native IndexedDB v1-to-v2 migration preserved a synthetic 262-record checkpoint, revision, confirmed assets and deadlines. Due-item priority and future-item exclusion, all four unacquired status groups and two-page review of 62 unacquired records were checked while excluding 200 owned records. A tripwire rejected full scans of acquired assets. The actual Chromium MV3 extension also passed the ordinary acquisition, manual bundle/promotion recap links, literal untrusted text, FR/EN, dark/mobile, privacy and compare-and-swap checks.
 
