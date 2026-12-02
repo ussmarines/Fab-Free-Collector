@@ -171,6 +171,21 @@ try {
   assert.equal(await dashboard.locator('html').getAttribute('lang'), 'en');
   assert.equal(await dashboard.locator('#primary-label').textContent(), 'Start collecting');
   assert.equal(await dashboard.locator('#preview').isVisible(), false, 'Screenshot must show the loaded extension, not the standalone preview');
+  assert.equal(await dashboard.locator('.data-disclosure').isVisible(), true);
+  assert.match(await dashboard.locator('.data-disclosure').textContent(), /Cookies and Fab’s CSRF token go only to Fab/);
+  assert.equal(await dashboard.locator('#privacy-link').getAttribute('href'), 'privacy.html');
+  assert.equal(await dashboard.locator('#privacy-link').getAttribute('target'), '_blank');
+  assert.equal(await dashboard.locator('#privacy-link').getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(await dashboard.evaluate(() => Boolean(document.querySelector('.data-disclosure').compareDocumentPosition(document.getElementById('primary-action')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+  const privacyPage = await context.newPage();
+  await privacyPage.goto(`chrome-extension://${extensionId}/dashboard/privacy.html`);
+  assert.equal(await privacyPage.locator('h1').textContent(), 'Privacy policy');
+  const policyText = await privacyPage.locator('main').textContent();
+  for (const detail of ['SHA-256', 'document.cookie', 'fab_csrftoken', 'x-csrftoken', 'authenticationInfo', 'PayPal']) assert.ok(policyText.includes(detail), detail);
+  assert.equal(await privacyPage.locator('script').count(), 0);
+  assert.equal(await privacyPage.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
+  await privacyPage.close();
+  await dashboard.bringToFront();
   assert.equal(await dashboard.locator('[data-i18n="supportProject"]').textContent(), 'Support the project');
   assert.equal(await dashboard.locator('[data-i18n="supportProject"]').getAttribute('href'), 'https://www.paypal.com/paypalme/ussmarinesdot');
   assert.equal(await dashboard.locator('[data-i18n="supportProject"]').getAttribute('target'), '_blank');
@@ -180,6 +195,8 @@ try {
   await dashboard.reload();
   assert.equal(await dashboard.locator('html').getAttribute('lang'), 'fr');
   assert.equal(await dashboard.locator('#primary-label').textContent(), 'Démarrer la collecte');
+  assert.match(await dashboard.locator('.data-disclosure').textContent(), /uniquement à Fab.*rien n’est envoyé au mainteneur/);
+  assert.equal(await dashboard.locator('#privacy-link').textContent(), 'Politique de confidentialité (anglais)');
   await dashboard.locator('#locale').selectOption('en');
   await dashboard.reload();
   await dashboard.waitForFunction(() => !document.getElementById('primary-action').disabled);
@@ -189,7 +206,7 @@ try {
     const root = getComputedStyle(document.documentElement);
     const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
     const luminance = color => rgb(color).map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
-    const checks = ['.intro p', '.choice-description', '.button-primary', '.badge', '.phase', '.stat dt', '.support-link'].map(selector => {
+    const checks = ['.intro p', '.choice-description', '.data-disclosure p', '#privacy-link', '.button-primary', '.badge', '.phase', '.stat dt', '.support-link'].map(selector => {
       const element = document.querySelector(selector), style = getComputedStyle(element);
       let background = element;
       while (background.parentElement && getComputedStyle(background).backgroundColor === 'rgba(0, 0, 0, 0)') background = background.parentElement;

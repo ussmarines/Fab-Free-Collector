@@ -1,6 +1,6 @@
-# Fab Free Collector 0.2.0 — Installation
+# Fab Free Collector 0.2.1 — Installation
 
-Download `fab-free-collector-0.2.0.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
+Download `fab-free-collector-0.2.1.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
 
 ```text
 INSTALL.md
@@ -38,7 +38,7 @@ The Firefox manifest declares `websiteContent` and `websiteActivity` for request
 
 ## Optional browser-only downloads
 
-The release also provides `fab-free-collector-0.2.0-chromium.zip` and `fab-free-collector-0.2.0-firefox.zip`. If you use one of those instead, its extracted root is already the browser-specific extension folder: select that folder in Chromium, or its `manifest.json` in Firefox.
+The release also provides `fab-free-collector-0.2.1-chromium.zip` and `fab-free-collector-0.2.1-firefox.zip`. If you use one of those instead, its extracted root is already the browser-specific extension folder: select that folder in Chromium, or its `manifest.json` in Firefox.
 
 ## Start collecting
 
@@ -62,7 +62,7 @@ Each browser folder includes the MIT licence and copyright notice for ussmarines
 
 ## Français
 
-Téléchargez puis décompressez l'archive unique `fab-free-collector-0.2.0.zip`.
+Téléchargez puis décompressez l'archive unique `fab-free-collector-0.2.1.zip`.
 
 - **Chrome, Edge, Brave** : ouvrez la page des extensions, activez le mode développeur et chargez le sous-dossier **`chromium`** avec **Charger l'extension non empaquetée**. Ne sélectionnez pas le dossier extérieur qui contient ce guide.
 - **Firefox 140+** : ouvrez `about:debugging#/runtime/this-firefox`, choisissez **Charger un module complémentaire temporaire**, puis sélectionnez **`firefox/manifest.json`**. Cette installation disparaît à la fermeture de Firefox. Une installation permanente exige un XPI signé par Mozilla ; l'archive GitHub ne remplace pas cette signature.

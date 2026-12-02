@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The latest published 0.1.x release receives security fixes. Update to the latest release before reporting a problem that may already be fixed.
+Only the latest published release receives security fixes. Update to it before reporting a problem that may already be fixed.
 
 ## Report a vulnerability privately
 
@@ -15,6 +15,7 @@ If private reporting is unavailable, open an issue asking the maintainer to enab
 - Add requests require an eligible zero-price offer. Paid and ambiguous offers must be skipped.
 - Fab is the only allowed runtime host: `https://www.fab.com/*`.
 - Browser permissions are limited to `storage` and `alarms`, plus Fab host access.
+- Private/incognito browsing is disabled; collection state belongs to a normal browser profile.
 - The Fab session stays in the browser. The extension must not export authentication material, include it in diagnostic messages, or write it into logs or progress files.
 - A rate limit pauses collection for at least 600 seconds and honors a longer `Retry-After`.
 - Session expiry, account challenges, and licence prompts require normal interaction with Fab. The collector does not bypass them.

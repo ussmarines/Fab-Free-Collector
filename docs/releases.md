@@ -15,18 +15,22 @@ npm run build
 
 Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
 
-Version 0.2.0 produces:
+Version 0.2.1 produces:
 
 ```text
-dist/fab-free-collector-0.2.0.zip
-dist/fab-free-collector-0.2.0-chromium.zip
-dist/fab-free-collector-0.2.0-firefox.zip
+dist/fab-free-collector-0.2.1.zip
+dist/fab-free-collector-0.2.1-chromium.zip
+dist/fab-free-collector-0.2.1-firefox.zip
 dist/SHA256SUMS
 ```
 
 The combined ZIP is the recommended download. It contains `INSTALL.md`, a `chromium/` folder and a `firefox/` folder. Each browser folder has its own manifest and MIT `LICENSE` notice. The browser-only ZIPs remain available for users who need one build. The shared installation guide is authored in `docs/INSTALL.md` and copied to the combined archive root during packaging.
 
 Packages contain only selected extension files. Exclude working directories, browser data, test captures, credentials, progress databases, Brain tooling, Graphify environments, and development dependencies.
+
+## Store submissions
+
+Use the [store submission kit](store/README.md) for the browser-specific ZIPs, matching source, English fields, screenshots and reviewer instructions. The combined download is for users; it is not a store-upload package. Version 0.2.1 adds a bundled privacy policy, visible data disclosure and private-browsing exclusion.
 
 ## Publish a version
 
@@ -48,7 +52,7 @@ The existing `PROMOTION_REQUIRES_SITE_FLOW` and `BUNDLE_REQUIRES_SITE_FLOW` excl
 
 The workflow checks tag/package version agreement and requires the tagged commit to belong to `main`. It builds archives and runs browser fixture tests before generating GitHub attestations and publishing ZIPs and checksums with a job-scoped token. A failed browser check prevents attestation and publication. PR CI has read-only repository permissions and no Fab account session.
 
-Versions `v0.*`, including `v0.2.0`, are published with GitHub's prerelease flag. These development archives are previews, independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
+Versions `v0.*`, including `v0.2.1`, are published with GitHub's prerelease flag. These development archives are previews, independent of browser-store publication and Mozilla signing. A configured workflow does not mean that a release has already been published; inspect the completed run and release page.
 
 Actions are pinned to full commit SHAs. Dependabot proposes updates; review their source and changes before merging.
 
@@ -67,19 +71,19 @@ Version tags are protected by enforced GitHub ruleset `28498838`, which disallow
 Download the combined ZIP and `SHA256SUMS` from the same release. On Linux:
 
 ```sh
-sha256sum fab-free-collector-0.2.0.zip
+sha256sum fab-free-collector-0.2.1.zip
 ```
 
 On macOS:
 
 ```sh
-shasum -a 256 fab-free-collector-0.2.0.zip
+shasum -a 256 fab-free-collector-0.2.1.zip
 ```
 
 On PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.2.0.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.2.1.zip
 ```
 
 Compare the printed hash with the entry for that exact filename in `SHA256SUMS`. For a browser-only download, substitute its filename. If all three ZIPs are present, Linux users can also run `sha256sum --check SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
@@ -87,7 +91,7 @@ Compare the printed hash with the entry for that exact filename in `SHA256SUMS`.
 With a current GitHub CLI, verify provenance:
 
 ```sh
-gh attestation verify fab-free-collector-0.2.0.zip --repo ussmarines/Fab-Free-Collector
+gh attestation verify fab-free-collector-0.2.1.zip --repo ussmarines/Fab-Free-Collector
 ```
 
 Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).

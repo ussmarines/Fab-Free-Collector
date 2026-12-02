@@ -2,6 +2,36 @@
 
 Initial record: 1 December 2026. Later changes are dated in their own sections. This is a bounded validation record, not a guarantee of immunity from defects or browser warnings.
 
+## 0.2.1 store preparation — 2 December 2026
+
+Local validation on Windows with Node 26.8.1/npm 11.19.0:
+
+- Locked installation with lifecycle scripts disabled; npm audit: **0 known vulnerabilities**. npm outdated returned no updates. Production dependencies: **0**; Playwright **1.65.2**, Brain tooling **0.4.2**. setup-node is pinned to official **7.2.0** commit 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce; other Actions pins remain unchanged.
+- **91/91 Node tests** passed, including package reproducibility, explicit archive allowlist, bundled privacy page and private-browsing manifest exclusion. Source syntax, permissions, executable sinks and secret-pattern boundaries passed.
+- Chromium MV3 extension fixture passed: actual content/background/controller/UI flow, one synthetic ordinary addition, two manual site-flow exclusions, recap links, FR/EN, visible pre-start disclosure, bundled privacy page, dark/mobile layout and IndexedDB. Firefox shared dashboard and native IndexedDB fixture passed.
+- Actual **Firefox 161** temporary addon installed in an isolated profile using official web-ext **10.8.0**. Its real dashboard/runtime/background/IndexedDB flow completed one synthetic addition and two skipped bundle/promotion cases; safe export excluded the synthetic account ID. New database connection read persisted completion and rows. **Tab/content transport is mocked**: no real Fab account or requests, and no signed-installation or AMO approval claim.
+- Final Firefox package lint with web-ext **10.8.0**: **0 errors, 0 warnings, 0 notices**, correct version 0.2.1/minimum Firefox 140. This is separate from native runtime evidence.
+- Three real English dashboard screenshots captured with synthetic responses at **1280 × 800 JPEG**, including a mocked HTTP 429/Retry-After 600 reaching the actual persisted waiting state with no POST. Public [capture evidence](store/assets/capture-evidence.json) contains no account data.
+- Brain links and Graphify fingerprints passed. Graph regenerated: **377 nodes, 601 edges, 28 source fingerprints**. No live-account collection or browser-store submission was performed for this change.
+
+Final local archives:
+
+| Archive | Bytes | Files | SHA-256 |
+| --- | ---: | ---: | --- |
+| Chromium | 42,274 | 15 | bfe95bd570c508b79cb276708ad23eda10ab711b1d94211c5aa1dc8bb9c5a73e |
+| Firefox | 42,419 | 15 | 199a83ff89d0cc508f9a4459e2e0e0fe839d5c02df3c876ce0d86fcdec8e4255 |
+| Combined | 89,479 | 31 | 1c2c89be7f97367714c1988904a721275f4b1839ee4ab7bd57585357b882d03e |
+
+Only browser-specific ZIPs are store upload packages. Matching source is the tagged repository archive. Owner identity/account verification, a usable private review account, final dashboard certifications, store signing/review and any Fab service authorization remain separate from this technical evidence. Earlier managed Codex Security ACL limitations below are not represented as a successful scan. CI/release results must be checked on the actual published commit and tag.
+
+Reproduce the optional native Firefox check with an official web-ext installation:
+
+~~~text
+node tools/firefox-runtime-smoke.mjs --web-ext-module /path/to/web-ext/index.js
+~~~
+
+The helper creates a temporary profile through web-ext; it does not use or change the owner's browser profile. See its source for the bounded synthetic transport and cleanup.
+
 ## 0.2.0 bounded local-recovery scope — 2 December 2026
 
 Version 0.2.0 adds deterministic recovery using persisted local state, without an AI provider, API key, or additional permission. Transient GET/network/5xx failures have up to six retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds. Browser wake-up can be later; the background alarm floor is one minute. An exhausted recovery sequence becomes a manual block.

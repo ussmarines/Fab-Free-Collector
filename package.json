@@ -1,6 +1,6 @@
 {
   "name": "fab-free-collector",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "A small, local-first browser extension for collecting free Fab assets.",
@@ -19,6 +19,6 @@
   },
   "devDependencies": {
     "@mindmux/brain-md": "0.4.2",
-    "playwright": "1.65.1"
+    "playwright": "1.65.2"
   }
 }
