@@ -44,7 +44,7 @@ Use [the 128 × 128 icon](assets/icon128.png) and the genuine English screenshot
 | [Recap](assets/chrome-02-recap.jpg) | Sample data: one free asset added; a bundle and a temporary free promotion need manual action on Fab. |
 | [Waiting](assets/chrome-03-rate-limit.jpg) | Sample data: automatic recovery after a rate limit, respecting a minimum ten-minute wait. |
 
-[Capture procedure and evidence](assets/README.md). Google requires at least one screenshot; Mozilla recommends clear screenshots. The optional Chrome promotional tiles are not required for this kit. Do not stretch screenshots or replace them with a mockup. [Google image rules](https://developer.chrome.com/docs/webstore/images), [Mozilla listing guidance](https://extensionworkshop.com/documentation/develop/create-an-appealing-listing/).
+[Capture procedure and evidence](assets/README.md). Google requires at least one screenshot; Mozilla recommends clear screenshots. Optional Chrome promotional artwork is also provided: [small tile, 440 × 280](assets/promo-small-440x280.jpg) and [marquee, 1400 × 560](assets/promo-marquee-1400x560.jpg), both JPEG RGB without alpha. These brand illustrations are separate from the real dashboard screenshots. Do not stretch screenshots or replace them with a mockup. [Google image rules](https://developer.chrome.com/docs/webstore/images), [Mozilla listing guidance](https://extensionworkshop.com/documentation/develop/create-an-appealing-listing/).
 
 ## Owner procedure
 

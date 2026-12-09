@@ -1,0 +1,32 @@
+{
+  "createdOn": "2026-12-09",
+  "kind": "Promotional artwork, not screenshots",
+  "tool": "built-in image_gen",
+  "export": "Isolated Chromium viewport JPEG at quality 96, no network",
+  "assets": [
+    {
+      "file": "promo-small-440x280.jpg",
+      "bits": 8,
+      "height": 280,
+      "width": 440,
+      "components": 3,
+      "bytes": 39256,
+      "sha256": "d734143549605700ee61564a33b34e4fb46e16dfa43c7ac3ed0d7d8665bf7a0b",
+      "sourceWidth": 1572,
+      "sourceHeight": 1001,
+      "sourceSha256": "03b86a235116948b01bd392864c6ad93770f654541db0d023bcb1c573bf8624c"
+    },
+    {
+      "file": "promo-marquee-1400x560.jpg",
+      "bits": 8,
+      "height": 560,
+      "width": 1400,
+      "components": 3,
+      "bytes": 151025,
+      "sha256": "ea4da03ee6b445f3cb57ef964377354f644a8ef892a5935d38cfcf4bbce75135",
+      "sourceWidth": 1983,
+      "sourceHeight": 793,
+      "sourceSha256": "4eccdacc11093de258e50a4ed0b2467db273e7a9034e1e7107e9c7f37d1c8ceb"
+    }
+  ]
+}
