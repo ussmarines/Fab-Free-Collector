@@ -1,6 +1,10 @@
 # Chrome Web Store submission — 0.2.1
 
-Prepared on **2 December 2026**; the publishing, privacy and image documentation was rechecked on **9 December 2026** using the official sources linked below. This is a submission worksheet for the owner, not evidence of upload, approval or publication. Check the final 0.2.1 package and current dashboard before certifying any statement.
+Prepared on **2 December 2026**; the publishing, privacy and image documentation was rechecked on **9 December 2026** using the official sources linked below. Submission status below is publisher-reported; this worksheet is not independent proof of store approval or publication. Check the final 0.2.1 package and current dashboard before certifying any statement.
+
+## Submission status
+
+On **December 9, 2026**, the publisher reported that **Fab Free Collector 0.2.1 was submitted for Chrome Web Store review**. No public listing URL or Chrome item ID has been provided. Approval and public installation have not been independently confirmed. The procedure and English fields below remain reference material for review requests and future updates.
 
 ## Owner procedure
 

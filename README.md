@@ -47,6 +47,8 @@ Version **0.2.1** is an official release. The combined ZIP is not a cross-browse
 
 ### Chrome, Edge, Brave, and other Chromium browsers
 
+**Chrome Web Store submission reported December 9, 2026:** version 0.2.1 was sent for review. Approval and the public listing URL have not yet been independently confirmed.
+
 1. Extract the combined ZIP to a folder you will keep.
 2. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
 3. Enable **Developer mode**, choose **Load unpacked**, and select its **`chromium`** subfolder containing `manifest.json`.
