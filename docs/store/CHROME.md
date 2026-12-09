@@ -144,6 +144,8 @@ Suggested Limited Use statement for the public policy:
 | Small promotional tile | Optional; PNG/JPEG, 440 × 280 |
 | Marquee promotional tile | Optional; PNG/JPEG, 1400 × 560 |
 
+Prepared optional artwork: [small promotional image, 440 × 280](assets/promo-small-440x280.jpg) and [marquee, 1400 × 560](assets/promo-marquee-1400x560.jpg). Both are dark, English-branded JPEG RGB images without alpha. These conceptual promotional illustrations do not replace the real dashboard screenshots.
+
 Use real English dashboard screenshots with synthetic fixture data and no account identifiers, session material or private exports. Include the start/privacy notice and report/recovery views if available. Capture at an accepted size rather than stretching an arbitrary screenshot; use full-bleed images without added padding. Do not claim fixture data came from a live Fab acquisition. [Official listing assets](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), [image guidance](https://developer.chrome.com/docs/webstore/images).
 
 Use the project's own icon. Do not imply that the extension is an official Fab, Quixel, Epic Games or Google product. The independence sentence does not grant trademark/logo rights. Preserve project/license credits without adding endorsement claims. [Impersonation and intellectual property](https://developer.chrome.com/docs/webstore/program-policies/impersonation-and-intellectual-property).
