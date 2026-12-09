@@ -22,11 +22,11 @@
       "height": 560,
       "width": 1400,
       "components": 3,
-      "bytes": 156216,
-      "sha256": "d9122bf31f982b4178f6b8811d3f56291b2052f9fd5ca3ea34b7a8ee198db0b2",
+      "bytes": 151025,
+      "sha256": "ea4da03ee6b445f3cb57ef964377354f644a8ef892a5935d38cfcf4bbce75135",
       "sourceWidth": 1983,
       "sourceHeight": 793,
-      "sourceSha256": "4827e72606e67be070394b33ef33e0a33abc588e5b87f47f125c89f5f2384785"
+      "sourceSha256": "4eccdacc11093de258e50a4ed0b2467db273e7a9034e1e7107e9c7f37d1c8ceb"
     }
   ]
 }
