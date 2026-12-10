@@ -36,6 +36,10 @@ A scan is a snapshot of the products it could reach, not proof that every free l
 
 ## Install
 
+**Chrome:** install [Fab Free Collector from the Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), then open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon.
+
+For Firefox or a manual Chromium installation, use the GitHub packages below.
+
 Download **`fab-free-collector-0.2.1.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
 
 | Browser | Folder to load |
@@ -47,14 +51,14 @@ Version **0.2.1** is an official release. The combined ZIP is not a cross-browse
 
 ### Chrome, Edge, Brave, and other Chromium browsers
 
-**Chrome Web Store submission reported December 9, 2026:** version 0.2.1 was sent for review. Approval and the public listing URL have not yet been independently confirmed.
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg) in Chrome. For manual installation in a Chromium browser:
 
 1. Extract the combined ZIP to a folder you will keep.
 2. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
 3. Enable **Developer mode**, choose **Load unpacked**, and select its **`chromium`** subfolder containing `manifest.json`.
 4. Open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon.
 
-These are developer-mode installation steps. Normal public Chrome installation requires Chrome Web Store distribution; the project does not claim one is available. See [compatibility](docs/compatibility.md).
+These ZIP instructions use developer mode; Chrome Web Store installation does not require it. See [compatibility](docs/compatibility.md).
 
 ### Firefox
 
