@@ -1,5 +1,9 @@
 # Fab Free Collector 0.2.1 — Installation
 
+**Chrome:** install [Fab Free Collector from the Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), then open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon. No ZIP or developer mode is needed for this installation.
+
+For Firefox or a manual Chromium installation, use the GitHub packages below.
+
 Download `fab-free-collector-0.2.1.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
 
 ```text
@@ -17,6 +21,8 @@ firefox/
 Choose the folder for your browser. The outer folder containing this guide is not an extension; load `chromium/` or `firefox/` as described below.
 
 ## Chrome, Edge, Brave, and other Chromium browsers
+
+Chrome users can use the [Chrome Web Store listing](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). To install the ZIP manually instead:
 
 1. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
 2. Enable **Developer mode** and choose **Load unpacked**.
@@ -62,7 +68,9 @@ Each browser folder includes the MIT licence and copyright notice for ussmarines
 
 ## Français
 
-Téléchargez puis décompressez l'archive unique `fab-free-collector-0.2.1.zip`.
+**Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), sans archive ZIP ni mode développeur. Ouvrez ensuite Fab, connectez-vous et lancez le collecteur depuis son icône.
+
+Pour Firefox ou une installation manuelle sur Chromium, téléchargez puis décompressez l'archive unique `fab-free-collector-0.2.1.zip`.
 
 - **Chrome, Edge, Brave** : ouvrez la page des extensions, activez le mode développeur et chargez le sous-dossier **`chromium`** avec **Charger l'extension non empaquetée**. Ne sélectionnez pas le dossier extérieur qui contient ce guide.
 - **Firefox 140+** : ouvrez `about:debugging#/runtime/this-firefox`, choisissez **Charger un module complémentaire temporaire**, puis sélectionnez **`firefox/manifest.json`**. Cette installation disparaît à la fermeture de Firefox. Une installation permanente exige un XPI signé par Mozilla ; l'archive GitHub ne remplace pas cette signature.

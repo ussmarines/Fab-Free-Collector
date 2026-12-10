@@ -24,7 +24,7 @@ dist/fab-free-collector-0.2.1-firefox.zip
 dist/SHA256SUMS
 ```
 
-The combined ZIP is the recommended download. It contains `INSTALL.md`, a `chromium/` folder and a `firefox/` folder. Each browser folder has its own manifest and MIT `LICENSE` notice. The browser-only ZIPs remain available for users who need one build. The shared installation guide is authored in `docs/INSTALL.md` and copied to the combined archive root during packaging.
+Chrome users can install from the [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). The combined ZIP is the recommended download for manual installation. It contains `INSTALL.md`, a `chromium/` folder and a `firefox/` folder. Each browser folder has its own manifest and MIT `LICENSE` notice. The browser-only ZIPs remain available for users who need one build. The shared installation guide is authored in `docs/INSTALL.md` and copied to the combined archive root during packaging.
 
 Packages contain only selected extension files. Exclude working directories, browser data, test captures, credentials, progress databases, Brain tooling, Graphify environments, and development dependencies.
 

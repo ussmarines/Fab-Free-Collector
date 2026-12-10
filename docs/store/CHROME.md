@@ -2,9 +2,9 @@
 
 Prepared on **2 December 2026**; the publishing, privacy and image documentation was rechecked on **9 December 2026** using the official sources linked below. Submission status below is publisher-reported; this worksheet is not independent proof of store approval or publication. Check the final 0.2.1 package and current dashboard before certifying any statement.
 
-## Submission status
+## Publication status
 
-On **December 9, 2026**, the publisher reported that **Fab Free Collector 0.2.1 was submitted for Chrome Web Store review**. No public listing URL or Chrome item ID has been provided. Approval and public installation have not been independently confirmed. The procedure and English fields below remain reference material for review requests and future updates.
+On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is available on the Chrome Web Store**: [public listing](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Chrome item ID: `lpidpkgmpdfhjbiaogpfmgggimbjhlgg`. This follows the reported December 9 submission of version 0.2.1. The listing could not be independently retrieved during this documentation update; the served version and store installation were not tested. Keep this item ID for future updates. The procedure and English fields below remain reference material for review requests and future updates.
 
 ## Owner procedure
 

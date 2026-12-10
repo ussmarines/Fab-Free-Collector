@@ -1,6 +1,6 @@
 # Store submission kit — 0.2.1
 
-Prepared December 2, 2026. These files guide the owner through submission. Publisher-reported submissions are recorded below; they do not establish store approval, signing, public availability or legal certification.
+Prepared December 2, 2026. These files guide the owner through submission and updates. Publisher-reported submission and publication statuses are recorded below; local technical checks do not establish store approval, signing or legal certification.
 
 Version **0.2.1 is an official release**. Leave Firefox's **This add-on is experimental** option unchecked. Store review and signing remain separate.
 
@@ -10,9 +10,9 @@ On **December 2, 2026**, the publisher reported that version **0.2.1 was submitt
 
 Keep this listing URL for future updates. The current developer-loading instructions remain available until store installation is verified.
 
-## Chrome submission status
+## Chrome publication status
 
-On **December 9, 2026**, the publisher reported that **0.2.1 was submitted for Chrome Web Store review**. The public listing URL and Chrome item ID have not been provided. Approval and public availability remain unconfirmed; no store installation link is advertised yet.
+On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is available on the Chrome Web Store**: [install Fab Free Collector](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Chrome item ID: `lpidpkgmpdfhjbiaogpfmgggimbjhlgg`. This follows the reported December 9 submission of version 0.2.1. The listing could not be independently retrieved during this documentation update; the served version and store installation were not tested. Reuse this item for Chrome updates.
 
 ## Upload the right files
 
@@ -54,11 +54,11 @@ Use [the 128 × 128 icon](assets/icon128.png) and the genuine English screenshot
 
 1. Download the matching release packages and source. Inspect the release checksums and [validation record](../VALIDATION.md).
 2. Open the appropriate developer portal. Complete registration, account security and the agreements yourself. Google requires a one-time registration fee and two-step verification. Declare the actual trader/non-trader status requested by Google; this kit does not determine your legal status.
-3. Create a listed addon: **On this site** in Mozilla's distribution choice, or **New item** in Chrome. Upload only its browser-specific ZIP.
+3. For an existing listing, open its developer-dashboard entry; reuse Chrome item `lpidpkgmpdfhjbiaogpfmgggimbjhlgg` for updates. For a first submission only, create a listed addon: **On this site** in Mozilla's distribution choice, or **New item** in Chrome. Upload only its browser-specific ZIP.
 4. Copy the English fields from the worksheet. Add the public privacy URL, support URL and images. Choose desktop distribution; mobile operation is not validated.
 5. Supply a usable dedicated Fab review account through the portal's **private reviewer fields**. Arrange access under the service's rules. Never publish your own account, password, cookies, tokens or browser profile. Mozilla explicitly requires testing credentials for account-dependent functionality. If access cannot be supplied, resolve that with the review team before certifying a complete submission. [Mozilla submission policy](https://extensionworkshop.com/documentation/publish/add-on-policies/#submission-guidelines).
 6. Read the actual privacy certifications and current validation messages before submitting. Necessary Fab-only requests still process user data. Start/Resume follow a visible disclosure; Pause/Stop preserve user control.
-7. Submit for review when the owner-only fields are complete. Record each resulting public store URL after approval. Keep the existing Firefox addon ID for updates; Chrome assigns its own ID. No store listing ID exists in this repository yet.
+7. Submit for review when the owner-only fields are complete. Record each resulting public store URL after approval. Keep the existing Firefox addon ID and Chrome item ID for updates.
 
 ## What the checks establish
 
