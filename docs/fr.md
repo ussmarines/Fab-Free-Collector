@@ -10,9 +10,9 @@ L'extension propose un périmètre **Quixel Megascans**, prioritaire, ou **tous 
 
 **Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), puis ouvrez [Fab](https://www.fab.com/), connectez-vous normalement et lancez le collecteur depuis son icône.
 
-Pour Firefox ou une installation manuelle sur Chromium, téléchargez **`fab-free-collector-0.2.1.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+Pour Firefox ou une installation manuelle sur Chromium, téléchargez **`fab-free-collector-0.2.2.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
 
-La version 0.2.1 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
+La version 0.2.2 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
 ### Chrome, Edge, Brave et navigateurs Chromium
 
@@ -36,7 +36,7 @@ Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les
 
 Cette installation disparaît à la fermeture de Firefox. Une installation permanente dans Firefox standard exige un **XPI signé par Mozilla**. L'archive ZIP de GitHub ne remplace pas cette signature. [Détails](releases.md#browser-signatures).
 
-Les archives séparées `fab-free-collector-0.2.1-chromium.zip` et `fab-free-collector-0.2.1-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
+Les archives séparées `fab-free-collector-0.2.2-chromium.zip` et `fab-free-collector-0.2.2-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
 ## Scanner et collecter
 
