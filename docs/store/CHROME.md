@@ -4,7 +4,7 @@ Prepared on **2 December 2026**; the publishing, privacy and image documentation
 
 ## Publication status
 
-On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is available on the Chrome Web Store**: [public listing](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Chrome item ID: `lpidpkgmpdfhjbiaogpfmgggimbjhlgg`. This follows the reported December 9 submission of version 0.2.1. The listing could not be independently retrieved during this documentation update; the served version and store installation were not tested. Keep this item ID for future updates. The procedure and English fields below remain reference material for review requests and future updates.
+On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is available on the Chrome Web Store**: [public listing](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Chrome item ID: `lpidpkgmpdfhjbiaogpfmgggimbjhlgg`. This follows the reported December 9 submission of version 0.2.1. On December 15, the public listing displayed Fab Free Collector and the **Add to Chrome** button. Keep this item ID for future updates. The procedure and English fields below remain reference material for review requests and future updates.
 
 ## Owner procedure
 

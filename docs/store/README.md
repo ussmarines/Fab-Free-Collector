@@ -12,7 +12,7 @@ Keep this listing URL for future updates. The current developer-loading instruct
 
 ## Chrome publication status
 
-On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is available on the Chrome Web Store**: [install Fab Free Collector](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Chrome item ID: `lpidpkgmpdfhjbiaogpfmgggimbjhlgg`. This follows the reported December 9 submission of version 0.2.1. The listing could not be independently retrieved during this documentation update; the served version and store installation were not tested. Reuse this item for Chrome updates.
+On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is available on the Chrome Web Store**: [install Fab Free Collector](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Chrome item ID: `lpidpkgmpdfhjbiaogpfmgggimbjhlgg`. This follows the reported December 9 submission of version 0.2.1. The public listing and its **Add to Chrome** button were verified on December 15. Reuse this item for Chrome updates.
 
 ## Upload the right files
 

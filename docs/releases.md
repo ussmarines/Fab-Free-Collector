@@ -110,7 +110,7 @@ Review warnings as well as errors. A clean lint result does not establish a succ
 
 The Firefox manifest declares `websiteContent` and `websiteActivity` for requests and library interactions sent to Fab. This is separate from telemetry: the project has no telemetry service and the maintainer does not receive session credentials. Recheck the declaration against the actual data flow before an AMO submission. Lint does not certify compliance with Mozilla's policies. [Mozilla consent documentation](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).
 
-Chrome Web Store publication is a separate step. The Chromium ZIP is for extracted, developer-mode installation until a real store listing exists. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
+Chrome Web Store publication is a separate step. The Chromium ZIP remains available for manual installation in developer mode. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
 
 This project does not ship a native executable. Should that change, Windows Authenticode and macOS Developer ID/notarization require their own release design. GitHub attestations do not satisfy OS requirements. [Microsoft signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options), [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
