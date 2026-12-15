@@ -2282,7 +2282,7 @@
     },
     {
       "id": "package_devdependencies_playwright",
-      "label": "playwright@1.65.2",
+      "label": "playwright@1.66.0",
       "file_type": "code",
       "source_file": "package.json",
       "source_location": "L22",
