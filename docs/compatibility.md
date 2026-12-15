@@ -4,7 +4,8 @@ Version 0.2.1 targets current desktop Chromium browsers and Firefox. Packaging a
 
 | Environment | Distribution | Validation boundary |
 | --- | --- | --- |
-| Chrome / Chromium on Windows, Linux, macOS | Combined ZIP: load `chromium/` in developer mode | Exercise in the actual browser before treating it as verified. |
+| Chrome on Windows, Linux, macOS | [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), or load `chromium/` from the ZIP in developer mode | Exercise in the actual browser before treating it as verified. |
+| Other Chromium browsers on Windows, Linux, macOS | Combined ZIP: load `chromium/` in developer mode | Exercise in the actual browser before treating it as verified. |
 | Edge / Brave on Windows, Linux, macOS | Same `chromium/` folder | Browser policies and behavior can differ. |
 | Firefox desktop 140+ on Windows, Linux, macOS | Combined ZIP: temporarily load `firefox/manifest.json` | Permanent standard-Firefox installation requires Mozilla signing. |
 | Safari | No release package | Not supported by this release. |
@@ -18,7 +19,7 @@ Version 0.2.1 also passed an actual temporary installation in Firefox 161 on Win
 
 ## Chromium installation limits
 
-Developer mode can load an extracted extension locally. Normal public Chrome distribution requires Chrome Web Store; Windows/macOS self-hosted installation is limited to enterprise policy scenarios. A ZIP on GitHub is not a store listing. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
+Fab Free Collector is available from the [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Developer mode remains an alternative for loading an extracted extension locally. Windows/macOS self-hosted installation is limited to enterprise policy scenarios. A ZIP on GitHub is not a store listing. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
 
 ## Firefox installation limits
 

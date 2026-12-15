@@ -24,7 +24,7 @@ dist/fab-free-collector-0.2.1-firefox.zip
 dist/SHA256SUMS
 ```
 
-The combined ZIP is the recommended download. It contains `INSTALL.md`, a `chromium/` folder and a `firefox/` folder. Each browser folder has its own manifest and MIT `LICENSE` notice. The browser-only ZIPs remain available for users who need one build. The shared installation guide is authored in `docs/INSTALL.md` and copied to the combined archive root during packaging.
+Chrome users can install from the [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). The combined ZIP is the recommended download for manual installation. It contains `INSTALL.md`, a `chromium/` folder and a `firefox/` folder. Each browser folder has its own manifest and MIT `LICENSE` notice. The browser-only ZIPs remain available for users who need one build. The shared installation guide is authored in `docs/INSTALL.md` and copied to the combined archive root during packaging.
 
 Packages contain only selected extension files. Exclude working directories, browser data, test captures, credentials, progress databases, Brain tooling, Graphify environments, and development dependencies.
 
@@ -110,7 +110,7 @@ Review warnings as well as errors. A clean lint result does not establish a succ
 
 The Firefox manifest declares `websiteContent` and `websiteActivity` for requests and library interactions sent to Fab. This is separate from telemetry: the project has no telemetry service and the maintainer does not receive session credentials. Recheck the declaration against the actual data flow before an AMO submission. Lint does not certify compliance with Mozilla's policies. [Mozilla consent documentation](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).
 
-Chrome Web Store publication is a separate step. The Chromium ZIP is for extracted, developer-mode installation until a real store listing exists. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
+Chrome Web Store publication is a separate step. The Chromium ZIP remains available for manual installation in developer mode. [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute).
 
 This project does not ship a native executable. Should that change, Windows Authenticode and macOS Developer ID/notarization require their own release design. GitHub attestations do not satisfy OS requirements. [Microsoft signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options), [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 

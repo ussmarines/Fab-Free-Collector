@@ -6,20 +6,24 @@ L'extension propose un périmètre **Quixel Megascans**, prioritaire, ou **tous 
 
 [README anglais](../README.md) · [Versions](https://github.com/ussmarines/Fab-Free-Collector/releases) · [Confidentialité](../PRIVACY.md)
 
-## Installer la version 0.2.0
+## Installer l'extension
 
-Téléchargez **`fab-free-collector-0.2.0.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+**Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), puis ouvrez [Fab](https://www.fab.com/), connectez-vous normalement et lancez le collecteur depuis son icône.
 
-La version 0.2.0 est une préversion de développement ; les versions 0.x portent le statut de préversion sur GitHub. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
+Pour Firefox ou une installation manuelle sur Chromium, téléchargez **`fab-free-collector-0.2.1.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+
+La version 0.2.1 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
 ### Chrome, Edge, Brave et navigateurs Chromium
+
+Sur Chrome, utilisez le [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Pour installer manuellement l'archive sur un navigateur Chromium :
 
 1. Décompressez l'archive commune.
 2. Ouvrez `chrome://extensions`, `edge://extensions` ou `brave://extensions`.
 3. Activez le **mode développeur**, choisissez **Charger l'extension non empaquetée**, puis sélectionnez le sous-dossier **`chromium`**, qui contient `manifest.json`.
 4. Ouvrez [Fab](https://www.fab.com/), connectez-vous normalement, puis ouvrez le collecteur depuis son icône.
 
-Il s'agit d'une installation en mode développeur. La publication sur Chrome Web Store n'est pas annoncée comme disponible.
+Ces étapes d'installation manuelle utilisent le mode développeur ; l'installation depuis le Chrome Web Store n'en a pas besoin.
 
 ### Firefox
 
@@ -32,7 +36,7 @@ Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les
 
 Cette installation disparaît à la fermeture de Firefox. Une installation permanente dans Firefox standard exige un **XPI signé par Mozilla**. L'archive ZIP de GitHub ne remplace pas cette signature. [Détails](releases.md#browser-signatures).
 
-Les archives séparées `fab-free-collector-0.2.0-chromium.zip` et `fab-free-collector-0.2.0-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
+Les archives séparées `fab-free-collector-0.2.1-chromium.zip` et `fab-free-collector-0.2.1-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
 ## Scanner et collecter
 

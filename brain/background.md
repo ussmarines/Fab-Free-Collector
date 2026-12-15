@@ -2,7 +2,7 @@
 slug: background
 title: Fab Free Collector
 role: project background
-updated: "2026-12-02T14:31:10"
+updated: "2026-12-15T18:42:27"
 ---
 
 # Fab Free Collector
@@ -22,3 +22,5 @@ Le propriétaire publie lui-même les extensions sur Firefox AMO et Chrome Web S
 Le propriétaire demande une publication officielle, sans statut preview ni expérimental. La release 0.2.1 est promue par ses métadonnées GitHub ; les tags et les archives déjà vérifiées restent inchangés. Le numéro 0.x ne déclenche plus automatiquement le mode prerelease. La case Firefox « module expérimental » reste décochée pour cette publication.
 
 L’adresse AMO de référence communiquée par le propriétaire est https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/ . Les prochaines versions Firefox doivent mettre à jour cette même fiche avec le même identifiant de module. Le suivi de soumission et de disponibilité publique se trouve dans docs/store/FIREFOX.md ; une soumission annoncée ne constitue pas une confirmation de signature, d’approbation ou d’installation publique.
+
+La fiche Chrome Web Store de référence est https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg . Réutiliser cet identifiant pour les mises à jour Chrome. La fiche publique et son bouton d’installation ont été vérifiés le 15 décembre 2026.
