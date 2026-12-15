@@ -15,12 +15,12 @@ npm run build
 
 Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
 
-Version 0.2.1 produces:
+Version 0.2.2 produces:
 
 ```text
-dist/fab-free-collector-0.2.1.zip
-dist/fab-free-collector-0.2.1-chromium.zip
-dist/fab-free-collector-0.2.1-firefox.zip
+dist/fab-free-collector-0.2.2.zip
+dist/fab-free-collector-0.2.2-chromium.zip
+dist/fab-free-collector-0.2.2-firefox.zip
 dist/SHA256SUMS
 ```
 
@@ -71,19 +71,19 @@ Version tags are protected by enforced GitHub ruleset `28498838`, which disallow
 Download the combined ZIP and `SHA256SUMS` from the same release. On Linux:
 
 ```sh
-sha256sum fab-free-collector-0.2.1.zip
+sha256sum fab-free-collector-0.2.2.zip
 ```
 
 On macOS:
 
 ```sh
-shasum -a 256 fab-free-collector-0.2.1.zip
+shasum -a 256 fab-free-collector-0.2.2.zip
 ```
 
 On PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.2.1.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.2.2.zip
 ```
 
 Compare the printed hash with the entry for that exact filename in `SHA256SUMS`. For a browser-only download, substitute its filename. If all three ZIPs are present, Linux users can also run `sha256sum --check SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
@@ -91,7 +91,7 @@ Compare the printed hash with the entry for that exact filename in `SHA256SUMS`.
 With a current GitHub CLI, verify provenance:
 
 ```sh
-gh attestation verify fab-free-collector-0.2.1.zip --repo ussmarines/Fab-Free-Collector
+gh attestation verify fab-free-collector-0.2.2.zip --repo ussmarines/Fab-Free-Collector
 ```
 
 Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).

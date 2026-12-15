@@ -1,10 +1,10 @@
-# Fab Free Collector 0.2.1 — Installation
+# Fab Free Collector 0.2.2 — Installation
 
 **Chrome:** install [Fab Free Collector from the Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), then open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon. No ZIP or developer mode is needed for this installation.
 
 For Firefox or a manual Chromium installation, use the GitHub packages below.
 
-Download `fab-free-collector-0.2.1.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
+Download `fab-free-collector-0.2.2.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
 
 ```text
 INSTALL.md
@@ -44,7 +44,7 @@ The Firefox manifest declares `websiteContent` and `websiteActivity` for request
 
 ## Optional browser-only downloads
 
-The release also provides `fab-free-collector-0.2.1-chromium.zip` and `fab-free-collector-0.2.1-firefox.zip`. If you use one of those instead, its extracted root is already the browser-specific extension folder: select that folder in Chromium, or its `manifest.json` in Firefox.
+The release also provides `fab-free-collector-0.2.2-chromium.zip` and `fab-free-collector-0.2.2-firefox.zip`. If you use one of those instead, its extracted root is already the browser-specific extension folder: select that folder in Chromium, or its `manifest.json` in Firefox.
 
 ## Start collecting
 
@@ -70,7 +70,7 @@ Each browser folder includes the MIT licence and copyright notice for ussmarines
 
 **Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), sans archive ZIP ni mode développeur. Ouvrez ensuite Fab, connectez-vous et lancez le collecteur depuis son icône.
 
-Pour Firefox ou une installation manuelle sur Chromium, téléchargez puis décompressez l'archive unique `fab-free-collector-0.2.1.zip`.
+Pour Firefox ou une installation manuelle sur Chromium, téléchargez puis décompressez l'archive unique `fab-free-collector-0.2.2.zip`.
 
 - **Chrome, Edge, Brave** : ouvrez la page des extensions, activez le mode développeur et chargez le sous-dossier **`chromium`** avec **Charger l'extension non empaquetée**. Ne sélectionnez pas le dossier extérieur qui contient ce guide.
 - **Firefox 140+** : ouvrez `about:debugging#/runtime/this-firefox`, choisissez **Charger un module complémentaire temporaire**, puis sélectionnez **`firefox/manifest.json`**. Cette installation disparaît à la fermeture de Firefox. Une installation permanente exige un XPI signé par Mozilla ; l'archive GitHub ne remplace pas cette signature.

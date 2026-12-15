@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Include the official Chrome Web Store link in the English and French installation guide bundled in the combined GitHub ZIP.
+- Align both browser packages and the download documentation with version 0.2.2.
+- Update the development-only Playwright test dependency to 1.66.0.
+
 ## 0.2.1
 
 - Add a visible English/French Fab data disclosure before Start/Resume and a bundled local privacy policy.

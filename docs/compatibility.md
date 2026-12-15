@@ -1,6 +1,6 @@
 # Compatibility
 
-Version 0.2.1 targets current desktop Chromium browsers and Firefox. Packaging and automated checks do not replace browser testing on each physical operating system.
+Version 0.2.2 targets current desktop Chromium browsers and Firefox. Packaging and automated checks do not replace browser testing on each physical operating system.
 
 | Environment | Distribution | Validation boundary |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Version 0.2.1 targets current desktop Chromium browsers and Firefox. Packaging a
 
 CI runs Node tests and static checks on Ubuntu, Windows, and macOS, plus browser fixture checks on Ubuntu. Fixtures exercise Chromium/Firefox with synthetic responses. They do not sign in to a real Fab account or certify live collection on those systems.
 
-The combined `fab-free-collector-0.2.1.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
+The combined `fab-free-collector-0.2.2.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
 
 Version 0.2.1 also passed an actual temporary installation in Firefox 161 on Windows: dashboard/runtime messages, background controller, IndexedDB and a synthetic acquisition/recap/export. The test replaces the tab/content transport and makes no live Fab requests. This is native extension evidence, not signed-installation, real Fab or AMO approval evidence. Private/incognito windows are excluded by the manifest. See the [validation record](VALIDATION.md).
 

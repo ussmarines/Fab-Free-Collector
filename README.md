@@ -40,14 +40,14 @@ A scan is a snapshot of the products it could reach, not proof that every free l
 
 For Firefox or a manual Chromium installation, use the GitHub packages below.
 
-Download **`fab-free-collector-0.2.1.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
+Download **`fab-free-collector-0.2.2.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
 
 | Browser | Folder to load |
 | --- | --- |
 | Chrome, Edge, Brave, Chromium | `chromium/` |
 | Firefox desktop 140+ | `firefox/manifest.json` |
 
-Version **0.2.1** is an official release. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
+Version **0.2.2** is an official release. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
 
 ### Chrome, Edge, Brave, and other Chromium browsers
 
@@ -73,7 +73,7 @@ Use Firefox desktop **140 or later**. The manifest declares website content and 
 
 This temporary installation ends when Firefox closes. Permanent installation in standard Firefox requires a **Mozilla-signed XPI**; an unsigned GitHub ZIP is not a signed add-on. [Signing details](docs/releases.md#browser-signatures).
 
-If you prefer a smaller browser-only download, the release also provides `fab-free-collector-0.2.1-chromium.zip` and `fab-free-collector-0.2.1-firefox.zip`. Their extracted root already contains the correct `manifest.json`; load that folder or manifest directly.
+If you prefer a smaller browser-only download, the release also provides `fab-free-collector-0.2.2-chromium.zip` and `fab-free-collector-0.2.2-firefox.zip`. Their extracted root already contains the correct `manifest.json`; load that folder or manifest directly.
 
 ## Use it
 
@@ -113,7 +113,7 @@ Pending and verifying entries may still be processing or awaiting ownership conf
 
 ### Bundles and temporary free promotions need Fab's site flow
 
-Version 0.2.1 skips known bundles with the report reason `BUNDLE_REQUIRES_SITE_FLOW`, even when their displayed price is zero. Open the bundle on Fab and use its own acquisition flow, reviewing the price and licence there. The extension does not automate bundle checkout; other eligible free individual products continue through the queue.
+The collector skips known bundles with the report reason `BUNDLE_REQUIRES_SITE_FLOW`, even when their displayed price is zero. Open the bundle on Fab and use its own acquisition flow, reviewing the price and licence there. The extension does not automate bundle checkout; other eligible free individual products continue through the queue.
 
 It also skips temporarily 100%-discounted offers with `PROMOTION_REQUIRES_SITE_FLOW`. These normally paid products use Fab's site acquisition flow even while their promotional price is zero. This applies when first inspecting an offer and when refreshing it before acquisition. Normally zero-priced eligible individual assets remain automatic.
 
@@ -160,9 +160,9 @@ Linux CI installs browser system dependencies with `playwright install --with-de
 The build produces:
 
 ```text
-dist/fab-free-collector-0.2.1.zip
-dist/fab-free-collector-0.2.1-chromium.zip
-dist/fab-free-collector-0.2.1-firefox.zip
+dist/fab-free-collector-0.2.2.zip
+dist/fab-free-collector-0.2.2-chromium.zip
+dist/fab-free-collector-0.2.2-firefox.zip
 dist/SHA256SUMS
 ```
 
@@ -174,7 +174,7 @@ The [Firefox and Chrome submission kit](docs/store/README.md) provides the corre
 
 ## Project status
 
-Version 0.2.1 is an official release. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
+Version 0.2.2 is an official release. Automated checks and browser installation are different evidence: passing CI does not establish that every browser/OS combination or every Fab product has been exercised. The [compatibility guide](docs/compatibility.md) records those limits. Report reproducible problems without posting account data or network captures.
 
 The [validation record](docs/VALIDATION.md#dependency-and-action-versions) includes the dependency and GitHub Actions versions checked on 2 December 2026. Runtime has zero production npm dependencies; browser testing and project knowledge tools remain development-only.
 
