@@ -11,7 +11,7 @@ Fab Free Collector runs in your browser and contacts Fab to find resources, chec
 | Fab user ID | Received during the account check, hashed locally with SHA-256 and retained only as a local account guard to prevent an unnoticed account switch. The hash is pseudonymous, not a claim of anonymity. |
 | Product IDs, titles, seller information, available offers and ownership responses | Select and verify resources; product and ownership metadata is saved in browser-local IndexedDB. |
 | Scan cursors, queue entries, result reasons, counters and timestamps | Resume work, respect waiting periods and display the recap; saved locally. |
-| Scope, interface language and status summary | Keep preferences and display progress; browser-local storage. |
+| Scope, selected product types and categories, interface language and status summary | Keep preferences and display progress; browser-local storage. |
 | Existing Fab session and request-verification information | Authenticate requests directly to Fab; never saved in collection progress or exported. |
 
 Sign in on Fab's own pages. The extension does not request or read your Epic password. The browser attaches existing Fab session cookies to authenticated requests to Fab. For a library-add request, the content script accesses document.cookie to extract fab_csrftoken and sends it directly to Fab in the x-csrftoken header. The token is not returned to the background controller, saved in progress or exported. Other cookie values are not parsed, saved or exported by the extension.
@@ -34,7 +34,7 @@ Fab Free Collector complies with the Chrome Web Store User Data Policy, includin
 
 ## Retention and deletion
 
-Progress stays in the current browser profile until extension data is cleared or removed. Starting a new search replaces the local report; the account guard remains until extension data is cleared. Uninstalling the extension or removing its browser profile can remove saved state. Clearing local progress does not remove resources already acquired in your Fab account.
+Progress stays in the current browser profile until extension data is cleared or removed. A new search replaces an existing report only after the same account has been verified. The account guard remains until extension data is cleared. If a critical IndexedDB write fails, extension-local storage can retain a recovery marker containing only the run state, wait deadline and request interval. The extension removes it after successful persistence. Uninstalling the extension or removing its browser profile can remove saved state. Clearing local progress does not remove resources already acquired in your Fab account.
 
 CSV and JSON exports are created only when you choose to export. The browser saves them to a location you control. Reports contain collection results and resource links, not session cookies, CSRF values or the account guard. Product selections and activity can be personal: keep reports private. Uninstalling the extension does not delete exported files; remove those copies yourself when no longer needed.
 

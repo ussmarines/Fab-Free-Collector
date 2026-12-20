@@ -1,6 +1,6 @@
 # Compatibility
 
-Version 0.2.2 targets current desktop Chromium browsers and Firefox. Packaging and automated checks do not replace browser testing on each physical operating system.
+Version 0.3.0 targets current desktop Chromium browsers and Firefox. Packaging and automated checks do not replace browser testing on each physical operating system.
 
 | Environment | Distribution | Validation boundary |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Version 0.2.2 targets current desktop Chromium browsers and Firefox. Packaging a
 
 CI runs Node tests and static checks on Ubuntu, Windows, and macOS, plus browser fixture checks on Ubuntu. Fixtures exercise Chromium/Firefox with synthetic responses. They do not sign in to a real Fab account or certify live collection on those systems.
 
-The combined `fab-free-collector-0.2.2.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
+The combined `fab-free-collector-0.3.0.zip` is a single download containing two browser builds and an installation guide. It does not turn them into one universal manifest or automatic installer. Browser-only ZIPs remain available; their extracted root is already the extension folder. See [installation](INSTALL.md).
 
 Version 0.2.1 also passed an actual temporary installation in Firefox 161 on Windows: dashboard/runtime messages, background controller, IndexedDB and a synthetic acquisition/recap/export. The test replaces the tab/content transport and makes no live Fab requests. This is native extension evidence, not signed-installation, real Fab or AMO approval evidence. Private/incognito windows are excluded by the manifest. See the [validation record](VALIDATION.md).
 
@@ -37,7 +37,13 @@ Use your own signed-in Fab account and keep a Fab tab available. Session expiry,
 
 Recovery is local and uses no AI service, provider key, or additional permission. Transient GET/network/5xx failures use up to six persisted retries with scheduled minimum delays of 30, 60, 120, 240, 480, and 600 seconds; actual browser wake-up may be later. For reads, an active run can reattach an available Fab tab or create an inactive one if none exists. It reuses that tab without navigating or reloading user pages. Closing it repeatedly may cause a later replacement; no lifetime single-tab guarantee is made. Catalogue drift can restart scanning up to three times. Retry exhaustion or an unresolved scan blocks the run for manual attention.
 
-An uncertain POST is reconciled through ownership first. If the product remains unowned, it is deferred for ten minutes while others continue, with at most three POSTs per product. Exhausted products fail and unresolved failures block final completion. These limits do not guarantee that every Fab backend error will recover.
+Product filters use Fab productType or listingType, and the first segment of category.path or category.slug. The channel list and category names are bundled snapshots. No extra host permissions are required. Older runs without filters still use all product types.
+
+HTTP 503 reads share the six automatic retries for transient errors, with a minimum ten-minute wait on each 503. HTTP 429 remains a separate rate-limit wait. A regular zero-price licence takes precedence over temporarily discounted offers.
+
+The current build honors longer `Retry-After` deadlines on HTTP errors including 500, 502 and 504. Local recovery of a failed critical write uses the existing storage permission. It requires at least one working storage backend.
+
+An uncertain POST is reconciled through ownership first. If the product remains unowned, it is deferred for ten minutes while others continue. Each product gets up to three add attempts, including the first. If all three remain unconfirmed, the product is marked failed. Only an explicit Resume gives failed products up to three more attempts. A browser restart preserves the count. Unresolved failures block final completion. These limits do not guarantee that every Fab backend error will recover.
 
 An active run can continue after worker/browser restart with the same account and a ready, signed-in Fab tab. Collection does not run while the browser is closed or computer asleep. The extension never signs in for you, bypasses account checks, or automatically resumes your Pause or Stop. Once blocked after recovery limits or a persistent error, fix the cause and choose **Resume**. Rate-limit waits remain at least 600 seconds and preserve longer server deadlines across restarts and explicit user actions.
 

@@ -1,5 +1,5 @@
 # Brain Index
 
-_Auto-generated. Last updated 2026-12-01T16:39:31.772Z._
+_Auto-generated. Last updated 2026-12-20T13:03:29.835Z._
 
-_(no Pages yet)_
+- [selection-catalogue](pages/selection-catalogue.md) — category: decision | La recherche porte sur un seul périmètre à la fois. Quixel désigne le vendeur Megascans. MetaHuman, Unreal Engine et UEFN désignent les cana

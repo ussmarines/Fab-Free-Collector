@@ -15,12 +15,12 @@ npm run build
 
 Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
 
-Version 0.2.2 produces:
+Version 0.3.0 produces:
 
 ```text
-dist/fab-free-collector-0.2.2.zip
-dist/fab-free-collector-0.2.2-chromium.zip
-dist/fab-free-collector-0.2.2-firefox.zip
+dist/fab-free-collector-0.3.0.zip
+dist/fab-free-collector-0.3.0-chromium.zip
+dist/fab-free-collector-0.3.0-firefox.zip
 dist/SHA256SUMS
 ```
 
@@ -34,7 +34,7 @@ Use the [store submission kit](store/README.md) for the browser-specific ZIPs, m
 
 ## Publish a version
 
-Version 0.2.0 adds persisted, bounded local recovery without an AI provider: six transient GET/network/5xx retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds; ownership reconciliation before retrying an uncertain POST; a ten-minute product deferral with at most three POST attempts per product; and up to three automatic restarts for catalogue drift. Browser wake-up may occur later than the scheduled minimum. Remaining failures block final completion, and retry exhaustion requires manual attention.
+Version 0.2.0 adds persisted, bounded local recovery without an AI provider: six transient GET/network/5xx retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds; ownership reconciliation before retrying an uncertain POST; a ten-minute product deferral with up to three add attempts per product before manual intervention; and up to three automatic restarts for catalogue drift. Browser wake-up may occur later than the scheduled minimum. An explicit Resume gives failed products up to three more attempts. Remaining failures block final completion, and retry exhaustion requires manual attention.
 
 For a read, an active run can reattach an available Fab tab or create an inactive one if no Fab tab exists, then reuse it. It does not navigate or reload user pages. A tab disappearing during a POST leaves an uncertain result and requires account/ownership reconciliation before another write context. User stop/pause prevents automatic tab creation. Tab IDs are not persisted across restart; do not describe the behavior as a lifetime single-tab guarantee.
 
@@ -71,19 +71,19 @@ Version tags are protected by enforced GitHub ruleset `28498838`, which disallow
 Download the combined ZIP and `SHA256SUMS` from the same release. On Linux:
 
 ```sh
-sha256sum fab-free-collector-0.2.2.zip
+sha256sum fab-free-collector-0.3.0.zip
 ```
 
 On macOS:
 
 ```sh
-shasum -a 256 fab-free-collector-0.2.2.zip
+shasum -a 256 fab-free-collector-0.3.0.zip
 ```
 
 On PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.2.2.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.3.0.zip
 ```
 
 Compare the printed hash with the entry for that exact filename in `SHA256SUMS`. For a browser-only download, substitute its filename. If all three ZIPs are present, Linux users can also run `sha256sum --check SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
@@ -91,7 +91,7 @@ Compare the printed hash with the entry for that exact filename in `SHA256SUMS`.
 With a current GitHub CLI, verify provenance:
 
 ```sh
-gh attestation verify fab-free-collector-0.2.2.zip --repo ussmarines/Fab-Free-Collector
+gh attestation verify fab-free-collector-0.3.0.zip --repo ussmarines/Fab-Free-Collector
 ```
 
 Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).

@@ -17,9 +17,11 @@
       if (!add.test(url.pathname) || url.search || !/^[a-f0-9]{32}$/i.test(request.offerId)) throw Error('INVALID_WRITE');
     } else if (method === 'GET') {
       if (url.pathname === '/i/listings/search') {
-        const allowed = new Set(['seller', 'is_free', 'sort_by', 'cursor', 'count', 'aggregate_on']);
+        const allowed = new Set(['channels', 'seller', 'is_free', 'sort_by', 'cursor', 'count', 'aggregate_on']);
         const seen = new Set();
         for (const [key] of url.searchParams) { if (!allowed.has(key) || seen.has(key)) throw Error('INVALID_QUERY'); seen.add(key); }
+        if (seen.has('channels') && (seen.has('seller') ||
+          !['metahuman', 'unreal-engine', 'uefn'].includes(url.searchParams.get('channels')))) throw Error('INVALID_QUERY');
         if (url.searchParams.get('is_free') !== '1') throw Error('FREE_FILTER_REQUIRED');
       } else if (url.pathname === '/i/users/me/listings-states') {
         const entries = [...url.searchParams];
@@ -40,6 +42,7 @@
         options.headers['x-csrftoken'] = decodeURIComponent(raw);
         const body = new FormData(); body.append('offer_id', request.offerId); options.body = body;
       }
+      if (method === 'POST' && (!Number.isFinite(request.validUntil) || Date.now() > request.validUntil)) throw Error('VALIDATION_EXPIRED');
       const response = await fetch(url.href, options);
       const retryAfter = response.headers.get('retry-after');
       if (!response.ok) return { status: response.status, json: null, retryAfter };
@@ -59,7 +62,7 @@
     // Only the extension's background context may ask for network access.
     if (sender.tab || (sender.url && !sender.url.startsWith(api.runtime.getURL('')))) return false;
     execute(message.request).then(result => respond({ ok: true, result }), error => {
-      const allowed = /^(INVALID_|FREE_FILTER_|CSRF_MISSING|RESPONSE_TOO_LARGE|UNEXPECTED_RESPONSE)/;
+      const allowed = /^(VALIDATION_EXPIRED$|INVALID_|FREE_FILTER_|CSRF_MISSING|RESPONSE_TOO_LARGE|UNEXPECTED_RESPONSE)/;
       respond({ ok: false, error: allowed.test(error.message) ? error.message : error.name === 'AbortError' ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR' });
     });
     return true;

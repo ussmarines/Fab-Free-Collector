@@ -1,8 +1,8 @@
-# Store submission kit — 0.2.1
+# Store submission kit — 0.3.0
 
 Prepared December 2, 2026. These files guide the owner through submission and updates. Publisher-reported submission and publication statuses are recorded below; local technical checks do not establish store approval, signing or legal certification.
 
-Version **0.2.1 is an official release**. Leave Firefox's **This add-on is experimental** option unchecked. Store review and signing remain separate.
+Version **0.3.0 is an official release**. Leave Firefox's **This add-on is experimental** option unchecked. Store review and signing remain separate.
 
 ## Firefox submission status
 
@@ -18,9 +18,9 @@ On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is a
 
 | Destination | Upload | Procedure and English fields |
 | --- | --- | --- |
-| [Firefox Developer Hub](https://addons.mozilla.org/developers/addon/submit/distribution) | [fab-free-collector-0.2.1-firefox.zip](https://github.com/ussmarines/Fab-Free-Collector/releases/download/v0.2.1/fab-free-collector-0.2.1-firefox.zip) | [Firefox worksheet](FIREFOX.md) |
-| [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) | [fab-free-collector-0.2.1-chromium.zip](https://github.com/ussmarines/Fab-Free-Collector/releases/download/v0.2.1/fab-free-collector-0.2.1-chromium.zip) | [Chrome worksheet](CHROME.md) |
-| Mozilla source attachment, if requested | [Matching v0.2.1 source ZIP](https://github.com/ussmarines/Fab-Free-Collector/archive/refs/tags/v0.2.1.zip) | Extract its project folder; run npm ci --ignore-scripts and npm run build with Node 24+. |
+| [Firefox Developer Hub](https://addons.mozilla.org/developers/addon/submit/distribution) | [fab-free-collector-0.3.0-firefox.zip](https://github.com/ussmarines/Fab-Free-Collector/releases/download/v0.3.0/fab-free-collector-0.3.0-firefox.zip) | [Firefox worksheet](FIREFOX.md) |
+| [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) | [fab-free-collector-0.3.0-chromium.zip](https://github.com/ussmarines/Fab-Free-Collector/releases/download/v0.3.0/fab-free-collector-0.3.0-chromium.zip) | [Chrome worksheet](CHROME.md) |
+| Mozilla source attachment, if requested | [Matching v0.3.0 source ZIP](https://github.com/ussmarines/Fab-Free-Collector/archive/refs/tags/v0.3.0.zip) | Extract its project folder; run npm ci --ignore-scripts and npm run build with Node 24+. |
 
 Release links become available after the matching GitHub release finishes. **Never upload the combined download or the source ZIP as the addon package.** Both store packages have manifest.json at their root. Neither GitHub package is a Mozilla-signed XPI or a Chrome Web Store installation.
 

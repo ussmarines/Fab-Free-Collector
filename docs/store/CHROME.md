@@ -1,6 +1,6 @@
-# Chrome Web Store submission — 0.2.1
+# Chrome Web Store submission — 0.3.0
 
-Prepared on **2 December 2026**; the publishing, privacy and image documentation was rechecked on **9 December 2026** using the official sources linked below. Submission status below is publisher-reported; this worksheet is not independent proof of store approval or publication. Check the final 0.2.1 package and current dashboard before certifying any statement.
+Prepared on **2 December 2026**; the publishing, privacy and image documentation was rechecked on **9 December 2026** using the official sources linked below. Submission status below is publisher-reported; this worksheet is not independent proof of store approval or publication. Check the final 0.3.0 package and current dashboard before certifying any statement.
 
 ## Publication status
 
@@ -9,7 +9,7 @@ On **December 10, 2026**, the publisher confirmed that **Fab Free Collector is a
 ## Owner procedure
 
 1. Register in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Registration has a one-time **USD 5** fee; enable two-step verification. Complete the required Trader/Non-Trader declaration using your actual circumstances and any requested verification. Do not copy a legal identity or trader status from this guide. [Registration](https://developer.chrome.com/docs/webstore/register), [official fee confirmation](https://developer.chrome.com/blog/cws-role-expansion-developer-dashboard), [two-step verification](https://developer.chrome.com/docs/webstore/program-policies/two-step-verification), [trader declaration](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure).
-2. Upload **`fab-free-collector-0.2.1-chromium.zip`**. Its `manifest.json` must be at the ZIP root. Do not upload the combined Chrome/Firefox archive or the Firefox package. Confirm that the uploaded manifest shows version 0.2.1, the intended name/summary and Chromium's service worker. [Package preparation](https://developer.chrome.com/docs/webstore/prepare).
+2. Upload **`fab-free-collector-0.3.0-chromium.zip`**. Its `manifest.json` must be at the ZIP root. Do not upload the combined Chrome/Firefox archive or the Firefox package. Confirm that the uploaded manifest shows version 0.3.0, the intended name/summary and Chromium's service worker. [Package preparation](https://developer.chrome.com/docs/webstore/prepare).
 3. Fill in Store listing, Privacy practices, Distribution and Test instructions using the fields below. Choose **English** for this copy. Suggested category: **Shopping**, reflecting the acquisition of resources on Fab. Match the label in the current dashboard; **Productivity** is an old category grouping, not a current specific category. [Listing fields](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), [current categories](https://developer.chrome.com/docs/webstore/best-practices).
 4. Supply a public privacy policy URL, project/support links and the required images. Verify that every URL works while signed out. Supply reviewer access privately if required; never place credentials in the public listing or repository.
 5. Check the submitted package, screenshots, first-start disclosure and public privacy policy for consistency. Submit for review only after those checks. Use deferred publishing if you want to inspect the approved listing before releasing it. The owner performs submission and publication. [Publishing procedure](https://developer.chrome.com/docs/webstore/publish).
@@ -39,7 +39,7 @@ Copy the following text into the detailed description field:
 ```text
 Fab Free Collector helps you add eligible free individual assets to your existing Fab library using your normal signed-in browser session.
 
-Choose Quixel or all free resources, then start collection. The dashboard keeps progress locally and lets you pause, stop or resume. Bounded automatic retries handle temporary problems and respect server-requested waits. Uncertain additions are checked against your library before another attempt.
+Choose Quixel, MetaHuman, Unreal Engine, UEFN or all free resources. Select product types or categories, then start collection. The dashboard keeps progress locally and lets you pause, stop or resume. Bounded automatic retries handle temporary problems and respect server-requested waits. Uncertain additions are checked against your library before another attempt.
 
 The final or partial report shows added, already owned and unacquired items. Browse direct Fab links and explanations in pages of 50 items. CSV and JSON exports are optional.
 
@@ -166,7 +166,7 @@ Copy these steps into the private Test instructions field, adapting only the ded
 1. Install the submitted Chrome extension package. Use a regular browser window; private/incognito use is not supported by this submission.
 2. Visit https://www.fab.com and sign in using the dedicated review account supplied privately. Do not use a production account. The extension does not ask you to type a password or paste a session token; it uses the signed-in Fab session, including Fab cookies and the CSRF request header.
 3. Open Fab Free Collector from the extension action. Read the data-handling notice and linked privacy policy before starting.
-4. Choose Quixel or all free resources. Start begins the catalog scan and then eligible library additions without a second acquisition-confirmation step. This changes the test account's library. If any real library changes are unsuitable for your review, inspect the initial dashboard and contact the publisher through the review channel before starting.
+4. Choose a catalogue and optional product categories. Start begins the catalog scan and then eligible library additions without a second acquisition-confirmation step. This changes the test account's library. If any real library changes are unsuitable for your review, inspect the initial dashboard and contact the publisher through the review channel before starting.
 5. Observe scan progress, then collection progress. Only verified numeric zero-price, normally free individual offers can be added. Bundles and temporary 100%-discount offers are reported for manual Fab action; checkout and legal agreements are not automated.
 6. Pause and confirm that new collection writes stop. Resume explicitly. Stop also requires an explicit user resume; neither action is automatically undone.
 7. Inspect the partial/final report: added, already owned and unacquired counts, reasons and direct Fab links. Unacquired results are paginated in groups of 50. CSV/JSON exports are optional and exclude the private account guard and session tokens.
@@ -179,7 +179,7 @@ The reviewer section intentionally distinguishes ordinary use from account-mutat
 
 ## Before the owner submits
 
-- Confirm 0.2.1 package/version alignment, reviewed file list and final checksums; upload the Chromium-only ZIP.
+- Confirm 0.3.0 package/version alignment, reviewed file list and final checksums; upload the Chromium-only ZIP.
 - Confirm that the final build disables incognito use, shows the pre-start disclosure and links the bundled/public privacy policy. These are preparation checks, not claims that this worksheet tested them.
 - Check the final package for remote executable code and undeclared data handling; keep manifest, listing, privacy policy and dashboard selections aligned.
 - Supply correctly sized real screenshots, a working public privacy URL and usable private reviewer access if requested.

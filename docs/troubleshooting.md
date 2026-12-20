@@ -6,6 +6,12 @@ Open `https://www.fab.com/` in the same profile and sign in normally. Keep that 
 
 ## Collection is waiting
 
+When a critical save fails, the extension retries the IndexedDB write and attempts to keep the pause, stop or wait in extension-local storage. If both stores are unavailable, do not rely on a restart to preserve the last command. Resolve the storage error before resuming. Keep the existing browser profile and extension data.
+
+If a previous version saved a completed run as stopped, the extension checks the catalogue proof, completion timestamp and counts before restoring completion. Inconsistent results remain blocked.
+
+When a catalogue check fails, **Resume** runs a fresh check even if you selected **Stop** after the error. A paused or waiting scan still shows the number checked. If Fab returns HTTP 503 repeatedly, the collector stops after six automatic read retries. Resume when Fab is available. The final server deadline still applies.
+
 Fab rate limits cause a wait of at least 600 seconds. Version 0.2.0 applies that minimum even when `Retry-After` contains a shorter numeric delay, a past date, or a near-future date. A longer server delay is preserved in full. Stop, worker restart, browser restart, or a new search does not clear the saved deadline.
 
 Rate-limit waits resume automatically after the deadline if the browser is awake and a signed-in Fab tab is available. Expiry does not override a user-requested pause or stop; continuing requires an explicit dashboard action.
@@ -22,7 +28,7 @@ After the recovery limit, or for a persistent error requiring attention, resolve
 
 ## One product keeps failing
 
-An interrupted or uncertain add request is followed by an ownership read before another POST can be considered. If the product is unowned, it is deferred for ten minutes while other eligible products continue. Each product has at most three POST attempts; an exhausted product is marked failed. Unresolved failures block the end of the run rather than being reported as successful completion.
+An interrupted or uncertain add request is followed by an ownership read before another POST can be considered. If the product is unowned, it is deferred for ten minutes while other eligible products continue. Each product gets up to three add attempts, including the first. If all three remain unconfirmed, the product is marked failed. Only an explicit Resume gives failed products up to three more attempts. A browser restart preserves the count. Unresolved failures block the end of the run rather than being reported as successful completion.
 
 Use the dashboard's partial/final report for added, already-owned, and not-acquired totals. Its not-acquired list has 50 entries per page with direct Fab links and reasons/statuses for failed, skipped, pending, and verifying entries. No AI or CSV export is needed to find them. A verifying entry may still await ownership confirmation; do not assume an uncertain request failed before reconciliation finishes.
 

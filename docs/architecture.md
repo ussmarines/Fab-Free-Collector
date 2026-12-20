@@ -35,7 +35,9 @@ flowchart LR
   I --> E
 ```
 
-Quixel Megascans is the focused scope; all-free scans expand discovery to other publishers. Check an eligible offer before an add request: a free search filter alone is insufficient proof of a zero-price acquisition.
+Quixel uses its seller filter. MetaHuman, Unreal Engine and UEFN use the allowlisted channels parameter on the existing free search endpoint. All-free mode verifies Quixel and then the full catalogue. The optional type and category selection is local. Excluded rows support deduplication and catalogue totals but never enter the acquisition queue or report. When search metadata is incomplete, a preliminary detail read resolves the filter before ownership checks. A fresh detail read checks category and price before acquisition. An unverifiable category is reported as skipped, or failed if a previous write remains uncertain. Short waits of up to five seconds stay in the worker to cover adaptive request spacing up to three seconds. Longer waits use the wake alarm. Read retry counts are persisted per step and listing so that replaying other checks after a restart cannot reset them.
+
+On resume or worker recovery, discard provisional ownership results and queued offers. Repeat the account and ownership checks before fetching a fresh offer. A provisional POST returns to confirmation before any further acquisition. Check an eligible offer before an add request: a free search filter alone is insufficient proof of a zero-price acquisition.
 
 Known bundle listings are skipped with `BUNDLE_REQUIRES_SITE_FLOW` before the individual-product add request. Fab's bundle pages use their own acquisition flow, including for zero-price bundles. The extension does not implement that checkout flow. Users acquire bundles directly on Fab; the collector continues eligible free individual listings.
 
@@ -55,7 +57,7 @@ A Fab tab opened before extension installation may lack its content script. When
 
 A POST remains pinned to its chosen tab. If that context disappears, the write is treated as uncertain; account and ownership are read before any new write context is selected.
 
-Uncertain writes require an ownership read before a further POST. An unowned product is deferred for ten minutes while other eligible products continue, with no more than three POST attempts per product. Exhausted products fail, and unresolved failures cause a final block instead of a false completion.
+Uncertain writes require an ownership read before a further POST. An unowned product is deferred for ten minutes while other eligible products continue. Each product gets up to three add attempts, including the first. If all three remain unconfirmed, the product is marked failed. Only an explicit Resume gives failed products up to three more attempts. A browser restart preserves the count. Unresolved failures cause a final block instead of a false completion.
 
 Rate-limit waits continue automatically after their saved deadline, subject to an awake browser and the same account in an available signed-in Fab tab. Active state survives worker/browser restart. No collection occurs while the browser is closed or the computer sleeps. User pause/stop, authentication, account checks, and server deadlines are never bypassed. Once blocked after recovery limits or a persistent error, user action is required.
 
