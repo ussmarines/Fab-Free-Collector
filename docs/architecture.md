@@ -1,6 +1,6 @@
 # Architecture
 
-Fab Free Collector 0.2.0 is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
+Fab Free Collector is a browser extension written in native JavaScript. It has no framework, production package dependency, project-operated backend, or external AI service.
 
 ## Components
 
@@ -49,7 +49,7 @@ After a rate limit, persist a deadline no earlier than 600 seconds from the resp
 
 ## Persisted local recovery
 
-Transient GET/network/5xx failures use a persisted sequence of up to six retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds. Browser wake-up can occur later; the background alarm floor is one minute, so the 30-second value is not a promise of a wake at that exact time. Retry exhaustion becomes a manual block. Catalogue drift can restart a scan automatically at most three times; an unresolved scan blocks acquisition.
+Transient GET/network/5xx failures use a persisted sequence of up to six retries with minimum scheduled delays of 30, 60, 120, 240, 480, and 600 seconds. Browser wake-up can occur later; the background alarm floor is one minute, so the 30-second value is not a promise of a wake at that exact time. Retry exhaustion becomes a manual block. Each pass ends on a null cursor. After the final account check the distinct count must fall between the two reported totals, inclusive. Equal totals require an exact match. The same rule validates saved passes on reload. A changed total sets `status.catalogChanged` in the dashboard and JSON report. Selection uses the saved identifiers from the final pass, including when Quixel was scanned first. Completion describes that queue only. Repeated cursors, stalled pagination and inconsistent counts allow up to three automatic restarts of the affected pass before acquisition is blocked.
 
 During a read, an unavailable or no-longer-Fab bound tab can be replaced by another available Fab tab. If none exists, an active run can create an inactive Fab tab and reuse it. Recovery does not navigate or reload user pages. Repeated closures can cause later replacements, so this is not a lifetime single-tab guarantee. User stop/pause prevents automatic creation. Browser tab IDs are not persisted across browser restarts because IDs may be reused; account and collection state are persisted instead.
 

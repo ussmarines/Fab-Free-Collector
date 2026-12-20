@@ -1,10 +1,10 @@
-# Fab Free Collector 0.3.0 — Installation
+# Fab Free Collector 0.3.1 — Installation
 
 **Chrome:** install [Fab Free Collector from the Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), then open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon. No ZIP or developer mode is needed for this installation.
 
 For Firefox or a manual Chromium installation, use the GitHub packages below.
 
-Download `fab-free-collector-0.3.0.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
+Download `fab-free-collector-0.3.1.zip` from the project's [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases), then extract the entire archive to a folder you will keep.
 
 ```text
 INSTALL.md
@@ -44,7 +44,7 @@ The Firefox manifest declares `websiteContent` and `websiteActivity` for request
 
 ## Optional browser-only downloads
 
-The release also provides `fab-free-collector-0.3.0-chromium.zip` and `fab-free-collector-0.3.0-firefox.zip`. If you use one of those instead, its extracted root is already the browser-specific extension folder: select that folder in Chromium, or its `manifest.json` in Firefox.
+The release also provides `fab-free-collector-0.3.1-chromium.zip` and `fab-free-collector-0.3.1-firefox.zip`. If you use one of those instead, its extracted root is already the browser-specific extension folder: select that folder in Chromium, or its `manifest.json` in Firefox.
 
 ## Start collecting
 
@@ -54,7 +54,7 @@ If search results lack the selected type or category, the collector checks the l
 
 The dashboard's partial/final report shows added, already-owned, and not-acquired totals. Browse its not-acquired list 50 rows at a time for direct Fab links and reasons/statuses, including bundles, promotions, failures, and pending/verifying products. CSV/JSON exports are optional; no AI is needed to find the links. Pending or verifying entries can still be awaiting ownership confirmation.
 
-Recovery is local and needs no AI or provider key. Transient GET/network/5xx failures use up to six saved retries with scheduled minimum delays of 30, 60, 120, 240, 480, and 600 seconds; browser wake-up may be later. For a read, an active run can reattach an available Fab tab or create an inactive one if none is present, then reuse it. Your pages are not navigated or reloaded for recovery. Repeatedly closing that tab can cause a later replacement. Catalogue changes can restart scanning up to three times. Retry exhaustion or an unresolved scan blocks the run for manual attention.
+Recovery is local and needs no AI or provider key. Transient GET/network/5xx failures use up to six saved retries with scheduled minimum delays of 30, 60, 120, 240, 480, and 600 seconds; browser wake-up may be later. For a read, an active run can reattach an available Fab tab or create an inactive one if none is present, then reuse it. Your pages are not navigated or reloaded for recovery. Repeatedly closing that tab can cause a later replacement. If the catalogue changes, the collector keeps the listings it found after a consistent scan. Start a new search to find later additions. Only stalled pagination, repeated cursors or inconsistent counts can restart a scan up to three times. Retry exhaustion or an unresolved scan blocks the run for manual attention.
 
 After an uncertain add request, ownership is read before another POST. An unowned product is deferred for ten minutes while other eligible products continue. Each product gets up to three add attempts, including the first. A pause or missing CSRF token does not use an attempt when the extension can confirm that no request was sent. If all three remain unconfirmed, the product is marked failed. Only an explicit Resume gives failed products up to three more attempts. A browser restart preserves the count. Unresolved failures block the end of the run rather than becoming false completion.
 
@@ -80,7 +80,7 @@ Each browser folder includes the MIT licence and copyright notice for ussmarines
 
 **Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), sans archive ZIP ni mode développeur. Ouvrez ensuite Fab, connectez-vous et lancez le collecteur depuis son icône.
 
-Pour Firefox ou une installation manuelle sur Chromium, téléchargez puis décompressez l'archive unique `fab-free-collector-0.3.0.zip`.
+Pour Firefox ou une installation manuelle sur Chromium, téléchargez puis décompressez l'archive unique `fab-free-collector-0.3.1.zip`.
 
 - **Chrome, Edge, Brave** : ouvrez la page des extensions, activez le mode développeur et chargez le sous-dossier **`chromium`** avec **Charger l'extension non empaquetée**. Ne sélectionnez pas le dossier extérieur qui contient ce guide.
 - **Firefox 140+** : ouvrez `about:debugging#/runtime/this-firefox`, choisissez **Charger un module complémentaire temporaire**, puis sélectionnez **`firefox/manifest.json`**. Cette installation disparaît à la fermeture de Firefox. Une installation permanente exige un XPI signé par Mozilla ; l'archive GitHub ne remplace pas cette signature.
@@ -103,7 +103,7 @@ Le bilan précédent reste disponible tant que le compte Fab d’origine n’a p
 
 Après une erreur 503, l’extension attend au moins dix minutes et respecte tout délai supérieur demandé par Fab. Si les six nouvelles tentatives de lecture échouent, cliquez sur « Reprendre » une fois le service rétabli. Un redémarrage du navigateur conserve le nombre de tentatives et le dernier délai.
 
-La reprise est locale, sans IA ni clé fournisseur. Les erreurs transitoires GET/réseau/5xx suivent une séquence limitée à six tentatives, avec des délais minimaux planifiés de 30, 60, 120, 240, 480 et 600 secondes ; le navigateur peut se réveiller plus tard. Pour une lecture, une collecte active retrouve un onglet Fab ou en crée un inactif si aucun n'est présent, puis le réutilise, sans naviguer dans vos pages ni les recharger. Une fermeture répétée peut entraîner son remplacement ultérieur. Un catalogue modifié peut déclencher jusqu'à trois redémarrages de scan. Après un ajout incertain, l’extension vérifie votre bibliothèque avant toute nouvelle demande. Si la ressource en est absente, elle attend dix minutes avant de réessayer et poursuit les autres ajouts entre-temps.
+La reprise est locale, sans IA ni clé fournisseur. Les erreurs transitoires GET/réseau/5xx suivent une séquence limitée à six tentatives, avec des délais minimaux planifiés de 30, 60, 120, 240, 480 et 600 secondes ; le navigateur peut se réveiller plus tard. Pour une lecture, une collecte active retrouve un onglet Fab ou en crée un inactif si aucun n'est présent, puis le réutilise, sans naviguer dans vos pages ni les recharger. Une fermeture répétée peut entraîner son remplacement ultérieur. Si le catalogue évolue, la collecte conserve les fiches trouvées lors d’un scan cohérent. Relancez une recherche pour découvrir les nouveautés. Le scan peut redémarrer jusqu’à trois fois si la pagination ne progresse plus, si un curseur se répète ou si le décompte est incohérent. Après un ajout incertain, l’extension vérifie votre bibliothèque avant toute nouvelle demande. Si la ressource en est absente, elle attend dix minutes avant de réessayer et poursuit les autres ajouts entre-temps.
 
 Une recherche terminée sans résultat affiche 100 % et un bilan vide. Ce bilan reste disponible jusqu’à la vérification du compte d’origine lors de la recherche suivante. La vérification de possession reste valable 30 secondes. Si une nouvelle interruption invalide une vérification individuelle, l’extension la répète avant de modifier le bilan. Cette vérification ne consomme aucune tentative d’ajout. Si ce délai expire avant la validation du lot, l’extension revérifie le lot entier avant de compter les ressources déjà possédées. Après un délai imposé par Fab ou une attente avant une nouvelle tentative automatique, l’extension revérifie la possession des ressources restantes du lot.
 

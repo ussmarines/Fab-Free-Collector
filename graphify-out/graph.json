@@ -894,7 +894,7 @@
       "label": "fabTab()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L41",
+      "source_location": "L42",
       "_callable": true,
       "_origin": "ast"
     },
@@ -903,7 +903,7 @@
       "label": "request()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L45",
+      "source_location": "L46",
       "_callable": true,
       "_origin": "ast"
     },
@@ -912,7 +912,7 @@
       "label": "init()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L98",
+      "source_location": "L99",
       "_callable": true,
       "_origin": "ast"
     },
@@ -921,7 +921,7 @@
       "label": "wakeAlarm()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L106",
+      "source_location": "L107",
       "_callable": true,
       "_origin": "ast"
     },
@@ -930,7 +930,7 @@
       "label": "pump()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L112",
+      "source_location": "L113",
       "_callable": true,
       "_origin": "ast"
     },
@@ -939,7 +939,7 @@
       "label": "openDashboard()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L147",
+      "source_location": "L148",
       "_callable": true,
       "_origin": "ast"
     },
@@ -948,7 +948,7 @@
       "label": "safeReport()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L153",
+      "source_location": "L154",
       "_callable": true,
       "_origin": "ast"
     },
@@ -957,7 +957,7 @@
       "label": "command()",
       "file_type": "code",
       "source_file": "extension/background.js",
-      "source_location": "L179",
+      "source_location": "L180",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1224,11 +1224,20 @@
       "_origin": "ast"
     },
     {
+      "id": "extension_core_collector_collector_validsnapshot",
+      "label": "._validSnapshot()",
+      "file_type": "code",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L285",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "extension_core_collector_collector_verifiedscan",
       "label": "._verifiedScan()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L285",
+      "source_location": "L291",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1237,7 +1246,7 @@
       "label": "._verifiedScans()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L289",
+      "source_location": "L294",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1246,7 +1255,7 @@
       "label": "._firstUnverifiedScan()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L290",
+      "source_location": "L295",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1255,7 +1264,7 @@
       "label": "._scanToken()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L291",
+      "source_location": "L296",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1264,7 +1273,7 @@
       "label": "._restartScan()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L292",
+      "source_location": "L297",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1273,7 +1282,7 @@
       "label": "._recover()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L301",
+      "source_location": "L306",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1282,7 +1291,7 @@
       "label": "._scanPage()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L314",
+      "source_location": "L321",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1291,7 +1300,7 @@
       "label": "._batchOwnership()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L352",
+      "source_location": "L359",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1300,7 +1309,7 @@
       "label": "._ownershipFresh()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L365",
+      "source_location": "L372",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1309,7 +1318,7 @@
       "label": "._validateOwnershipAccount()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L369",
+      "source_location": "L376",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1318,7 +1327,7 @@
       "label": "._finishCurrent()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L374",
+      "source_location": "L381",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1327,7 +1336,7 @@
       "label": "._detail()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L388",
+      "source_location": "L395",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1336,7 +1345,7 @@
       "label": "._write()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L426",
+      "source_location": "L433",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1345,7 +1354,7 @@
       "label": ".tick()",
       "file_type": "code",
       "source_file": "extension/core/collector.js",
-      "source_location": "L486",
+      "source_location": "L493",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1797,7 +1806,7 @@
       "label": "currentState",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L248",
+      "source_location": "L250",
       "_origin": "ast"
     },
     {
@@ -1805,7 +1814,7 @@
       "label": "reviewPhases",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L255",
+      "source_location": "L257",
       "_origin": "ast"
     },
     {
@@ -1813,7 +1822,7 @@
       "label": "t()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L258",
+      "source_location": "L260",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1822,7 +1831,7 @@
       "label": "number()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L259",
+      "source_location": "L261",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1831,7 +1840,7 @@
       "label": "normalizeState()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L261",
+      "source_location": "L263",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1840,7 +1849,7 @@
       "label": "primaryCommand()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L271",
+      "source_location": "L273",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1849,7 +1858,7 @@
       "label": "scanReasons",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L277",
+      "source_location": "L279",
       "_origin": "ast"
     },
     {
@@ -1857,7 +1866,7 @@
       "label": "scanProgress()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L284",
+      "source_location": "L286",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1866,7 +1875,7 @@
       "label": "progressCopy()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L299",
+      "source_location": "L301",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1875,7 +1884,7 @@
       "label": "reviewRecord()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L335",
+      "source_location": "L337",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1884,7 +1893,7 @@
       "label": "reviewPageInfo()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L347",
+      "source_location": "L349",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1893,7 +1902,7 @@
       "label": "formatDuration()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L355",
+      "source_location": "L357",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1902,7 +1911,7 @@
       "label": "timestamp()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L361",
+      "source_location": "L363",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1911,7 +1920,7 @@
       "label": "localTime()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L367",
+      "source_location": "L369",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1920,7 +1929,7 @@
       "label": "waitInfo()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L371",
+      "source_location": "L373",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1929,7 +1938,7 @@
       "label": "renderCountdown()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L402",
+      "source_location": "L404",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1938,7 +1947,7 @@
       "label": "describeError()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L416",
+      "source_location": "L418",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1947,7 +1956,7 @@
       "label": "render()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L451",
+      "source_location": "L453",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1956,7 +1965,7 @@
       "label": "renderReviewRecords()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L533",
+      "source_location": "L538",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1965,7 +1974,7 @@
       "label": "setReviewLoading()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L556",
+      "source_location": "L561",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1974,7 +1983,7 @@
       "label": "loadReview()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L566",
+      "source_location": "L571",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1983,7 +1992,7 @@
       "label": "updateReview()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L593",
+      "source_location": "L598",
       "_callable": true,
       "_origin": "ast"
     },
@@ -1992,7 +2001,7 @@
       "label": "filterDrafts",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L610",
+      "source_location": "L615",
       "_origin": "ast"
     },
     {
@@ -2000,7 +2009,7 @@
       "label": "saveDrafts()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L615",
+      "source_location": "L620",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2009,7 +2018,7 @@
       "label": "restoreDrafts()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L625",
+      "source_location": "L630",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2018,7 +2027,7 @@
       "label": "resetRunDraft()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L640",
+      "source_location": "L645",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2027,7 +2036,7 @@
       "label": "chosenScope()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L648",
+      "source_location": "L653",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2036,7 +2045,7 @@
       "label": "productLabel()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L649",
+      "source_location": "L654",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2045,7 +2054,7 @@
       "label": "filterLabels()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L650",
+      "source_location": "L655",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2054,7 +2063,7 @@
       "label": "renderRunSummary()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L652",
+      "source_location": "L657",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2063,7 +2072,7 @@
       "label": "renderSelection()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L662",
+      "source_location": "L667",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2072,7 +2081,7 @@
       "label": "updateFilters()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L672",
+      "source_location": "L677",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2081,7 +2090,7 @@
       "label": "changeFilter()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L691",
+      "source_location": "L696",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2090,7 +2099,7 @@
       "label": "showFilters()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L709",
+      "source_location": "L714",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2099,7 +2108,7 @@
       "label": "option()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L714",
+      "source_location": "L719",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2108,7 +2117,7 @@
       "label": "applyLocale()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L745",
+      "source_location": "L750",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2117,7 +2126,7 @@
       "label": "sendMessage()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L758",
+      "source_location": "L763",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2126,7 +2135,7 @@
       "label": "showConnectionError()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L770",
+      "source_location": "L775",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2135,7 +2144,7 @@
       "label": "refresh()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L776",
+      "source_location": "L781",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2144,7 +2153,7 @@
       "label": "command()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L799",
+      "source_location": "L804",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2153,7 +2162,7 @@
       "label": "createCsv()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L821",
+      "source_location": "L826",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2162,7 +2171,7 @@
       "label": "exportReport()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L833",
+      "source_location": "L838",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2171,7 +2180,7 @@
       "label": "initialize()",
       "file_type": "code",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L857",
+      "source_location": "L862",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2744,7 +2753,7 @@
       "label": "aggregate()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L160",
+      "source_location": "L173",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2753,7 +2762,7 @@
       "label": "bundleDetail()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L258",
+      "source_location": "L303",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2762,7 +2771,7 @@
       "label": "promotionalDetail()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L294",
+      "source_location": "L339",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2771,7 +2780,7 @@
       "label": "safetyStorage()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L656",
+      "source_location": "L701",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2780,7 +2789,7 @@
       "label": "interruptCommits()",
       "file_type": "code",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L666",
+      "source_location": "L711",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2974,7 +2983,7 @@
       "label": "server",
       "file_type": "code",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L489",
+      "source_location": "L496",
       "_origin": "ast"
     },
     {
@@ -2982,7 +2991,7 @@
       "label": "sendMessage()",
       "file_type": "code",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L510",
+      "source_location": "L517",
       "_callable": true,
       "_origin": "ast"
     },
@@ -3402,7 +3411,7 @@
       "label": "resumeProof()",
       "file_type": "code",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L62",
+      "source_location": "L63",
       "_callable": true,
       "_origin": "ast"
     },
@@ -3411,7 +3420,7 @@
       "label": "open()",
       "file_type": "code",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L95",
+      "source_location": "L96",
       "_callable": true,
       "_origin": "ast"
     },
@@ -3420,7 +3429,7 @@
       "label": "tick()",
       "file_type": "code",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L100",
+      "source_location": "L101",
       "_callable": true,
       "_origin": "ast"
     },
@@ -3429,7 +3438,7 @@
       "label": "filterRecoveryProof()",
       "file_type": "code",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L140",
+      "source_location": "L141",
       "_callable": true,
       "_origin": "ast"
     },
@@ -3438,7 +3447,7 @@
       "label": "open()",
       "file_type": "code",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L169",
+      "source_location": "L170",
       "_callable": true,
       "_origin": "ast"
     },
@@ -5331,7 +5340,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L41",
+      "source_location": "L42",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5341,7 +5350,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5351,7 +5360,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L98",
+      "source_location": "L99",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5361,7 +5370,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L106",
+      "source_location": "L107",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5371,7 +5380,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L112",
+      "source_location": "L113",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5381,7 +5390,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L147",
+      "source_location": "L148",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5391,7 +5400,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L153",
+      "source_location": "L154",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5401,7 +5410,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L179",
+      "source_location": "L180",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5412,7 +5421,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L227",
+      "source_location": "L228",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5423,7 +5432,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L227",
+      "source_location": "L228",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5434,7 +5443,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L59",
+      "source_location": "L60",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5446,24 +5455,13 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "extension/background.js",
-      "source_location": "L100",
+      "source_location": "L101",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "extension_background_pump",
       "target": "extension_background_init",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/background.js",
-      "source_location": "L116",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_background_pump",
-      "target": "extension_background_wakealarm",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -5474,12 +5472,23 @@
     },
     {
       "source": "extension_background_pump",
+      "target": "extension_background_wakealarm",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/background.js",
+      "source_location": "L118",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_background_pump",
       "target": "extension_background_publicstate",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L129",
+      "source_location": "L130",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5490,7 +5499,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L142",
+      "source_location": "L143",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5501,7 +5510,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L156",
+      "source_location": "L157",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5512,7 +5521,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L180",
+      "source_location": "L181",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5523,7 +5532,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L182",
+      "source_location": "L183",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5534,7 +5543,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L187",
+      "source_location": "L188",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5545,7 +5554,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L199",
+      "source_location": "L200",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5556,7 +5565,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L204",
+      "source_location": "L205",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5567,7 +5576,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L217",
+      "source_location": "L218",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5578,7 +5587,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/background.js",
-      "source_location": "L221",
+      "source_location": "L222",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5866,7 +5875,7 @@
     },
     {
       "source": "extension_core_collector_collector",
-      "target": "extension_core_collector_collector_verifiedscan",
+      "target": "extension_core_collector_collector_validsnapshot",
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
@@ -5876,27 +5885,7 @@
     },
     {
       "source": "extension_core_collector_collector",
-      "target": "extension_core_collector_collector_verifiedscans",
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/core/collector.js",
-      "source_location": "L289",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_core_collector_collector",
-      "target": "extension_core_collector_collector_firstunverifiedscan",
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/core/collector.js",
-      "source_location": "L290",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_core_collector_collector",
-      "target": "extension_core_collector_collector_scantoken",
+      "target": "extension_core_collector_collector_verifiedscan",
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
@@ -5906,11 +5895,41 @@
     },
     {
       "source": "extension_core_collector_collector",
+      "target": "extension_core_collector_collector_verifiedscans",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L294",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector",
+      "target": "extension_core_collector_collector_firstunverifiedscan",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L295",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector",
+      "target": "extension_core_collector_collector_scantoken",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L296",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector",
       "target": "extension_core_collector_collector_restartscan",
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L292",
+      "source_location": "L297",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5920,7 +5939,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L301",
+      "source_location": "L306",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5930,7 +5949,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L314",
+      "source_location": "L321",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5940,7 +5959,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L352",
+      "source_location": "L359",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5950,7 +5969,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L365",
+      "source_location": "L372",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5960,7 +5979,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L369",
+      "source_location": "L376",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5970,7 +5989,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L374",
+      "source_location": "L381",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5980,7 +5999,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L388",
+      "source_location": "L395",
       "weight": 1,
       "_origin": "ast"
     },
@@ -5990,7 +6009,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L426",
+      "source_location": "L433",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6000,7 +6019,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L486",
+      "source_location": "L493",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6489,13 +6508,24 @@
       "_origin": "ast"
     },
     {
+      "source": "extension_core_collector_collector_verifiedscan",
+      "target": "extension_core_collector_collector_validsnapshot",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L292",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
       "source": "extension_core_collector_collector_verifiedscans",
       "target": "extension_core_collector_collector_verifiedscan",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L289",
+      "source_location": "L294",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6506,7 +6536,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L290",
+      "source_location": "L295",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6517,7 +6547,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L298",
+      "source_location": "L303",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6528,7 +6558,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L303",
+      "source_location": "L310",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6539,7 +6569,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L303",
+      "source_location": "L310",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6550,7 +6580,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L307",
+      "source_location": "L314",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6561,7 +6591,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L309",
+      "source_location": "L316",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6572,7 +6602,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L316",
+      "source_location": "L323",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6583,7 +6613,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L316",
+      "source_location": "L323",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6594,7 +6624,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L320",
+      "source_location": "L327",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6605,7 +6635,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L349",
+      "source_location": "L356",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6616,7 +6646,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L356",
+      "source_location": "L363",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6627,7 +6657,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L371",
+      "source_location": "L378",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6638,7 +6668,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L372",
+      "source_location": "L379",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6649,7 +6679,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L380",
+      "source_location": "L387",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6660,7 +6690,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L380",
+      "source_location": "L387",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6671,7 +6701,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L384",
+      "source_location": "L391",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6682,7 +6712,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L385",
+      "source_location": "L392",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6693,7 +6723,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L390",
+      "source_location": "L397",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6704,7 +6734,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L395",
+      "source_location": "L402",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6715,7 +6745,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L399",
+      "source_location": "L406",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6726,46 +6756,13 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L429",
+      "source_location": "L436",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "extension_core_collector_collector_write",
       "target": "extension_core_collector_collector_ownershipfresh",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/core/collector.js",
-      "source_location": "L437",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_core_collector_collector_write",
-      "target": "extension_core_collector_collector_account",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/core/collector.js",
-      "source_location": "L440",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_core_collector_collector_write",
-      "target": "extension_core_collector_collector_request",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/core/collector.js",
-      "source_location": "L442",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_core_collector_collector_write",
-      "target": "extension_core_collector_collector_validateownershipaccount",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -6776,18 +6773,40 @@
     },
     {
       "source": "extension_core_collector_collector_write",
-      "target": "extension_core_collector_collector_detail",
+      "target": "extension_core_collector_collector_account",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L453",
+      "source_location": "L447",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "extension_core_collector_collector_write",
-      "target": "extension_core_collector_collector_save",
+      "target": "extension_core_collector_collector_request",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L449",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector_write",
+      "target": "extension_core_collector_collector_validateownershipaccount",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L451",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector_write",
+      "target": "extension_core_collector_collector_detail",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -6798,12 +6817,23 @@
     },
     {
       "source": "extension_core_collector_collector_write",
+      "target": "extension_core_collector_collector_save",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L467",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector_write",
       "target": "extension_core_collector_yieldtick",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L465",
+      "source_location": "L472",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6814,7 +6844,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L487",
+      "source_location": "L494",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6825,7 +6855,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L489",
+      "source_location": "L496",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6836,7 +6866,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L492",
+      "source_location": "L499",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6847,7 +6877,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L494",
+      "source_location": "L501",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6858,7 +6888,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L495",
+      "source_location": "L502",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6869,7 +6899,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L496",
+      "source_location": "L503",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6880,7 +6910,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L500",
+      "source_location": "L507",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6891,7 +6921,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L500",
+      "source_location": "L507",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6902,7 +6932,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L502",
+      "source_location": "L509",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_core_collector_collector_tick",
+      "target": "extension_core_collector_collector_validsnapshot",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/core/collector.js",
+      "source_location": "L519",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6913,7 +6954,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L519",
+      "source_location": "L525",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6924,7 +6965,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L519",
+      "source_location": "L525",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6935,7 +6976,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L519",
+      "source_location": "L525",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6946,7 +6987,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L526",
+      "source_location": "L532",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6957,7 +6998,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L543",
+      "source_location": "L549",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6968,7 +7009,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L545",
+      "source_location": "L551",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6979,7 +7020,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L549",
+      "source_location": "L555",
       "weight": 1,
       "_origin": "ast"
     },
@@ -6990,7 +7031,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L556",
+      "source_location": "L562",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7001,7 +7042,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L558",
+      "source_location": "L564",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7012,7 +7053,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L573",
+      "source_location": "L579",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7023,7 +7064,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/core/collector.js",
-      "source_location": "L598",
+      "source_location": "L604",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7790,7 +7831,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L248",
+      "source_location": "L250",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7800,7 +7841,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L255",
+      "source_location": "L257",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7810,7 +7851,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L258",
+      "source_location": "L260",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7820,7 +7861,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L259",
+      "source_location": "L261",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7830,7 +7871,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L261",
+      "source_location": "L263",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7840,7 +7881,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L271",
+      "source_location": "L273",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7850,7 +7891,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L277",
+      "source_location": "L279",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7860,7 +7901,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L284",
+      "source_location": "L286",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7870,7 +7911,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L299",
+      "source_location": "L301",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7880,7 +7921,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L335",
+      "source_location": "L337",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7890,7 +7931,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L347",
+      "source_location": "L349",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7900,7 +7941,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L355",
+      "source_location": "L357",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7910,7 +7951,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L361",
+      "source_location": "L363",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7920,7 +7961,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L367",
+      "source_location": "L369",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7930,7 +7971,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L371",
+      "source_location": "L373",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7940,7 +7981,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L402",
+      "source_location": "L404",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7950,7 +7991,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L416",
+      "source_location": "L418",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7960,7 +8001,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L451",
+      "source_location": "L453",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7970,7 +8011,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L533",
+      "source_location": "L538",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7980,7 +8021,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L556",
+      "source_location": "L561",
       "weight": 1,
       "_origin": "ast"
     },
@@ -7990,7 +8031,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L566",
+      "source_location": "L571",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8000,7 +8041,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L593",
+      "source_location": "L598",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8010,7 +8051,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L610",
+      "source_location": "L615",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8020,7 +8061,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L615",
+      "source_location": "L620",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8030,7 +8071,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L625",
+      "source_location": "L630",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8040,7 +8081,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L640",
+      "source_location": "L645",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8050,7 +8091,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L648",
+      "source_location": "L653",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8060,7 +8101,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L649",
+      "source_location": "L654",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8070,7 +8111,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L650",
+      "source_location": "L655",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8080,7 +8121,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L652",
+      "source_location": "L657",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8090,7 +8131,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L662",
+      "source_location": "L667",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8100,7 +8141,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L672",
+      "source_location": "L677",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8110,7 +8151,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L691",
+      "source_location": "L696",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8120,7 +8161,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L709",
+      "source_location": "L714",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8130,7 +8171,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L714",
+      "source_location": "L719",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8140,7 +8181,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L745",
+      "source_location": "L750",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8150,7 +8191,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L758",
+      "source_location": "L763",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8160,7 +8201,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L770",
+      "source_location": "L775",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8170,7 +8211,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L776",
+      "source_location": "L781",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8180,7 +8221,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L799",
+      "source_location": "L804",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8190,7 +8231,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L821",
+      "source_location": "L826",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8200,7 +8241,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L833",
+      "source_location": "L838",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8210,7 +8251,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L857",
+      "source_location": "L862",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8221,7 +8262,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L267",
+      "source_location": "L269",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8232,7 +8273,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L300",
+      "source_location": "L302",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8243,7 +8284,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L313",
+      "source_location": "L315",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8254,7 +8295,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L319",
+      "source_location": "L321",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8265,7 +8306,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L372",
+      "source_location": "L374",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8276,7 +8317,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L373",
+      "source_location": "L375",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8287,7 +8328,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L398",
+      "source_location": "L400",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8298,7 +8339,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L403",
+      "source_location": "L405",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8309,7 +8350,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L411",
+      "source_location": "L413",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8320,7 +8361,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L413",
+      "source_location": "L415",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8331,7 +8372,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L453",
+      "source_location": "L455",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8342,7 +8383,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L458",
+      "source_location": "L460",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8353,7 +8394,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L461",
+      "source_location": "L463",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8364,7 +8405,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L466",
+      "source_location": "L468",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8375,24 +8416,13 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L467",
+      "source_location": "L469",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "extension_dashboard_app_render",
       "target": "extension_dashboard_app_t",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/dashboard/app.js",
-      "source_location": "L468",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_dashboard_app_render",
-      "target": "extension_dashboard_app_progresscopy",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -8403,12 +8433,23 @@
     },
     {
       "source": "extension_dashboard_app_render",
+      "target": "extension_dashboard_app_progresscopy",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/dashboard/app.js",
+      "source_location": "L472",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_dashboard_app_render",
       "target": "extension_dashboard_app_number",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L473",
+      "source_location": "L478",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8419,7 +8460,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L482",
+      "source_location": "L487",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8430,7 +8471,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L482",
+      "source_location": "L487",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8441,7 +8482,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L503",
+      "source_location": "L508",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8452,7 +8493,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L504",
+      "source_location": "L509",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8463,7 +8504,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L511",
+      "source_location": "L516",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8474,7 +8515,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L521",
+      "source_location": "L526",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8485,7 +8526,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L528",
+      "source_location": "L533",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8496,7 +8537,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L529",
+      "source_location": "L534",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8507,7 +8548,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L537",
+      "source_location": "L542",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8518,7 +8559,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L546",
+      "source_location": "L551",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8529,7 +8570,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L568",
+      "source_location": "L573",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8540,7 +8581,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L569",
+      "source_location": "L574",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8551,7 +8592,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L573",
+      "source_location": "L578",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8562,7 +8603,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L578",
+      "source_location": "L583",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8573,7 +8614,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L582",
+      "source_location": "L587",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8584,7 +8625,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L582",
+      "source_location": "L587",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8595,7 +8636,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L597",
+      "source_location": "L602",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8606,7 +8647,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L605",
+      "source_location": "L610",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8617,7 +8658,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L635",
+      "source_location": "L640",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8628,7 +8669,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L643",
+      "source_location": "L648",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8640,7 +8681,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L650",
+      "source_location": "L655",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8651,7 +8692,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L657",
+      "source_location": "L662",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8662,7 +8703,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L658",
+      "source_location": "L663",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8673,7 +8714,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L663",
+      "source_location": "L668",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8684,7 +8725,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L665",
+      "source_location": "L670",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8695,7 +8736,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L685",
+      "source_location": "L690",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8706,7 +8747,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L685",
+      "source_location": "L690",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8717,7 +8758,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L688",
+      "source_location": "L693",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8728,7 +8769,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L704",
+      "source_location": "L709",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8739,7 +8780,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L705",
+      "source_location": "L710",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8750,7 +8791,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L706",
+      "source_location": "L711",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8761,7 +8802,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L721",
+      "source_location": "L726",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8772,7 +8813,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L721",
+      "source_location": "L726",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8783,7 +8824,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L729",
+      "source_location": "L734",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8794,7 +8835,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L742",
+      "source_location": "L747",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8805,7 +8846,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L717",
+      "source_location": "L722",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8816,7 +8857,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L746",
+      "source_location": "L751",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8827,7 +8868,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L746",
+      "source_location": "L751",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8838,7 +8879,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L749",
+      "source_location": "L754",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8849,7 +8890,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L755",
+      "source_location": "L760",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8860,7 +8901,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L773",
+      "source_location": "L778",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8871,7 +8912,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L773",
+      "source_location": "L778",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8882,7 +8923,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L783",
+      "source_location": "L788",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8893,7 +8934,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L790",
+      "source_location": "L795",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8904,7 +8945,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L794",
+      "source_location": "L799",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8915,7 +8956,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L805",
+      "source_location": "L810",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8926,7 +8967,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L807",
+      "source_location": "L812",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8937,7 +8978,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L808",
+      "source_location": "L813",
       "weight": 1,
       "_origin": "ast"
     },
@@ -8948,35 +8989,13 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L815",
+      "source_location": "L820",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "extension_dashboard_app_exportreport",
       "target": "extension_dashboard_app_render",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/dashboard/app.js",
-      "source_location": "L837",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_dashboard_app_exportreport",
-      "target": "extension_dashboard_app_sendmessage",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "extension/dashboard/app.js",
-      "source_location": "L839",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "extension_dashboard_app_exportreport",
-      "target": "extension_dashboard_app_createcsv",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -8987,12 +9006,34 @@
     },
     {
       "source": "extension_dashboard_app_exportreport",
+      "target": "extension_dashboard_app_sendmessage",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/dashboard/app.js",
+      "source_location": "L844",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_dashboard_app_exportreport",
+      "target": "extension_dashboard_app_createcsv",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "extension/dashboard/app.js",
+      "source_location": "L847",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "extension_dashboard_app_exportreport",
       "target": "extension_dashboard_app_t",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L852",
+      "source_location": "L857",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9003,7 +9044,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L853",
+      "source_location": "L858",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9014,7 +9055,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L860",
+      "source_location": "L865",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9025,7 +9066,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L865",
+      "source_location": "L870",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9036,7 +9077,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L866",
+      "source_location": "L871",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9047,7 +9088,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L868",
+      "source_location": "L873",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9058,7 +9099,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L873",
+      "source_location": "L878",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9069,7 +9110,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L876",
+      "source_location": "L881",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9080,7 +9121,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L876",
+      "source_location": "L881",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9091,7 +9132,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L882",
+      "source_location": "L887",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9102,7 +9143,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L884",
+      "source_location": "L889",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9113,7 +9154,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L888",
+      "source_location": "L893",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9124,7 +9165,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L895",
+      "source_location": "L900",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9135,7 +9176,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L897",
+      "source_location": "L902",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9146,7 +9187,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "extension/dashboard/app.js",
-      "source_location": "L903",
+      "source_location": "L908",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10138,7 +10179,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L160",
+      "source_location": "L173",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10148,7 +10189,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L258",
+      "source_location": "L303",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10158,7 +10199,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L294",
+      "source_location": "L339",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10168,7 +10209,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L656",
+      "source_location": "L701",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10178,7 +10219,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L666",
+      "source_location": "L711",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10189,7 +10230,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L164",
+      "source_location": "L177",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10200,7 +10241,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L263",
+      "source_location": "L308",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10211,7 +10252,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L299",
+      "source_location": "L344",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10222,7 +10263,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L682",
+      "source_location": "L727",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10233,7 +10274,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/core-collector.test.js",
-      "source_location": "L696",
+      "source_location": "L741",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10932,7 +10973,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L489",
+      "source_location": "L496",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10942,7 +10983,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L510",
+      "source_location": "L517",
       "weight": 1,
       "_origin": "ast"
     },
@@ -10966,7 +11007,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "tools/browser-smoke.mjs",
-      "source_location": "L370",
+      "source_location": "L375",
       "weight": 1,
       "_origin": "ast"
     },
@@ -11767,7 +11808,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L62",
+      "source_location": "L63",
       "weight": 1,
       "_origin": "ast"
     },
@@ -11777,7 +11818,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L95",
+      "source_location": "L96",
       "weight": 1,
       "_origin": "ast"
     },
@@ -11787,7 +11828,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L100",
+      "source_location": "L101",
       "weight": 1,
       "_origin": "ast"
     },
@@ -11797,7 +11838,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L140",
+      "source_location": "L141",
       "weight": 1,
       "_origin": "ast"
     },
@@ -11807,7 +11848,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L169",
+      "source_location": "L170",
       "weight": 1,
       "_origin": "ast"
     },
@@ -11818,7 +11859,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tools/large-catalog.mjs",
-      "source_location": "L105",
+      "source_location": "L106",
       "weight": 1,
       "_origin": "ast"
     },

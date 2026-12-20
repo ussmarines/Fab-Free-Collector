@@ -97,6 +97,7 @@ const copy = {
     runFilters: 'Filtres', retainedReport: 'Bilan conservé', pendingSearch: 'Recherche en attente',
     skip: 'Aller à la collecte', language: 'Langue', openFab: 'Ouvrir Fab',
     title: 'Votre prochaine collection commence ici.', intro: 'Retrouvez les ressources gratuites de Fab et ajoutez-les à votre bibliothèque, à votre rythme.',
+    catalogChanged: 'Le catalogue Fab a changé pendant la recherche. La collecte porte sur les ressources repérées. Lancez une nouvelle recherche pour trouver les nouveautés.',
     preview: 'Aperçu de l’interface seulement. Chargez l’extension dans votre navigateur pour démarrer une collecte.',
     emptyProgress: 'Aucune ressource à traiter',
     selectionTitle: 'Que souhaitez-vous récupérer ?', scopeLegend: 'Ressources à rechercher', priority: 'Prioritaire',
@@ -173,6 +174,7 @@ const copy = {
     runFilters: 'Filters', retainedReport: 'Saved report', pendingSearch: 'Pending search',
     skip: 'Skip to collection', language: 'Language', openFab: 'Open Fab',
     title: 'Your next collection starts here.', intro: 'Find free Fab resources and add them to your library, at your own pace.',
+    catalogChanged: 'The Fab catalog changed during the search. Collection covers the listings found. Start a new search to find new listings.',
     preview: 'Interface preview only. Load the extension in your browser to start collecting.',
     emptyProgress: 'No resources to process',
     selectionTitle: 'What would you like to collect?', scopeLegend: 'Resources to search', priority: 'Priority',
@@ -470,6 +472,9 @@ export function render(rawState) {
   const progressText = progressCopy(state);
   $('status-title').textContent = progressText.title;
   $('status-description').textContent = progressText.description;
+  const notice = $('catalog-change');
+  notice.hidden = !state.catalogChanged || Boolean(state.checkingReplacement);
+  notice.textContent = notice.hidden ? '' : t('catalogChanged');
   $('percentage').textContent = `${number(percent)} %`;
   $('percentage').hidden = indeterminate || Boolean(state.checkingReplacement);
   if (indeterminate) $('progress').removeAttribute('value');

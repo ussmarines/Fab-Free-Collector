@@ -157,18 +157,63 @@ test('catalog pages that repeat all assets with fresh cursors are bounded by no-
   await h.runUntil(s => s.state === 'blocked');
   assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_CATALOG_NO_PROGRESS'); assert.equal(h.data.posts.length, 0);
 });
-const aggregate = count => ({aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: count}}}}});
-test('a growing or shrinking catalog never passes on its initial count alone', async () => {
-  for (const [before, after] of [[1, 2], [2, 1]]) {
-    let reads = 0;
-    const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads % 2 ? before : after)} : undefined}).init();
-    await h.runUntil(s => s.retryReason === 'SCAN_TOTAL_CHANGED');
-    assert.equal(h.collector.status().state, 'running'); assert.equal(h.collector.status().scans[0].complete, false);
-    assert.equal(reads, 2); assert.equal(h.data.posts.length, 0);
-    await h.runUntil(s => s.state === 'blocked');
-    assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_SCAN_TOTAL_CHANGED');
-    assert.equal(reads, 8); assert.equal(h.data.posts.length, 0);
+test('loops and empty nonterminal pages exhaust exactly three scan restarts without adding', async () => {
+  for (const reason of ['CURSOR_LOOP', 'CATALOG_NO_PROGRESS']) {
+    const h = await harness({intercept: (r, data) => {
+      if (r.path.startsWith('/i/listings/search?') && !r.path.includes('count=0')) {
+        return {status: 200, json: {results: reason === 'CURSOR_LOOP' ? data.catalog : [], cursors: {next: 'same'}}};
+      }
+    }}).init();
+    const result = await h.runUntil(s => s.state === 'blocked');
+    assert.equal(result.error, 'SCAN_RETRY_EXHAUSTED_' + reason);
+    assert.equal(result.scans[0].restarts, 3);
+    assert.equal(h.data.posts.length, 0);
   }
+});
+const aggregate = count => ({aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: count}}}}});
+test('a growing or shrinking catalogue keeps the finished pass across pause and reload', async () => {
+  for (const [before, after] of [[1, 2], [2, 1], [1, 0], [0, 1], [5, 1]]) {
+    let reads = 0;
+    const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads === 1 ? before : after)} : undefined}).init();
+    await h.runUntil(s => s.scans[0].complete);
+    assert.equal(h.data.posts.length, 0);
+    await h.collector.pause();
+    h.data.catalog.push({uid: uid(9), title: 'New after scan', user: {uid: QU}});
+    await h.restart(); await h.collector.resume();
+    const result = await h.runUntil(s => s.state === 'completed');
+    assert.equal(reads, 2);
+    assert.equal(result.scans[0].restarts, 0);
+    assert.deepEqual(h.data.posts, [uid(1)]);
+    await h.restart();
+    assert.equal(h.collector.status().state, 'completed');
+  }
+});
+test('a change cannot conceal a short or oversized pass, even after three retries', async () => {
+  for (const [before, after] of [[2, 4], [4, 2], [0, 0]]) {
+    let reads = 0;
+    const h = await harness({intercept: r => r.path.includes('count=0') ? {status: 200, json: aggregate(++reads % 2 ? before : after)} : undefined}).init();
+    const result = await h.runUntil(s => s.state === 'blocked');
+    assert.equal(result.error, 'SCAN_RETRY_EXHAUSTED_INCOMPLETE_SCAN');
+    assert.equal(result.scans[0].restarts, 3);
+    assert.equal(reads, 8);
+    assert.equal(h.data.posts.length, 0);
+  }
+});
+test('a saved list still checks price and availability before adding', async () => {
+  const catalog = [1, 2, 3].map(n => ({uid: uid(n), title: 'Asset ' + n, user: {uid: QU}}));
+  let reads = 0;
+  const h = await harness({catalog, pageSize: 1, intercept: r => {
+    if (r.path.includes('count=0')) return {status: 200, json: aggregate(++reads === 1 ? 2 : 4)};
+    if (r.path === '/i/listings/' + uid(2)) return {status: 404};
+  }}).init();
+  await h.runUntil(s => s.scans[0].complete);
+  h.data.price = 12;
+  await h.restart();
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal((await h.store.get(uid(2))).reason, 'LISTING_NOT_FOUND');
+  assert.equal((await h.store.get(uid(1))).reason, 'NO_FREE_OFFER');
+  assert.equal(h.data.posts.length, 0);
+  assert.equal(reads, 2);
 });
 test('an unavailable final aggregate leaves the scan incomplete and prevents claiming', async () => {
   let reads = 0;
@@ -197,12 +242,12 @@ test('the account is checked after the final aggregate even across worker suspen
   assert.equal(h.collector.status().error, 'ACCOUNT_CHANGED'); assert.equal(h.collector.status().scans[0].complete, false);
   assert.equal(h.data.posts.length, 0);
 });
-test('explicit resume restarts a drifting scan with fresh membership and no stale acquisitions', async () => {
+test('explicit resume restarts an incomplete scan with fresh membership and no stale acquisitions', async () => {
   let reads = 0, drift = true;
   const first = {uid: uid(1), title: 'Removed before rescan', user: {uid: QU}};
-  const h = await harness({catalog: [first], intercept: request => drift && request.path.includes('count=0') ? {status: 200, json: aggregate(++reads % 2 ? 2 : 1)} : undefined}).init();
+  const h = await harness({catalog: [first], intercept: request => drift && request.path.includes('count=0') ? {status: 200, json: aggregate(++reads % 2 ? 3 : 2)} : undefined}).init();
   await h.runUntil(s => s.state === 'blocked');
-  assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_SCAN_TOTAL_CHANGED');
+  assert.equal(h.collector.status().error, 'SCAN_RETRY_EXHAUSTED_INCOMPLETE_SCAN');
   const guard = h.store.meta.accountGuard, previousGeneration = h.store.meta.scans[0].generation;
   h.data.catalog = [{uid: uid(3), title: 'Current asset', user: {uid: QU}}];
   drift = false;
@@ -415,10 +460,10 @@ test('explicit resume requeues exhausted items with a fresh bounded budget and p
   assert.equal(h.data.calls.filter(r => r.method === 'POST' && r.path.includes(uid(2))).length, 1);
   assert.equal(h.collector.status().counts.added, 2); assert.equal(h.store.meta.accountGuard, guard);
 });
-test('scan drift restarts automatically after backoff and its budget survives worker restart', async () => {
+test('an incomplete scan restarts automatically after backoff and its budget survives worker restart', async () => {
   let reads = 0;
-  const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads === 1 ? 2 : 1)} : undefined}).init();
-  await h.runUntil(s => s.retryReason === 'SCAN_TOTAL_CHANGED');
+  const h = await harness({intercept: request => request.path.includes('count=0') ? {status: 200, json: aggregate(++reads <= 2 ? 2 : 1)} : undefined}).init();
+  await h.runUntil(s => s.retryReason === 'INCOMPLETE_SCAN');
   assert.equal(h.store.meta.scans[0].restarts, 1); const until = h.collector.status().retryUntil;
   await h.restart(); const count = h.data.calls.length; await h.collector.tick(); assert.equal(h.data.calls.length, count); assert.equal(h.collector.status().retryUntil, until);
   await h.runUntil(s => s.state === 'completed'); assert.equal(h.store.meta.scans[0].restarts, 1); assert.equal(h.collector.status().counts.added, 1);
