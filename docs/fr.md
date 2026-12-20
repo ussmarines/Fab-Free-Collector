@@ -8,6 +8,22 @@ Vous pouvez choisir **Quixel Megascans**, **MetaHuman**, **Unreal Engine**, **UE
 
 [README anglais](../README.md) · [Versions](https://github.com/ussmarines/Fab-Free-Collector/releases) · [Confidentialité](../PRIVACY.md)
 
+![Sélection du catalogue et suivi de la collecte dans Firefox](images/0.3.0/fr/firefox-overview.jpg)
+
+Fab Free Collector 0.3.0 dans Firefox, avec des données de démonstration.
+
+<details>
+<summary>Voir les captures Firefox et Chrome</summary>
+
+| Vue | Firefox | Chrome |
+| --- | --- | --- |
+| Tableau de bord | [Firefox](images/0.3.0/fr/firefox-overview.jpg) | [Chrome](images/0.3.0/fr/chrome-overview.jpg) |
+| Filtres par type de produit | [Firefox](images/0.3.0/fr/firefox-filters.jpg) | [Chrome](images/0.3.0/fr/chrome-filters.jpg) |
+| Pause automatique demandée par Fab | [Firefox](images/0.3.0/fr/firefox-rate-limit.jpg) | [Chrome](images/0.3.0/fr/chrome-rate-limit.jpg) |
+| Récapitulatif de la collecte | [Firefox](images/0.3.0/fr/firefox-recap.jpg) | [Chrome](images/0.3.0/fr/chrome-recap.jpg) |
+
+</details>
+
 ## Installer l'extension
 
 Installez Fab Free Collector depuis [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/) ou [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Ouvrez ensuite [Fab](https://www.fab.com/), connectez-vous et cliquez sur l’icône de l’extension.
