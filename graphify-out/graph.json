@@ -2584,11 +2584,27 @@
       "_origin": "ast"
     },
     {
+      "id": "tests_background_test_workerpath",
+      "label": "workerPath",
+      "file_type": "code",
+      "source_file": "tests/background.test.js",
+      "source_location": "L9",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_background_test_worker",
+      "label": "worker",
+      "file_type": "code",
+      "source_file": "tests/background.test.js",
+      "source_location": "L10",
+      "_origin": "ast"
+    },
+    {
       "id": "tests_background_test_write",
       "label": "write",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L9",
+      "source_location": "L12",
       "_origin": "ast"
     },
     {
@@ -2596,7 +2612,7 @@
       "label": "turn()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L10",
+      "source_location": "L13",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2605,7 +2621,7 @@
       "label": "deferred()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L11",
+      "source_location": "L14",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2614,7 +2630,7 @@
       "label": "harness()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L13",
+      "source_location": "L16",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2623,7 +2639,7 @@
       "label": "addListener()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L295",
+      "source_location": "L298",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2632,7 +2648,7 @@
       "label": "create()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L299",
+      "source_location": "L302",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2641,7 +2657,7 @@
       "label": "clear()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L302",
+      "source_location": "L305",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2650,7 +2666,7 @@
       "label": "set()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L303",
+      "source_location": "L306",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2659,7 +2675,7 @@
       "label": "constructor()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L307",
+      "source_location": "L310",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2668,7 +2684,7 @@
       "label": "setTimeout()",
       "file_type": "code",
       "source_file": "tests/background.test.js",
-      "source_location": "L309",
+      "source_location": "L312",
       "_callable": true,
       "_origin": "ast"
     },
@@ -9733,7 +9749,18 @@
     },
     {
       "source": "tests_background_test",
-      "target": "tests_background_test_write",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/background.test.js",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_background_test",
+      "target": "tests_background_test_workerpath",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
@@ -9743,7 +9770,7 @@
     },
     {
       "source": "tests_background_test",
-      "target": "tests_background_test_turn",
+      "target": "tests_background_test_worker",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
@@ -9753,17 +9780,17 @@
     },
     {
       "source": "tests_background_test",
-      "target": "tests_background_test_deferred",
+      "target": "tests_background_test_write",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "tests_background_test",
-      "target": "tests_background_test_harness",
+      "target": "tests_background_test_turn",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
@@ -9773,11 +9800,31 @@
     },
     {
       "source": "tests_background_test",
+      "target": "tests_background_test_deferred",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/background.test.js",
+      "source_location": "L14",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_background_test",
+      "target": "tests_background_test_harness",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/background.test.js",
+      "source_location": "L16",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_background_test",
       "target": "tests_background_test_addlistener",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L295",
+      "source_location": "L298",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9787,7 +9834,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L299",
+      "source_location": "L302",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9797,7 +9844,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L302",
+      "source_location": "L305",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9807,7 +9854,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L303",
+      "source_location": "L306",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9817,7 +9864,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L307",
+      "source_location": "L310",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9827,7 +9874,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L309",
+      "source_location": "L312",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9839,7 +9886,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "tests/background.test.js",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9850,7 +9897,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L43",
+      "source_location": "L46",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9861,7 +9908,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L54",
+      "source_location": "L57",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9872,7 +9919,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L55",
+      "source_location": "L58",
       "weight": 1,
       "_origin": "ast"
     },
@@ -9883,7 +9930,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/background.test.js",
-      "source_location": "L315",
+      "source_location": "L318",
       "weight": 1,
       "_origin": "ast"
     },

@@ -15,7 +15,7 @@
     "extension/manifest.json": "a2ebb7f0994a3cfd3b77552aac402361aff5571e44661bebfc51f56a1f746597",
     "package-lock.json": "89f789f31762f17bcdbcebeb2ccc6c4b64f8b5fced678617d027189ca9dd76f1",
     "package.json": "304a177016017d35fe14b32f69c6dffe5fd450de563c4b44bc162b39edbb67cf",
-    "tests/background.test.js": "3407d7d9ac86175eafb1226049002a0c8326babe8542a674bddb46e2747268b5",
+    "tests/background.test.js": "e4ef0c4f9dc6fd08db26993eef012e9eef837821a31d8572cc7eecd2bf406c67",
     "tests/build.test.js": "3fb360ca9a1c4086ef85b2fe05e1f80181610691229c79a3b24dec06ab3339c2",
     "tests/content.test.js": "036795d637df21ac6cf8bd5359e997facb29673e7f786dc52996b2757a7c3dd1",
     "tests/core-collector.test.js": "01ec8921bfb7d68d5ac19646eadccd3b85370b23f4e7e22b3850189eea6ef1af",

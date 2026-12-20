@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {harness as collectorHarness, QU, uid} from './helpers/core-harness.js';
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-const source = await readFile(new URL('../extension/background.js', import.meta.url), 'utf8');
+// Compile only the repository worker once. Each simulated wake gets fresh globals.
+const workerPath = join(import.meta.dirname, '..', 'extension', 'background.js');
+const worker = new vm.Script(await readFile(workerPath, 'utf8'), {filename: 'extension/background.js'});
 const fabUrl = 'https://www.fab.com/listings/00000000-0000-0000-0000-000000000001';
 const write = { path: '/i/listings/00000000-0000-0000-0000-000000000001/add-to-library', method: 'POST', offerId: '0'.repeat(32) };
 const turn = () => new Promise(resolve => setImmediate(resolve));
@@ -39,7 +42,7 @@ async function harness({ query, get, create, send, stop, report, review, initial
       async sendMessage(id, message) { calls.push({ id, request: message.request }); return send ? send(id, message) : { ok: true, result: { status: 200, json: {} } }; }
     }
   };
-  vm.runInNewContext(source, { chrome: api, FFC: { Collector, IndexedDbStore: class {} }, Date, Promise, setTimeout, clearTimeout });
+  worker.runInNewContext({ chrome: api, FFC: { Collector, IndexedDbStore: class {} }, Date, Promise, setTimeout, clearTimeout });
   await turn();
   return {
     calls, queries, reads, created, request: value => transport.request(value),
@@ -303,7 +306,7 @@ test('worker wakes after throttling without looping on account checks', {timeout
           storage: {local: {async set() {}}}, action: {onClicked: event},
           runtime: {onMessage: event, onStartup: event, onInstalled: event}
         };
-        vm.runInNewContext(source, {
+        worker.runInNewContext({
           FFC: {Collector: class {constructor() {return engine;}}, IndexedDbStore: class {}},
           Date: {now: h.now}, chrome,
           setTimeout(fn, delay) {
