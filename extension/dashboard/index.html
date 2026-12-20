@@ -36,16 +36,26 @@
       <div class="workspace-grid">
         <section class="selection-panel" aria-labelledby="selection-title">
           <h2 id="selection-title" data-i18n="selectionTitle">What would you like to collect?</h2>
-          <fieldset id="scope-fieldset">
+          <fieldset id="scope-fieldset" disabled>
             <legend class="sr-only" data-i18n="scopeLegend">Resources to search</legend>
-            <label class="scope-choice">
-              <input type="radio" name="scope" value="quixel" checked>
-              <span class="choice-content"><span class="choice-title">Quixel <span class="badge" data-i18n="priority">Priority</span></span><span class="choice-description" data-i18n="quixelDescription">Quixel resources currently offered for free on Fab.</span></span>
-            </label>
+            <div class="channel-grid">
+              <label class="scope-choice"><input type="radio" name="scope" value="quixel" checked><span>Quixel</span><span class="badge" data-i18n="priority">Priority</span></label>
+              <label class="scope-choice"><input type="radio" name="scope" value="metahuman"><span>MetaHuman</span></label>
+              <label class="scope-choice"><input type="radio" name="scope" value="unreal-engine"><span>Unreal Engine</span></label>
+              <label class="scope-choice"><input type="radio" name="scope" value="uefn"><span>UEFN</span></label>
+            </div>
             <label class="scope-choice">
               <input type="radio" name="scope" value="all">
               <span class="choice-content"><span class="choice-title" data-i18n="allTitle">All free resources</span><span class="choice-description" data-i18n="allDescription">Every resource priced at 0, starting with Quixel.</span></span>
             </label>
+          </fieldset>
+          <fieldset id="filter-fieldset" disabled>
+            <legend class="sr-only" data-i18n="productTypes">Product types</legend>
+            <details id="filter-picker">
+              <summary><span data-i18n="productTypes">Product types</span><span id="filter-count"></span></summary>
+              <div id="filter-options"></div>
+            </details>
+            <p id="filter-summary" aria-live="polite" hidden></p>
           </fieldset>
           <div class="session-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><p data-i18n="sessionNote">Uses your Fab session in this browser. Sign in on Fab before starting.</p></div>
           <p class="price-note" data-i18n="priceNote">Only offers priced at 0. No paid purchases.</p>
@@ -64,6 +74,10 @@
 
         <section class="progress-panel" aria-labelledby="progress-title">
           <div class="panel-heading"><h2 id="progress-title" data-i18n="progressTitle">Your collection</h2><span id="phase" class="phase" data-tone="neutral">Ready</span></div>
+          <dl id="run-summary" class="selection-summary" hidden>
+            <dt id="run-scope-label">Catalogue</dt><dd id="run-scope"></dd>
+            <dt data-i18n="runFilters">Filters</dt><dd id="run-filters"></dd>
+          </dl>
           <div class="progress-heading"><h3 id="status-title">Ready when you are.</h3><span id="percentage" class="percentage" aria-hidden="true">0 %</span></div>
           <p id="status-description" class="status-description">Choose your resources, then start a search.</p>
           <label class="sr-only" for="progress" data-i18n="progressLabel">Collection progress</label>
@@ -79,6 +93,10 @@
           </dl>
           <p id="skipped-note" class="skipped-note" hidden></p>
           <p id="failed-note" class="failed-note" hidden></p>
+          <dl id="replacement-summary" class="selection-summary" hidden>
+            <dt data-i18n="pendingSearch">Pending search</dt><dd id="replacement-scope"></dd>
+            <dt data-i18n="runFilters">Filters</dt><dd id="replacement-filters"></dd>
+          </dl>
           <p id="status-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
         </section>
       </div>

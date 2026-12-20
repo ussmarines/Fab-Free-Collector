@@ -1,4 +1,4 @@
-# Firefox AMO submission — Fab Free Collector 0.2.1
+# Firefox AMO submission — Fab Free Collector 0.3.0
 
 Prepared December 2, 2026. This is a submission draft and evidence record. Submission status is recorded below from the publisher’s report. This document does not establish a Mozilla signature, approval or full live Fab acceptance test.
 
@@ -41,7 +41,7 @@ No Mozilla source consulted established an AMO-specific DSA trader-status form. 
 
 ## Official release status
 
-For the owner-approved official 0.2.1 release, leave **This add-on is experimental** unchecked. Do not describe it as a preview in the public listing or reviewer notes. The Firefox package and matching source remain the same verified 0.2.1 artifacts. Official release status does not replace Mozilla review or signing.
+For version 0.3.0, use the Firefox ZIP and the matching source linked in the [submission kit](README.md). Leave **This add-on is experimental** unchecked. Mozilla review and signing are separate from the GitHub release.
 
 ## English listing draft
 
@@ -78,7 +78,7 @@ Suggested reviewer notes, with account access supplied separately through the pr
 
 > This addon requires a Fab account for its authenticated library workflow. The publisher must provide dedicated test credentials privately before submission; no credentials are included in the addon or source archive. Sign in on Fab’s own page. The addon never asks for the Epic password.
 >
-> Open the addon dashboard and review the Fab-only data disclosure and bundled Privacy policy. Start Quixel or all free resources. The addon checks the account, counts and verifies the catalogue, reads ownership and considers only proven zero-price offers. Ordinary eligible assets use Fab’s library-add endpoint. Bundles and temporary free promotions requiring the site flow are skipped with a reason and a direct link in the recap. No checkout or payment automation is implemented.
+> Open the addon dashboard and review the Fab-only data disclosure and bundled Privacy policy. Choose Quixel, MetaHuman, Unreal Engine, UEFN or all free resources, optionally select product types and categories, then start collection. The addon checks the account, counts and verifies the catalogue, reads ownership and considers only proven zero-price offers. Ordinary eligible assets use Fab’s library-add endpoint. Bundles and temporary free promotions requiring the site flow are skipped with a reason and a direct link in the recap. No checkout or payment automation is implemented.
 >
 > Pause and Stop require an explicit Resume before continuation. Server waits are persisted. Eligible temporary failures have bounded retries, while authentication, account changes and invalid response schemas require attention. Only confirmed ownership increments additions. The recap pages through nonacquired resources, and CSV/JSON export is user initiated.
 >
@@ -105,4 +105,4 @@ The Firefox package is generated under `dist/firefox`. No Playwright browser dow
 
 ## Ready-to-upload files and screenshots
 
-Use the [submission kit](README.md) for direct release/source links, store-sized images and sample-data captions. Matching source: https://github.com/ussmarines/Fab-Free-Collector/archive/refs/tags/v0.2.1.zip (available after the release tag is published). Upload this source archive only in the source field, never as the addon package. Its top-level project folder contains the build instructions and lockfile.
+Use the [submission kit](README.md) for direct release/source links, store-sized images and sample-data captions. Matching source: https://github.com/ussmarines/Fab-Free-Collector/archive/refs/tags/v0.3.0.zip (available after the release tag is published). Upload this source archive only in the source field, never as the addon package. Its top-level project folder contains the build instructions and lockfile.

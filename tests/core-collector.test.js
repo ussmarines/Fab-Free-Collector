@@ -373,9 +373,13 @@ test('GET retries use all six bounded delays and then block without automaticall
 });
 test('successful intermediate detail requests cannot reset repeated account-read failures in the write step', async () => {
   let flaky = true;
-  const h = await harness({intercept: (request, data) => request.path === '/i/users/me' && flaky && data.calls.some(r => /^\/i\/listings\/[a-f\d-]{36}$/.test(r.path)) ? {status: 504, json: {}} : undefined}).init();
+  const h = await harness({intercept: request => request.path === '/i/users/me' && flaky && h.collector.meta.step === 'write'
+    ? {status: 504, json: {}} : undefined}).init();
   await h.runUntil(s => s.retryAttempts === 3);
-  assert.equal(h.collector.status().retryReason, 'HTTP_504'); assert.equal(h.collector.meta.step, 'write'); assert.equal(h.data.posts.length, 0);
+  assert.equal(h.collector.status().retryReason, 'HTTP_504');
+  assert.equal(h.collector.meta.step, 'select');
+  assert.equal(h.data.calls.filter(r => r.path === '/i/listings/' + uid(1)).length, 3);
+  assert.equal(h.data.posts.length, 0);
   flaky = false; await h.runUntil(s => s.state === 'completed'); assert.equal(h.collector.status().retryAttempts, 0);
 });
 test('a failing uncertain item waits ten minutes, lets other assets finish, and exhausts at three POSTs', async () => {
@@ -482,4 +486,518 @@ test('an account change after GET reattachment blocks before any library write',
   await h.runUntil(s => s.retryAttempts === 1); await h.restart();
   await h.runUntil(s => s.state === 'blocked');
   assert.equal(h.collector.status().error, 'ACCOUNT_CHANGED'); assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 0);
+});
+
+test('POST 503 preserves the full server deadline across stop and reload before reconciling', async () => {
+  const h = await harness({intercept: (request, data) => {
+    if (request.method === 'POST') {
+      data.owned.add(uid(1));
+      return {status: 503, retryAfter: '1800'};
+    }
+  }}).init();
+  const status = await h.runUntil(s => s.rateLimits === 1);
+  assert.equal(status.cooldownUntil, h.now() + 1800000);
+  assert.equal(status.counts.verifying, 1);
+  const calls = h.data.calls.length;
+  await h.collector.stop(); await h.restart(); await h.collector.resume();
+  h.advance(1799999); await h.collector.tick();
+  assert.equal(h.data.calls.length, calls);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.calls[calls].path, '/i/users/me');
+  assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 1);
+  assert.equal(h.collector.status().counts.added, 1);
+});
+
+test('suspension during either pre-POST save forces a fresh price without consuming an attempt', async () => {
+  for (const save of [1, 2]) {
+    const h = await harness().init();
+    await h.runUntil(() => h.collector.meta.step === 'write');
+    const commit = h.store.commit.bind(h.store);
+    let saves = 0;
+    h.store.commit = async (meta, ...args) => {
+      if (meta.step === 'confirm-auth-before' && ++saves === save) {
+        h.advance(60000); h.data.price = 15;
+      }
+      return commit(meta, ...args);
+    };
+    await h.tick();
+    assert.equal(h.collector.status().retryReason, 'VALIDATION_EXPIRED');
+    assert.equal(h.collector.status().counts.verifying, 0);
+    assert.equal((await h.store.get(uid(1))).attempts ?? 0, 0);
+    await h.restart();
+    await h.runUntil(s => s.state === 'completed');
+    assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 0);
+    assert.equal(h.collector.status().counts.skipped, 1);
+  }
+});
+
+test('404 on initial or refreshed detail skips only the unavailable listing and reports it', async () => {
+  for (const refresh of [false, true]) {
+    let details = 0;
+    const h = await harness({catalog: [1, 2].map(n => ({uid: uid(n), title: 'Fixture', user: {uid: QU}})),
+      intercept: r => {
+        if (r.path === '/i/listings/' + uid(1) && ++details === (refresh ? 2 : 1)) return {status: 404};
+      }}).init();
+    if (refresh) { await h.runUntil(() => h.collector.meta.step === 'write'); h.advance(11000); }
+    await h.runUntil(s => s.state === 'completed');
+    assert.deepEqual(h.data.posts, [uid(2)]);
+    assert.equal(h.collector.status().counts.skipped, 1);
+    assert.equal((await h.collector.reviewReport()).records[0].reason, 'LISTING_NOT_FOUND');
+  }
+});
+
+test('404 during ownership confirmation keeps the interrupted write unresolved', async () => {
+  const h = await harness({intercept: r => r.path === '/i/users/me/listings-states/' + uid(1) ? {status: 404} : undefined}).init();
+  const s = await h.runUntil(s => s.state === 'blocked');
+  assert.equal(s.error, 'HTTP_404');
+  assert.equal(s.counts.verifying, 1);
+  assert.equal(s.counts.skipped, 0);
+});
+
+test('a missing detail after an unconfirmed POST requires review', async () => {
+  let attempted = false;
+  const h = await harness({intercept: r => {
+    if (r.method === 'POST') { attempted = true; return {status: 200}; }
+    if (attempted && r.path === '/i/listings/' + uid(1)) return {status: 404};
+  }}).init();
+  const s = await h.runUntil(s => s.state === 'blocked');
+  assert.equal(s.counts.failed, 1);
+  assert.equal(s.error, 'UNRESOLVED_ITEMS');
+});
+
+test('expiry reported by the tab refreshes the offer and account before a real attempt', async () => {
+  let expired = false;
+  const h = await harness({intercept: request => {
+    if (request.method === 'POST' && !expired) {
+      expired = true;
+      throw Error('VALIDATION_EXPIRED');
+    }
+  }}).init();
+  const status = await h.runUntil(s => s.retryReason === 'VALIDATION_EXPIRED');
+  assert.equal(status.counts.verifying, 0);
+  const offset = h.data.calls.length;
+  await h.runUntil(s => s.state === 'completed');
+  assert.deepEqual(h.data.calls.slice(offset, offset + 6).map(r => r.path),
+    ['/i/users/me', '/i/users/me/listings-states?listing_ids=' + uid(1), '/i/users/me',
+      '/i/listings/' + uid(1), '/i/users/me', '/i/listings/' + uid(1) + '/add-to-library']);
+  assert.equal(h.data.posts.length, 1);
+  assert.equal((await h.store.get(uid(1))).attempts, 1);
+});
+
+test('a handled 404 clears all six transient retries before the next listing, even across reload', async () => {
+  let first = 0, second = 0;
+  const catalog = [1, 2].map(n => ({uid: uid(n), title: 'Fixture', user: {uid: QU}}));
+  const h = await harness({catalog, intercept: r => {
+    if (r.path === '/i/listings/' + uid(1)) return {status: ++first <= 6 ? 500 : 404};
+    if (r.path === '/i/listings/' + uid(2) && ++second <= 6) return {status: 502};
+  }}).init();
+  await h.runUntil(s => s.counts.skipped === 1);
+  await h.restart();
+  assert.equal(h.collector.status().retryAttempts, 0);
+  assert.equal(h.collector.status().retryReason, null);
+  const s = await h.runUntil(s => s.state !== 'running');
+  assert.equal(s.state, 'completed');
+  assert.equal(first, 7); assert.equal(second, 7);
+  assert.deepEqual(h.data.posts, [uid(2)]);
+});
+
+test('a deferred listing becoming due between index reads is picked up on the next tick', async () => {
+  let uncertain = true;
+  const h = await harness({intercept: r => {
+    if (r.method === 'POST' && uncertain) { uncertain = false; return {status: 500}; }
+  }}).init();
+  await h.runUntil(() => !!h.store.records.get(uid(1))?.retryAt);
+  const due = (await h.store.get(uid(1))).retryAt;
+  h.advance(due - h.now() - 1);
+  const batch = h.store.pendingBatch.bind(h.store);
+  h.store.pendingBatch = async (...args) => {
+    const rows = await batch(...args);
+    h.advance(2);
+    h.store.pendingBatch = batch;
+    return rows;
+  };
+  const state = await h.tick();
+  assert.equal(state.state, 'running');
+  assert.equal(state.retryUntil, due);
+  assert.equal(h.now(), due + 1);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.collector.status().counts.added, 1);
+  assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 2);
+});
+
+test('a due listing unexpectedly absent from the work index still blocks collection', async () => {
+  const h = await harness().init();
+  await h.runUntil(() => h.collector.meta.step === 'select');
+  h.store.pendingBatch = async () => [];
+  const s = await h.tick();
+  assert.equal(s.error, 'CHECKPOINT_COUNTS');
+  assert.equal(s.state, 'blocked');
+  assert.equal(h.data.posts.length, 0);
+});
+
+test('STOP queued during the last index read cannot turn completion into a resumable state', async () => {
+  const h = await harness().init();
+  await h.runUntil(s => h.collector.meta.step === 'select' && s.counts.added === 1);
+  const batch = h.store.pendingBatch.bind(h.store);
+  let stop;
+  h.store.pendingBatch = async (...args) => {
+    stop = h.collector.stop();
+    return batch(...args);
+  };
+  assert.equal((await h.tick()).state, 'completed');
+  assert.equal((await stop).state, 'completed');
+  await h.restart();
+  assert.equal((await h.collector.stop()).state, 'completed');
+  await assert.rejects(h.collector.resume(), /NOT_RESUMABLE/);
+  assert.equal(h.collector.status().counts.added, 1);
+  assert.equal(h.collector.status().error, null);
+});
+
+function safetyStorage() {
+  const values = {};
+  return {
+    values,
+    async get() { return structuredClone(values); },
+    async set(fields) { Object.assign(values, structuredClone(fields)); },
+    async remove(key) { delete values[key]; }
+  };
+}
+
+function interruptCommits(h, match, failures = 1) {
+  const commit = h.store.commit.bind(h.store);
+  h.store.commit = async (meta, ...args) => {
+    if (failures > 0 && match(meta)) {
+      failures--;
+      throw Object.assign(Error('storage failure'), {code: 'STORAGE_FAILURE'});
+    }
+    return commit(meta, ...args);
+  };
+  return () => { h.store.commit = commit; };
+}
+
+test('pause and stop survive a failed commit immediately before an add', async () => {
+  for (const action of ['pause', 'stop']) {
+    const h = await harness().init();
+    await h.runUntil(() => h.collector.meta.step === 'write');
+    interruptCommits(h, () => true);
+    await h.collector[action]();
+    await h.restart();
+    const status = await h.tick();
+    assert.equal(status.state, action === 'stop' ? 'stopped' : 'paused');
+    assert.equal(h.data.posts.length, 0);
+    await h.collector.resume();
+    await h.runUntil(s => s.state === 'completed');
+    assert.equal(h.data.posts.length, 1);
+  }
+});
+
+test('the secondary store preserves manual intervention across a prolonged IndexedDB failure', async () => {
+  for (const action of ['pause', 'stop']) {
+    const safety = safetyStorage();
+    const h = await harness({safety}).init();
+    await h.runUntil(() => h.collector.meta.step === 'write');
+    const restore = interruptCommits(h, () => true, Infinity);
+    await assert.rejects(h.collector[action](), /storage failure/);
+    assert.deepEqual(Object.keys(safety.values.collectorSafety).sort(), ['cooldownUntil', 'intervalMs', 'state']);
+    await assert.rejects(h.restart(), /storage failure/);
+    restore();
+    await h.restart();
+    assert.equal((await h.tick()).state, action === 'stop' ? 'stopped' : 'paused');
+    assert.equal(h.data.posts.length, 0);
+    assert.deepEqual(safety.values, {});
+  }
+});
+
+test('429 and 503 deadlines survive failed persistence, worker reload and manual recovery', async () => {
+  for (const status of [429, 503]) for (const failures of [1, Infinity]) {
+    const safety = safetyStorage();
+    const h = await harness({safety, intercept: (r, data) => data.calls.length === 1 ? {status, retryAfter: '1800'} : undefined}).init();
+    const until = h.now() + 1800000;
+    const restore = interruptCommits(h, m => m.cooldownUntil > 0, failures);
+    await h.tick();
+    assert.equal(h.collector.status().cooldownUntil, until);
+    restore();
+    await h.restart();
+    if (h.collector.status().state === 'blocked') await h.collector.resume();
+    assert.equal(h.collector.status().cooldownUntil, until);
+    assert.equal(h.store.meta.intervalMs, 700);
+    h.advance(1799999); await h.collector.tick();
+    assert.equal(h.data.calls.length, 1);
+    await h.tick();
+    assert.equal(h.data.calls[1].at, until);
+    assert.deepEqual(safety.values, {});
+  }
+});
+
+test('HTTP 500, 502 and 504 preserve numeric and dated Retry-After on reads and uncertain writes', async () => {
+  for (const status of [500, 502, 504]) for (const method of ['GET', 'POST']) {
+    let until;
+    const h = await harness({intercept: (r, data) => {
+      if (r.method !== method || until) return;
+      until = h.now() + 1800000;
+      if (method === 'POST') data.owned.add(uid(1));
+      return {status, retryAfter: method === 'POST' ? new Date(until).toUTCString() : '1800'};
+    }}).init();
+    await h.runUntil(s => s.cooldownUntil > 0);
+    const calls = h.data.calls.length;
+    const deadline = method === 'POST' ? Math.floor(until / 1000) * 1000 : until;
+    await h.collector.stop(); await h.restart(); await h.collector.resume();
+    assert.equal(h.collector.status().nextRunAt, deadline);
+    h.advance(deadline - h.now() - 1); await h.collector.tick();
+    assert.equal(h.data.calls.length, calls);
+    await h.runUntil(s => s.state === 'completed');
+    assert.equal(h.data.calls[calls].at, deadline);
+    assert.equal(h.data.calls.filter(r => r.method === 'POST').length, 1);
+  }
+});
+
+test('slow request reservation does not consume the minimum interval even across a restart', async () => {
+  const h = await harness().init();
+  const commit = h.store.commit.bind(h.store);
+  h.store.commit = async (m, ...args) => {
+    if (m.dispatchPending && (m.requests === 1 || m.step === 'confirm-auth-before')) h.advance(1200);
+    return commit(m, ...args);
+  };
+  await h.runUntil(() => h.data.posts.length === 1);
+  await h.restart();
+  await h.runUntil(s => s.state === 'completed');
+  for (let i = 1; i < h.data.calls.length; i++) assert.ok(h.data.calls[i].at - h.data.calls[i - 1].at >= 350);
+});
+
+test('legacy late stops and failed resumes recover only with verified scans and settled counts', async () => {
+  for (const variant of ['stopped', 'blocked', 'pending', 'invalid']) {
+    const h = await harness().init();
+    await h.runUntil(s => s.state === 'completed');
+    const meta = structuredClone(h.store.meta);
+    meta.state = variant === 'blocked' ? 'blocked' : 'stopped';
+    if (variant === 'blocked') meta.error = 'CHECKPOINT_STEP';
+    if (variant === 'pending') meta.counts.pending = 1;
+    if (variant === 'invalid') meta.scans[0].complete = false;
+    await h.store.commit(meta, [], {expectedRevision: meta.revision});
+    await h.restart();
+    const state = h.collector.status();
+    if (variant === 'pending') assert.equal(state.error, 'CHECKPOINT_COUNTS');
+    else if (variant === 'invalid') assert.equal(state.error, 'SCAN_REVALIDATION_REQUIRED');
+    else { assert.equal(state.state, 'completed'); assert.equal(state.error, null); }
+    assert.equal(h.data.posts.length, 1);
+  }
+});
+
+test('replacement preserves the old report across account mismatch and clears it only after verification', async () => {
+  const h = await harness().init();
+  await h.runUntil(s => s.state === 'completed');
+  const before = await h.collector.exportReport(), original = h.data.account;
+  h.data.account = 'other-fixture';
+  await h.collector.start('all');
+  await h.tick();
+  assert.equal(h.collector.status().error, 'ACCOUNT_CHANGED');
+  await h.restart();
+  const retained = await h.collector.exportReport();
+  assert.deepEqual(retained.records, before.records);
+  assert.deepEqual(retained.status.counts, before.status.counts);
+  assert.equal(retained.status.scope, 'quixel');
+  assert.equal(h.data.posts.length, 1);
+  h.data.account = original;
+  await h.collector.resume(); await h.tick();
+  assert.equal(h.collector.status().scope, 'all');
+  assert.equal((await h.collector.exportReport()).records.length, 0);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.posts.length, 1);
+});
+
+test('Stop after scan exhaustion and a reload still restart the failed scan on explicit Resume', async () => {
+  for (const stop of [false, true]) {
+    let drift = true;
+    const h = await harness({intercept: r => drift && r.path.includes('count=0') ? {status: 200, json: aggregate(2)} : undefined}).init();
+    const blocked = await h.runUntil(s => s.state === 'blocked');
+    assert.equal(blocked.error, 'SCAN_RETRY_EXHAUSTED_INCOMPLETE_SCAN');
+    const before = h.data.calls.length;
+    drift = false;
+    if (stop) await h.collector.stop();
+    await h.restart(); await h.collector.tick();
+    assert.equal(h.data.calls.length, before);
+    await h.collector.resume();
+    const end = await h.runUntil(s => s.state !== 'running');
+    assert.equal(end.state, 'completed');
+    assert.equal(h.data.calls.slice(before).filter(r => r.path.startsWith('/i/listings/search')).length, 3);
+    assert.deepEqual(h.data.posts, [uid(1)]);
+  }
+});
+
+test('a standard zero price wins over a personal promotion in both orders and on refresh', async () => {
+  const promotion = {slug: 'personal', offerId: 'a'.repeat(32), priceTier: {price: 15, discountedPrice: 0}};
+  const regular = {slug: 'professional', offerId: 'b'.repeat(32), priceTier: {price: 0}};
+  for (const reversed of [false, true]) for (const refresh of [false, true]) {
+    let reads = 0;
+    const h = await harness({intercept: r => {
+      if (r.path !== '/i/listings/' + uid(1)) return;
+      const mixed = reversed ? [regular, promotion] : [promotion, regular];
+      const licenses = ++reads === 1 && refresh ? [{...regular, offerId: 'c'.repeat(32)}] : mixed;
+      return {status: 200, json: {uid: uid(1), user: {uid: QU}, licenses}};
+    }}).init();
+    if (refresh) { await h.runUntil(() => h.collector.meta.step === 'write'); h.advance(11000); }
+    await h.runUntil(s => s.state === 'completed');
+    assert.deepEqual(h.data.calls.filter(r => r.method === 'POST').map(r => r.offerId), [regular.offerId]);
+    assert.equal(h.collector.status().counts.added, 1);
+    assert.equal(reads, refresh ? 2 : 1);
+  }
+});
+
+test('GET 503 stops after six retries and preserves the last server deadline on manual recovery', async () => {
+  let offline = true;
+  const h = await harness({intercept: () => offline ? {status: 503, retryAfter: '1800'} : undefined}).init();
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    const s = await h.tick();
+    assert.equal(s.state, 'running');
+    assert.equal(s.retryAttempts, attempt);
+    assert.equal(s.retryReason, 'HTTP_503');
+    assert.equal(s.nextRunAt, h.now() + 1800000);
+    if (attempt === 3) { await h.collector.pause(); await h.restart(); await h.collector.resume(); }
+  }
+  const end = await h.tick();
+  assert.equal(end.state, 'blocked');
+  assert.equal(end.error, 'RETRY_EXHAUSTED_HTTP_503');
+  assert.equal(end.cooldownUntil, h.now() + 1800000);
+  assert.equal(h.data.calls.length, 7);
+  for (let i = 1; i < 7; i++) assert.equal(h.data.calls[i].at - h.data.calls[i - 1].at, 1800000);
+  await h.restart(); await h.collector.tick();
+  offline = false;
+  await h.collector.resume(); h.advance(1799999); await h.collector.tick();
+  assert.equal(h.data.calls.length, 7);
+  await h.runUntil(s => s.state === 'completed');
+  assert.equal(h.data.calls[7].at, end.cooldownUntil);
+  assert.deepEqual(h.data.posts, [uid(1)]);
+});
+
+test('intermittent 503 reads reset after success and never weaken the 429 cooldown', async () => {
+  const h = await harness({intercept: (r, data) => {
+    const n = data.calls.length;
+    if (n <= 8) return {status: 429};
+    if (n === 9 || n === 11) return {status: 503};
+  }}).init();
+  for (let i = 0; i < 8; i++) {
+    const status = await h.tick();
+    assert.equal(status.state, 'running');
+    assert.equal(status.nextRunAt, h.now() + 600000);
+    assert.equal(status.retryAttempts, 0);
+  }
+  assert.equal((await h.tick()).retryAttempts, 1);
+  assert.equal((await h.tick()).retryAttempts, 0);
+  assert.equal((await h.tick()).retryAttempts, 1);
+  await h.runUntil(s => s.state === 'completed');
+});
+
+test('confirmed pre-dispatch pauses and missing CSRF do not consume add attempts', async () => {
+  for (const code of ['USER_PAUSED', 'CSRF_MISSING']) {
+    let prevented = 0, dispatched = 0;
+    const h = await harness({intercept: r => {
+      if (r.method !== 'POST') return;
+      if (prevented < 3) { prevented++; throw Error(code); }
+      dispatched++;
+      return {status: 500};
+    }}).init();
+    for (let n = 0; n < 3; n++) {
+      const s = await h.runUntil(s => s.state !== 'running');
+      assert.equal(s.state, code === 'USER_PAUSED' ? 'paused' : 'blocked');
+      assert.equal(s.counts.verifying, 0);
+      assert.equal(s.counts.pending, 1);
+      await h.restart();
+      assert.equal(h.collector.meta.current.attempts ?? 0, 0);
+      assert.equal(h.collector.status().retryUntil, 0);
+      await h.collector.resume();
+    }
+    const s = await h.runUntil(s => s.state !== 'running');
+    assert.equal(dispatched, 3);
+    assert.equal(s.error, 'UNRESOLVED_ITEMS');
+    assert.equal(s.counts.failed, 1);
+  }
+});
+
+test('a second sleep during individual ownership validation cannot settle a stale positive', async () => {
+  for (const step of ['write', 'confirm-auth-after']) {
+    let refreshing = false, read = false;
+    const h = await harness({intercept: (r, data) => {
+      if (!refreshing) return;
+      if (r.path === '/i/users/me/listings-states/' + uid(1)) read = true;
+      if (read && r.path === '/i/users/me') {
+        refreshing = false;
+        data.owned.delete(uid(1));
+        h.advance(30000);
+      }
+    }}).init();
+    await h.runUntil(() => h.collector.meta.step === step);
+    h.advance(60000);
+    h.data.owned.add(uid(1));
+    refreshing = true;
+    const stale = await h.tick();
+    assert.equal(stale.retryReason, 'VALIDATION_EXPIRED', step);
+    assert.equal(stale.counts.added + stale.counts.alreadyOwned + stale.counts.failed, 0);
+    assert.equal(stale.counts.verifying, Number(step === 'confirm-auth-after'));
+    assert.equal(h.data.posts.length, Number(step === 'confirm-auth-after'));
+    await h.restart();
+    if (step === 'confirm-auth-after') {
+      await h.runUntil(s => s.retryReason === 'ITEM_RETRY_WAIT');
+      assert.equal(h.data.posts.length, 1);
+      h.data.owned.add(uid(1));
+    }
+    const final = await h.runUntil(s => s.state !== 'running');
+    assert.equal(final.state, 'completed');
+    assert.equal(final.counts.added, 1);
+    assert.equal(h.data.posts.length, 1);
+  }
+});
+
+test('a stale negative on the third POST is reconciled without a fourth attempt or a false failure', async () => {
+  let posts = 0, refreshing = false, read = false;
+  const h = await harness({intercept: (r, data) => {
+    if (r.method === 'POST') { posts++; return {status: 500}; }
+    if (!refreshing) return;
+    if (r.path === '/i/users/me/listings-states/' + uid(1)) read = true;
+    if (read && r.path === '/i/users/me') {
+      refreshing = false;
+      data.owned.add(uid(1));
+      h.advance(31000);
+    }
+  }}).init();
+  await h.runUntil(() => posts === 3 && h.collector.meta.step === 'confirm-auth-after');
+  h.advance(60000);
+  refreshing = true;
+  const stale = await h.tick();
+  assert.equal(stale.retryReason, 'VALIDATION_EXPIRED');
+  assert.equal(stale.counts.verifying, 1);
+  assert.equal(stale.counts.failed, 0);
+  assert.equal(h.collector.meta.current.attempts, 3);
+  await h.restart();
+  const final = await h.runUntil(s => s.state !== 'running');
+  assert.equal(final.state, 'completed');
+  assert.equal(final.counts.added, 1);
+  assert.equal(posts, 3);
+});
+
+test('repeated expiry of refreshed confirmations is bounded and keeps the original POST pending', async () => {
+  let expire = true, reads = 0, pendingAccount = false;
+  const h = await harness({intercept: r => {
+    if (!expire) return;
+    if (r.path === '/i/users/me/listings-states/' + uid(1)) {
+      reads++;
+      pendingAccount = true;
+    } else if (pendingAccount && r.path === '/i/users/me') {
+      pendingAccount = false;
+      h.advance(30000);
+    }
+  }}).init();
+  const blocked = await h.runUntil(s => s.state !== 'running');
+  assert.equal(blocked.error, 'RETRY_EXHAUSTED_VALIDATION_EXPIRED');
+  assert.equal(blocked.retryAttempts, 6);
+  assert.equal(reads, 14);
+  assert.equal(blocked.counts.verifying, 1);
+  assert.equal(blocked.counts.added + blocked.counts.failed, 0);
+  assert.equal(h.data.posts.length, 1);
+  expire = false;
+  await h.restart();
+  await h.collector.resume();
+  const final = await h.runUntil(s => s.state !== 'running');
+  assert.equal(final.state, 'completed');
+  assert.equal(final.counts.added, 1);
+  assert.equal(h.data.posts.length, 1);
 });

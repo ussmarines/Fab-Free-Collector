@@ -24,7 +24,8 @@ function harness(options = {}) {
     const ok = json => ({status: 200, json});
     if (url.pathname === '/i/users/me') return ok({uid: data.account, isAnonymous: false});
     if (url.pathname === '/i/listings/search') {
-      const rows = url.searchParams.has('seller') ? data.catalog.filter(x => x.user.uid === QU) : data.catalog;
+      const rows = url.searchParams.has('seller') ? data.catalog.filter(x => x.user.uid === QU)
+        : url.searchParams.has('channels') ? data.catalog.filter(x => x.channels?.includes(url.searchParams.get('channels'))) : data.catalog;
       if (url.searchParams.get('count') === '0') return ok({aggregations: {listingType: {othersCount: 0, buckets: {all: {docCount: rows.length}}}}});
       const cursor = Number(url.searchParams.get('cursor') || 0), count = options.pageSize || 24;
       return ok({results: rows.slice(cursor, cursor + count), cursors: {next: cursor + count < rows.length ? String(cursor + count) : null}});
@@ -37,17 +38,17 @@ function harness(options = {}) {
     if (request.method === 'POST') {const id = url.pathname.split('/')[3]; data.posts.push(id); data.owned.add(id); return ok(null);}
     if (url.pathname.startsWith('/i/listings/')) {
       const id = url.pathname.split('/').pop(), row = data.catalog.find(x => x.uid === id);
-      return ok({uid: id, user: row.user, licenses: [{slug: 'personal', offerId: '0123456789abcdef0123456789abcdef', priceTier: {price: data.price, currencyCode: 'EUR'}}]});
+      return ok({uid: id, user: row.user, listingType: row.listingType, productType: row.productType, category: row.category, licenses: [{slug: 'personal', offerId: '0123456789abcdef0123456789abcdef', priceTier: {price: data.price, currencyCode: 'EUR'}}]});
     }
     throw Error('Unexpected mocked endpoint');
   }};
   const store = new FFC.MemoryStore();
-  const create = () => new FFC.Collector({transport, store, now: () => time, wait: async delay => {time += delay;}});
+  const create = () => new FFC.Collector({transport, store, safety: options.safety, now: () => time, wait: async delay => {time += delay;}});
   let collector = create();
   const api = {FFC, data, store, get collector() {return collector;}, now: () => time, advance: delay => {time += delay;}, restart: async () => {collector = create(); await collector.init(); return collector;},
     tick: async () => {time = Math.max(time, collector.status().nextRunAt || 0); return collector.tick();},
     runUntil: async predicate => {for (let i = 0; i < 2000; i++) {if (predicate(collector.status())) return collector.status(); await api.tick();} throw Error('Harness step budget exceeded');},
-    init: async (scope = 'quixel') => {await collector.init(); await collector.start(scope); return api;}};
+    init: async (scope = 'quixel', filters = null) => {await collector.init(); await collector.start(scope, filters); return api;}};
   return api;
 }
 export {loadCore, harness, QU, OTHER, uid};

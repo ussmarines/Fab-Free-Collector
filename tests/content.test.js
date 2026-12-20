@@ -34,7 +34,7 @@ test('rejects external endpoints, ambiguous free filters and non-library writes'
   assert.equal(h.calls.length, 0);
 });
 test('CSRF remains inside the same-origin request and is not included in its response', async () => {
-  const h = harness(), response = await h.send({path: '/i/listings/'+uid+'/add-to-library', method: 'POST', offerId});
+  const h = harness(), response = await h.send({path: '/i/listings/'+uid+'/add-to-library', method: 'POST', offerId, validUntil: Date.now() + 10000});
   assert.equal(response.ok, true);
   const [url, options] = h.calls[0];
   assert.equal(new URL(url).origin, 'https://www.fab.com');
@@ -55,4 +55,25 @@ test('network deadline covers reading the response body as well as headers', asy
   assert.equal(h.timers.size, 1);
   for (const callback of h.timers.values()) callback();
   assert.equal((await pending).error, 'REQUEST_TIMEOUT'); assert.equal(h.timers.size, 0);
+});
+
+test('content refuses expired or missing write validation before fetch', async () => {
+  const h = harness();
+  for (const validUntil of [undefined, Date.now() - 1, NaN]) {
+    const result = await h.send({method: 'POST', path: '/i/listings/' + uid + '/add-to-library', offerId, validUntil});
+    assert.equal(result.error, 'VALIDATION_EXPIRED');
+  }
+  assert.equal(h.calls.length, 0);
+});
+
+test('the isolated content script admits only the three supported free channels', async () => {
+  const h = harness();
+  const base = '/i/listings/search?is_free=1&sort_by=-firstPublishedAt&channels=';
+  for (const channel of ['uefn', 'metahuman', 'unreal-engine']) {
+    assert.equal((await h.send({path: base + channel})).ok, true);
+  }
+  for (const channel of ['unknown', 'uefn&seller=Quixel+Megascans', 'uefn&channels=metahuman']) {
+    assert.equal((await h.send({path: base + channel})).ok, false);
+  }
+  assert.equal(h.calls.length, 3);
 });

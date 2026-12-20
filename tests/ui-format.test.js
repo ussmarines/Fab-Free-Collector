@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCsv, describeError, formatDuration, normalizeState, primaryCommand, progressCopy, reviewPageInfo, reviewRecord, waitInfo } from '../extension/dashboard/app.js';
+import { createCsv, describeError, formatDuration, normalizeState, primaryCommand, progressCopy, scanProgress, reviewPageInfo, reviewRecord, waitInfo } from '../extension/dashboard/app.js';
 
 test('a ten-minute Fab cooldown remains readable and never displays negative time', () => {
   assert.equal(formatDuration(600000), '10:00');
@@ -159,4 +159,60 @@ test('recap navigation stays bounded to fifty records and disables unavailable p
   assert.deepEqual([last.start, last.end], [51, 51]);
   assert.equal(reviewPageInfo(-50, 500, 'true').end, 50);
   assert.equal(reviewPageInfo(0, 0, true).canNext, false);
+});
+
+test('scan progress follows the active pass, with a specific reason and a three-retry limit', () => {
+  const scan = {scope: 'all', unique: 24000, expected: 48408, pages: 1000, restarts: 2};
+  assert.equal(scanProgress(scan, 'en').percent, 49);
+  assert.equal(scanProgress({...scan, expected: null}, 'fr').percent, null);
+  assert.equal(scanProgress({...scan, expected: 100}, 'en').percent, null);
+  for (const language of ['en', 'fr']) {
+    const reasons = new Set();
+    for (const retryReason of ['SCAN_TOTAL_CHANGED', 'INCOMPLETE_SCAN', 'CATALOG_NO_PROGRESS', 'CURSOR_LOOP']) {
+      const wait = waitInfo({phase: 'waiting', retryAttempts: 2, retryReason, retryUntil: 10000}, 1, language);
+      assert.match(wait.attempts, /2 \/ 3/);
+      const {description} = progressCopy({phase: 'scanning', scan: {...scan, restartReason: retryReason}}, language);
+      assert.match(description, /2\/3/);
+      assert.ok(description.includes(wait.description));
+      reasons.add(description);
+    }
+    assert.equal(reasons.size, 4);
+  }
+});
+
+test('inactivity starts after the latest deadline and never overrides manual pauses', () => {
+  const state = {phase: 'scanning', lastUpdated: 1000, cooldownUntil: 601000, retryUntil: 301000, nextRunAt: 2000};
+  assert.doesNotMatch(progressCopy(state, 'en', 720999).title, /No activity/);
+  assert.match(progressCopy(state, 'en', 721000).title, /No activity/);
+  assert.match(progressCopy({...state, phase: 'collecting'}, 'fr', 721000).title, /Aucune activité/);
+  for (const phase of ['paused', 'stopped', 'complete', 'error', 'idle']) {
+    assert.doesNotMatch(progressCopy({...state, phase}, 'en', 800000).title, /No activity/);
+  }
+});
+
+test('a missing listing has a translated reason in the review', () => {
+  const record = {status: 'skipped', reason: 'LISTING_NOT_FOUND'};
+  assert.match(reviewRecord(record, 'fr').reason, /indisponible.*404/);
+  assert.match(reviewRecord(record, 'en').reason, /unavailable.*404/);
+});
+
+test('retry exhaustion explains each supported cause and limit in both languages', () => {
+  for (const language of ['en', 'fr']) {
+    const fallback = describeError('UNKNOWN', language);
+    for (const code of ['NETWORK_ERROR', 'VALIDATION_EXPIRED', 'HTTP_408', 'HTTP_500', 'HTTP_502', 'HTTP_503', 'HTTP_504']) {
+      const [title, help] = describeError('RETRY_EXHAUSTED_' + code, language);
+      assert.match(help, /6/);
+      if (code.startsWith('HTTP')) assert.ok(title.includes(code.slice(5)));
+      else assert.equal(title, describeError(code, language)[0]);
+    }
+    const explanations = new Set();
+    for (const code of ['SCAN_TOTAL_CHANGED', 'INCOMPLETE_SCAN', 'CATALOG_NO_PROGRESS', 'CURSOR_LOOP']) {
+      const [title, help] = describeError('SCAN_RETRY_EXHAUSTED_' + code, language);
+      assert.match(title, /3/);
+      assert.match(help, /Resume|Reprendre/);
+      explanations.add(help);
+    }
+    assert.equal(explanations.size, 4);
+    assert.deepEqual(describeError('RETRY_EXHAUSTED_UNKNOWN', language), fallback);
+  }
 });

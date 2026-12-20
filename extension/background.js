@@ -3,6 +3,8 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
 (() => {
   'use strict';
   const api = globalThis.browser ?? globalThis.chrome;
+  // Cover the full adaptive request interval (up to 3 s) without suspending between ownership checks.
+  const shortWaitMs = 5000;
   const alarmName = 'ffc-wake';
   const origin = 'https://www.fab.com';
   const workTabUrl = `${origin}/sellers/Quixel%20Megascans#ffc-work`;
@@ -10,7 +12,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
   let boundTabId = null, transportError = null;
   let gate = Promise.resolve();
   const exclusive = fn => { const task = gate.then(fn); gate = task.catch(() => {}); return task; };
-  function publicState(raw) {
+  function publicState(raw, report = false) {
     const counts = raw?.counts ?? {};
     const activeCooldown = Number(raw?.cooldownUntil) > Date.now();
     const activeRetry = Number(raw?.retryUntil) > Date.now();
@@ -21,13 +23,20 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
     else if (raw?.state === 'completed') phase = 'complete';
     else if (raw?.state === 'running' && (activeCooldown || activeRetry)) phase = 'waiting';
     else if (raw?.state === 'running') phase = raw.phase === 'scan' || raw.phase === 'auth' ? 'scanning' : 'collecting';
-    return { phase, scope: raw?.scope ?? 'quixel', total: counts.total ?? 0,
-      scanned: counts.total ?? 0, confirmed: counts.added ?? 0, alreadyOwned: counts.alreadyOwned ?? 0,
+    const scanning = !raw?.pendingScope && (raw?.phase === 'scan' || raw?.phase === 'auth');
+    const scan = scanning ? raw.scans?.[raw.scanIndex] : null;
+    const filters = !report && raw?.pendingScope ? raw.pendingFilters : raw?.filters;
+    return { phase, runId: raw?.runId ?? null, filters: filters ?? null, scan: scan ? {scope: scan.scope, pages: scan.pages, unique: scan.unique, expected: scan.expected,
+      restarts: scan.restarts, restartReason: scan.restartReason} : null, scope: (!report && raw?.pendingScope) || raw?.scope || 'quixel', checkingReplacement: Boolean(raw?.pendingScope), total: counts.total ?? 0,
+      ...(!report && raw?.pendingScope ? {retainedSelection: {
+        scope: raw.scope, filters: raw.filters ?? null, completed: raw.retainedCompleted === true
+      }} : {}),
+      scanned: raw?.scanned ?? counts.total ?? 0, confirmed: counts.added ?? 0, alreadyOwned: counts.alreadyOwned ?? 0,
       pending: (counts.pending ?? 0) + (counts.verifying ?? 0), skipped: counts.skipped ?? 0,
       verifying: counts.verifying ?? 0, canResume: ['paused', 'stopped', 'blocked'].includes(raw?.state) && Boolean(raw?.scope),
       failed: counts.failed ?? 0, nextRunAt: raw?.nextRunAt ?? null, cooldownUntil: raw?.cooldownUntil ?? null,
       retryUntil: raw?.retryUntil ?? null, retryAttempts: raw?.retryAttempts ?? 0, retryReason: raw?.retryReason ?? null,
-      lastError: raw?.error === 'NETWORK_ERROR' && transportError ? transportError : raw?.error ?? null, lastUpdated: Date.now(), current: raw?.current?.title ?? null };
+      lastError: raw?.error === 'NETWORK_ERROR' && transportError ? transportError : raw?.error ?? null, lastUpdated: phase === 'idle' ? null : raw?.lastActivityAt ?? null, current: raw?.current?.title ?? null };
   }
   async function fabTab() {
     const tabs = await api.tabs.query({ url: `${origin}/*` });
@@ -66,6 +75,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
       transportError = null;
       return result.result;
     } catch (error) {
+      if (error.message === 'VALIDATION_EXPIRED') throw error;
       // Tabs that were open before installation may not have a content script.
       // Leave that user page untouched and prepare one dedicated read context.
       if (request.method !== 'POST' && !intervention && tab?.url !== workTabUrl && /receiving end does not exist|could not establish connection|no matching message handler/i.test(error.message)) {
@@ -87,7 +97,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
   }
   async function init() {
     if (!initPromise) initPromise = (async () => {
-      collector = new globalThis.FFC.Collector({ transport: { request }, store: new globalThis.FFC.IndexedDbStore() });
+      collector = new globalThis.FFC.Collector({ transport: { request }, store: new globalThis.FFC.IndexedDbStore(), safety: api.storage.local });
       await collector.init();
       return collector;
     })().catch(error => { initPromise = null; throw error; });
@@ -111,7 +121,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
         if (status.state !== 'running') break;
         const due = Math.max(Number(status.cooldownUntil) || 0, Number(status.retryUntil) || 0, Number(status.nextRunAt) || 0);
         if (due > Date.now()) {
-          if (due - Date.now() > 1500) break;
+          if (due - Date.now() > shortWaitMs) break;
           await new Promise(resolve => setTimeout(resolve, Math.max(1, due - Date.now())));
         }
         await exclusive(() => engine.tick());
@@ -129,7 +139,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
       const current = collector?.status();
       if (!intervention && current?.state === 'running') {
         const due = Math.max(Number(current.cooldownUntil) || 0, Number(current.retryUntil) || 0, Number(current.nextRunAt) || 0);
-        if (due - Date.now() <= 1500) setTimeout(() => { void pump(); }, 0);
+        if (due - Date.now() <= shortWaitMs) setTimeout(() => { void pump(); }, 0);
         else void wakeAlarm(current);
       }
     }
@@ -142,11 +152,26 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
   }
   function safeReport(report) {
     const fields = ['uid', 'title', 'status', 'scope', 'verifiedAt', 'price', 'currency', 'license', 'reason'];
-    return { status: publicState(report.status), records: (report.records ?? []).map(record => {
+    const raw = report.status;
+    let status = publicState(raw, true);
+    let pendingSearch;
+    if (raw?.pendingScope) {
+      const {scope, filters, phase, lastError, lastUpdated, canResume, cooldownUntil, retryUntil} = publicState(raw);
+      pendingSearch = {scope, filters, phase, lastError, lastUpdated, canResume, cooldownUntil, retryUntil};
+      const saved = raw.retainedStatus;
+      // Older checkpoints only prove completion when the collector verified every pass.
+      status = publicState({...raw, pendingScope: null, state: raw.retainedCompleted ? 'completed' : saved?.state,
+        phase: saved?.phase, error: saved?.error ?? null, lastActivityAt: saved?.lastActivityAt ?? null,
+        nextRunAt: null, cooldownUntil: null, retryUntil: null, retryAttempts: 0, retryReason: null}, true);
+      if (!saved && !raw.retainedCompleted) status.phase = 'partial';
+      status.canResume = false;
+    }
+    return { status, ...(pendingSearch ? {pendingSearch} : {}), records: (report.records ?? []).map(record => {
       const row = {};
       for (const key of fields) if (['string', 'number', 'boolean'].includes(typeof record[key]) || record[key] === null) row[key] = record[key];
       if (typeof row.uid === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(row.uid)) {
-        row.url = `${origin}/${row.reason === 'BUNDLE_REQUIRES_SITE_FLOW' ? 'bundles' : 'listings'}/${row.uid}`;
+        if (record.isBundle === true) row.isBundle = true;
+        row.url = `${origin}/${row.isBundle || row.reason === 'BUNDLE_REQUIRES_SITE_FLOW' ? 'bundles' : 'listings'}/${row.uid}`;
       }
       return row;
     }) };
@@ -156,9 +181,9 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
     switch (message.type) {
       case 'FFC_STATUS': return { ok: true, state: publicState(engine.status()) };
       case 'FFC_START':
-        if (!['quixel', 'all'].includes(message.scope)) throw Error('INVALID_SCOPE');
+        if (!['quixel', 'metahuman', 'unreal-engine', 'uefn', 'all'].includes(message.scope)) throw Error('INVALID_SCOPE');
         intervention = true;
-        try { await exclusive(async () => { await engine.start(message.scope); boundTabId = null; transportError = null; }); } finally { intervention = false; }
+        try { await exclusive(async () => { await engine.start(message.scope, message.filters); boundTabId = null; transportError = null; }); } finally { intervention = false; }
         void pump(); break;
       case 'FFC_PAUSE':
       case 'FFC_STOP':

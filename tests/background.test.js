@@ -1,9 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { readFile } from 'node:fs/promises';
+import {harness as collectorHarness, QU, uid} from './helpers/core-harness.js';
 
-const source = await readFile(new URL('../extension/background.js', import.meta.url), 'utf8');
+// Node isolates test files. Each import creates a fresh worker with its own listeners.
+let wakeId = 0;
+async function loadWorker(bindings, ready = turn) {
+  const previous = new Map(Object.keys(bindings).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  try {
+    Object.assign(globalThis, bindings);
+    await import(`../extension/background.js?wake=${++wakeId}`);
+    await ready();
+  } finally {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+}
 const fabUrl = 'https://www.fab.com/listings/00000000-0000-0000-0000-000000000001';
 const write = { path: '/i/listings/00000000-0000-0000-0000-000000000001/add-to-library', method: 'POST', offerId: '0'.repeat(32) };
 const turn = () => new Promise(resolve => setImmediate(resolve));
@@ -38,8 +51,7 @@ async function harness({ query, get, create, send, stop, report, review, initial
       async sendMessage(id, message) { calls.push({ id, request: message.request }); return send ? send(id, message) : { ok: true, result: { status: 200, json: {} } }; }
     }
   };
-  vm.runInNewContext(source, { chrome: api, FFC: { Collector, IndexedDbStore: class {} }, Date, Promise, setTimeout, clearTimeout });
-  await turn();
+  await loadWorker({ chrome: api, FFC: { Collector, IndexedDbStore: class {} } });
   return {
     calls, queries, reads, created, request: value => transport.request(value),
     command: message => new Promise(resolve => {
@@ -173,4 +185,170 @@ test('public report links use canonical Fab routes and never copy private fields
   assert.equal(result.report.records[2].url, undefined);
   assert.ok(!JSON.stringify(result.report).includes('private-test-binding'));
   assert.ok(!JSON.stringify(result.report).includes('example.invalid'));
+});
+
+test('status polling preserves the checkpoint time and separates the active scan from total listings', async () => {
+  const scan = {scope: 'all', unique: 24000, pages: 1000, expected: 48408, restarts: 1, restartReason: 'SCAN_TOTAL_CHANGED'};
+  const h = await harness({initialStatus: {state: 'running', phase: 'scan', scope: 'all', counts: {total: 48388},
+    nextRunAt: Date.now() + 60000, lastActivityAt: 12345, scanIndex: 1, scans: [{}, {...scan, cursor: 'private'}]}});
+  for (let i = 0; i < 2; i++) {
+    const {state} = await h.command({type: 'FFC_STATUS'});
+    assert.equal(state.lastUpdated, 12345);
+    assert.equal(state.scanned, 48388);
+    assert.deepEqual({...state.scan}, scan);
+  }
+});
+
+test('a pending search keeps its filters separate from the counters and exported report', async () => {
+  const status = {state: 'blocked', phase: 'auth', error: 'ACCOUNT_CHANGED', scope: 'quixel',
+    filters: ['material/organic'], pendingScope: 'uefn', pendingFilters: ['audio'], counts: {total: 3, added: 1, skipped: 2}};
+  const h = await harness({initialStatus: status, report: {status, records: []}});
+  const {state} = await h.command({type: 'FFC_STATUS'});
+  const {report} = await h.command({type: 'FFC_EXPORT'});
+  assert.equal(state.scope, 'uefn');
+  assert.deepEqual([...state.filters], ['audio']);
+  assert.equal(state.retainedSelection.scope, 'quixel');
+  assert.deepEqual([...state.retainedSelection.filters], ['material/organic']);
+  assert.equal(report.status.scope, state.retainedSelection.scope);
+  assert.deepEqual(report.status.filters, state.retainedSelection.filters);
+  assert.equal(report.status.confirmed, state.confirmed);
+  assert.equal(report.status.skipped, state.skipped);
+  assert.equal('retainedSelection' in report.status, false);
+  assert.equal(report.status.phase, 'partial');
+  assert.equal(report.status.lastError, null);
+  assert.equal(report.pendingSearch.lastError, 'ACCOUNT_CHANGED');
+});
+
+test('JSON counts distinct examined listings before filtering, including overlap between passes', async () => {
+  const catalog = Array.from({length: 50}, (_, i) => ({uid: uid(i + 1), user: {uid: QU},
+    title: 'fixture', productType: i ? '3d-model' : 'material', category: {path: 'organic'}}));
+  const h = await collectorHarness({catalog, pageSize: 10}).init('all', ['material/organic']);
+  const done = await h.runUntil(s => s.state === 'completed');
+  assert.deepEqual(Array.from(done.scans, s => s.unique), [50, 50]);
+  const account = h.data.account;
+  const read = async () => {
+    const bridge = await harness({report: await h.collector.exportReport()});
+    return JSON.parse(JSON.stringify((await bridge.command({type: 'FFC_EXPORT'})).report));
+  };
+  const original = await read();
+  assert.equal(original.status.scanned, 50);
+  assert.equal(original.status.total, 1);
+  assert.equal(original.records.length, 1);
+  assert.equal(original.pendingSearch, undefined);
+  h.data.account = 'another-account';
+  for (const scope of ['uefn', 'unreal-engine']) {
+    await h.collector.start(scope, ['audio']);
+    await h.tick();
+    await h.restart();
+    const saved = await read();
+    assert.equal(saved.status.phase, 'complete');
+    assert.equal(saved.status.lastError, null);
+    assert.equal(saved.status.lastUpdated, original.status.lastUpdated);
+    assert.equal(saved.status.scanned, 50);
+    assert.equal(saved.status.total, 1);
+    assert.deepEqual(saved.records, original.records);
+    assert.equal(saved.pendingSearch.scope, scope);
+    assert.equal(saved.pendingSearch.lastError, 'ACCOUNT_CHANGED');
+  }
+  h.data.account = account;
+  await h.collector.resume();
+  await h.tick();
+  const next = await read();
+  assert.equal(next.pendingSearch, undefined);
+  assert.equal(next.status.scanned, 0);
+});
+
+test('a paused report stays paused while the replacement is blocked', async () => {
+  const h = await collectorHarness().init();
+  await h.runUntil(() => h.collector.meta.step === 'summary');
+  await h.collector.pause();
+  h.data.account = 'another-account';
+  await h.collector.start('uefn', ['audio']);
+  await h.tick();
+  await h.restart();
+  const bridge = await harness({report: await h.collector.exportReport()});
+  const {report} = await bridge.command({type: 'FFC_EXPORT'});
+  assert.equal(report.status.phase, 'paused');
+  assert.equal(report.status.lastError, null);
+  assert.equal(report.pendingSearch.phase, 'error');
+  assert.equal(report.pendingSearch.lastError, 'ACCOUNT_CHANGED');
+});
+
+test('a pre-dispatch validation expiry from the content script is preserved', async () => {
+  const h = await harness({send: () => ({ok: false, error: 'VALIDATION_EXPIRED'})});
+  await assert.rejects(h.request(write), /VALIDATION_EXPIRED/);
+});
+
+test('scan counters stay available during waits and manual intervention, but not during acquisition', async () => {
+  const scan = {scope: 'all', unique: 24000, pages: 1000, expected: 48388, restarts: 0, restartReason: null};
+  for (const state of ['running', 'paused', 'stopped', 'blocked']) {
+    const h = await harness({initialStatus: {state, phase: 'scan', scope: 'all', scans: [scan], scanIndex: 0,
+      cooldownUntil: Date.now() + 600000, nextRunAt: Date.now() + 600000}});
+    const response = await h.command({type: 'FFC_STATUS'});
+    assert.deepEqual({...response.state.scan}, scan);
+    if (state === 'running') assert.equal(response.state.phase, 'waiting');
+  }
+  const collecting = await harness({initialStatus: {state: 'paused', phase: 'detail', scans: [scan], scanIndex: 0}});
+  assert.equal((await collecting.command({type: 'FFC_STATUS'})).state.scan, null);
+});
+
+test('worker wakes after throttling without looping on account checks', {timeout: 15000}, async () => {
+  for (const scope of ['quixel', 'metahuman', 'uefn', 'unreal-engine', 'all']) {
+    for (const failures of [3, 4]) {
+      let left = failures;
+      const item = {uid: uid(1), title: 'fixture', user: {uid: QU}, channels: [scope],
+        productType: '3d-model', category: {path: 'characters-creatures'}};
+      const h = await collectorHarness({catalog: [item], intercept: () => {
+        if (left-- > 0) return {status: 429, retryAfter: '900'};
+      }}).init(scope, ['3d-model/characters-creatures']);
+      // Recreate the worker on alarm wakes, retaining the real collector checkpoint.
+      for (let wake = 0; wake < failures + 5; wake++) {
+        const engine = await h.restart(), event = {addListener() {}};
+        const finished = deferred();
+        let alarm = 0, scheduled = 0;
+        const chrome = {
+          alarms: {onAlarm: event, async create(name, options) {
+            alarm = options.when;
+            if (++scheduled === 3) finished.resolve();
+          }, async clear() { finished.resolve(); }},
+          storage: {local: {async set() {}}}, action: {onClicked: event},
+          runtime: {onMessage: event, onStartup: event, onInstalled: event}
+        };
+        await loadWorker({
+          FFC: {Collector: class {constructor() {return engine;}}, IndexedDbStore: class {}},
+          Date: {now: h.now}, chrome,
+          setTimeout(fn, delay) {
+            if (delay) {h.advance(delay); fn();}
+            else { scheduled = 0; setImmediate(fn); }
+          }
+        }, async () => { await finished.promise; await turn(); });
+        if (engine.status().state !== 'running') break;
+        h.advance(Math.max(0, alarm - h.now()));
+      }
+      assert.equal(h.collector.status().state, 'completed', scope);
+      assert.deepEqual(h.data.posts, [item.uid]);
+      for (let i = 0; i < failures; i++) assert.ok(h.data.calls[i + 1].at - h.data.calls[i].at >= 900000);
+    }
+  }
+});
+
+test('account checks after a filtered scan keep the dashboard in collection mode', async () => {
+  const catalog = Array.from({length: 50}, (_, i) => ({uid: uid(i + 1), user: {uid: QU},
+    title: 'fixture', productType: i ? '3d-model' : 'material', category: {path: 'organic'}}));
+  const h = await collectorHarness({catalog}).init('quixel', ['material/organic']);
+  await h.runUntil(s => s.scans[0].complete);
+  const steps = [];
+  for (let i = 0; i < 20 && h.collector.status().state === 'running'; i++) {
+    const raw = h.collector.status();
+    // The real engine is advanced below. Keep the transport stub's scheduler idle.
+    const bridge = await harness({initialStatus: {...raw, nextRunAt: Date.now() + 60000}});
+    const {state} = await bridge.command({type: 'FFC_STATUS'});
+    assert.equal(state.phase, 'collecting', h.collector.meta.step);
+    assert.equal(state.total, 1);
+    assert.equal(state.scan, null);
+    steps.push(h.collector.meta.step);
+    await h.tick();
+  }
+  assert.ok(steps.includes('claim-auth-before') && steps.includes('claim-auth-after'));
+  assert.equal(h.collector.status().state, 'completed');
 });

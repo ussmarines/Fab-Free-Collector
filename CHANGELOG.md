@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.3.0
+
+- Count distinct listings before filtering in JSON exports and keep the saved report’s status separate from a pending search during account verification.
+
+- Keep a completed empty report at 100% during an account change, including after reload. An unfinished scan with zero results stays incomplete.
+
+- Keep the saved report’s catalogue and filters with its counters while Fab verifies the account for a pending search.
+
+- Show the collection’s catalogue and filters in the progress panel while users prepare a separate search.
+
+- Keep the prepared catalogue when pausing again, protect drafts while the dashboard loads and preserve other catalogues’ filters when a new collection starts.
+
+- Restore the selected catalogue and per-catalogue filter drafts after a dashboard reload in the same tab, including empty selections. Resume keeps the original run filters.
+
+- Discard individual ownership results that expire during a second interruption. Recheck ownership before counting an item or declaring an addition unsuccessful, even after the third attempt.
+
+- Preserve filter drafts through pause and resume without changing the saved run. Recheck expired batch results before counting items as already owned, including after sleep.
+
+- Refresh ownership after 30 seconds, including when a browser wakes mid-batch. Keep the ten-second account and price checks.
+- Remember each catalogue's filter choices while the dashboard is open. On the first switch, carry over compatible selections only.
+
+- Recheck ownership across the remaining batch after automatic waits and reconcile pending additions first.
+- Keep empty reports until account verification, show completed empty searches at 100%, and match a bundle's product type in either field.
+
+- Check conflicting duplicate listings and product types against the detail page. Keep known bundles without individual licenses in the manual report.
+- Restore unused add attempts after a confirmed pre-dispatch pause or missing CSRF token. Keep the collection progress visible during ownership checks.
+
+- Keep short pacing waits inside the worker after repeated throttling so ownership verification can finish. Server deadlines still apply.
+- Remember bundle markers across scans and reloads. Resolve missing product types, conflicting category roots and malformed channels before adding anything.
+- Show a checked parent when all visible subcategories are selected, preserving the explicit choices.
+
+- Reject contradictory channel metadata in search results and listing details. Keep uncertain additions open if the offer or channel changes.
+- Refresh the filters and report for each new run even when counts match. A new search drops the previous item's local wait while keeping server deadlines.
+
+- Select Quixel, MetaHuman, Unreal Engine, UEFN or all free products, with multiple product types and expandable categories in English and French.
+- Refresh ownership and price on resume. Discard ownership results obtained under another Fab account, including interrupted add confirmations.
+
+- Restart failed scans correctly after Stop and keep scan progress visible while waiting or paused.
+- Check incomplete search categories on listing pages and report unverifiable categories. Keep uncertain additions unresolved if their category changes or disappears.
+- Preserve read retry limits when the background worker restarts and revalidates ownership.
+- Prioritize regular zero-price offers over promotions and limit automatic HTTP 503 read retries to six while honoring server deadlines.
+
+- Keep the previous report until the original account is verified for a new search.
+- Recover saved pauses, stops and server waits after IndexedDB write failures using local extension storage.
+- Honor longer server delays on HTTP errors, maintain request spacing after slow saves and repair verified legacy completions.
+
+- Reset read retries when a listing is skipped and handle items that become due during a queue lookup.
+- Preserve completed runs when a late Stop arrives. Explain exhausted read and scan retries in English and French.
+- Clarify when failed products receive another set of three add attempts.
+
+- Respect HTTP 503 delays after add requests and reconcile ownership before retrying.
+- Recheck validation expiry after storage and tab delays, before sending an add request.
+- Continue past missing listing details (404) and retain unresolved additions for review.
+- Allow a different scope for a new search without changing the saved scope on resume.
+
+- Show progress for the current Quixel or full catalogue pass, with a reason and attempt number for automatic rescans.
+- Show the last saved activity and warn after two minutes without activity outside scheduled waits.
+
 ## 0.2.2
 
 - Include the official Chrome Web Store link in the English and French installation guide bundled in the combined GitHub ZIP.

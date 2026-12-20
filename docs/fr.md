@@ -2,7 +2,7 @@
 
 Ajoutez les ressources gratuites à votre bibliothèque Fab, avec une progression enregistrée dans le navigateur et la possibilité de reprendre plus tard.
 
-L'extension propose un périmètre **Quixel Megascans**, prioritaire, ou **tous les produits gratuits Fab**. Elle utilise votre session Fab habituelle. Aucun mot de passe Epic n'est demandé par le collecteur.
+Vous pouvez choisir **Quixel Megascans**, **MetaHuman**, **Unreal Engine**, **UEFN** ou **Tous les gratuits**. La recherche globale commence par Quixel. Elle utilise votre session Fab habituelle. Aucun mot de passe Epic n'est demandé par le collecteur.
 
 [README anglais](../README.md) · [Versions](https://github.com/ussmarines/Fab-Free-Collector/releases) · [Confidentialité](../PRIVACY.md)
 
@@ -10,9 +10,9 @@ L'extension propose un périmètre **Quixel Megascans**, prioritaire, ou **tous 
 
 **Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), puis ouvrez [Fab](https://www.fab.com/), connectez-vous normalement et lancez le collecteur depuis son icône.
 
-Pour Firefox ou une installation manuelle sur Chromium, téléchargez **`fab-free-collector-0.2.2.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+Pour Firefox ou une installation manuelle sur Chromium, téléchargez **`fab-free-collector-0.3.0.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
 
-La version 0.2.2 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
+La version 0.3.0 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
 ### Chrome, Edge, Brave et navigateurs Chromium
 
@@ -36,11 +36,21 @@ Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les
 
 Cette installation disparaît à la fermeture de Firefox. Une installation permanente dans Firefox standard exige un **XPI signé par Mozilla**. L'archive ZIP de GitHub ne remplace pas cette signature. [Détails](releases.md#browser-signatures).
 
-Les archives séparées `fab-free-collector-0.2.2-chromium.zip` et `fab-free-collector-0.2.2-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
+Les archives séparées `fab-free-collector-0.3.0-chromium.zip` et `fab-free-collector-0.3.0-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
 ## Scanner et collecter
 
-Gardez un onglet `https://www.fab.com/` ouvert et connecté au compte souhaité. Dans le tableau de bord, choisissez la langue FR ou EN, puis Quixel ou Tous les gratuits. Cliquez sur **Démarrer la collecte** : la recherche identifie les ressources avant leur ajout.
+Gardez un onglet `https://www.fab.com/` ouvert et connecté au compte souhaité. Dans le tableau de bord, choisissez la langue FR ou EN, puis le catalogue. Ouvrez **Types de produits** et cochez une ou plusieurs familles. La flèche à droite de chaque ligne donne accès aux catégories. Par exemple, pour des vêtements MetaHuman, choisissez **MetaHuman**, dépliez **3D** et cochez **Vêtements et accessoires**. Pour retirer tous les filtres, cochez **Tous les produits**.
+
+Le panneau **Votre collecte** affiche le catalogue, les types de produits et les catégories de la collecte en cours, même si vous préparez une autre recherche pendant une pause. Ce récapitulatif reste visible une fois la collecte terminée.
+
+Pendant la vérification du compte Fab, **Bilan conservé** indique le catalogue et les filtres associés aux compteurs et aux exports. **Recherche en attente** affiche séparément la nouvelle sélection. Si le compte a changé, reconnectez-vous au compte d’origine et cliquez sur **Reprendre**.
+
+Dans l’export JSON, `status.scanned` compte les ressources distinctes examinées avant filtrage. Une ressource vue dans les passages Quixel et global ou lors d’une nouvelle tentative ne compte qu’une fois. `status.total` indique combien de ressources figurent dans `records` après filtrage. Pendant la vérification du compte, `status` décrit le bilan conservé. La sélection en attente, son état et son éventuelle erreur figurent dans `pendingSearch`. Pour les anciennes sauvegardes dont l’état précédent est inconnu, l’export indique `partial` sauf si la fin de la collecte est vérifiée.
+
+Vous pouvez modifier le catalogue et les filtres dès que le tableau de bord a chargé l’état de la collecte. Vos choix restent dans la session de l’onglet après actualisation. À la prochaine pause, vous retrouvez la sélection préparée pour une nouvelle recherche. Démarrer une collecte remplace les choix du catalogue concerné et conserve ceux des autres catalogues. Si la sélection est vide, choisissez au moins un filtre ou cochez **Tous les produits**.
+
+Cliquez sur **Démarrer la collecte**. Le compteur de recherche couvre tout le catalogue gratuit choisi. Seules les ressources qui correspondent à votre sélection passent dans la file. **Reprendre** conserve la sélection initiale et vérifie à nouveau le compte, la possession et le prix avant tout ajout. Pour appliquer les choix préparés pendant une pause, utilisez **Nouvelle recherche**.
 
 Seules les offres éligibles à zéro euro sont ajoutées. Les offres payantes ou ambiguës sont ignorées. L'extension ajoute les ressources à votre bibliothèque ; elle ne télécharge pas leurs fichiers.
 

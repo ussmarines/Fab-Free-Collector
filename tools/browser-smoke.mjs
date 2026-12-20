@@ -13,9 +13,66 @@ const bundleUid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b1256f';
 const promotionUid = 'c6f6bf49-5311-4cbf-a2e4-db3f63b12570';
 const hostileBundleTitle = '<img src=x onerror=alert(1)> Synthetic free bundle';
 const offerId = 'e6efacc62f0944aabbaaee03df960d78';
+let uefnSearches = 0;
+let fixtureAccount = 'synthetic-smoke-account';
 let owned = false, writes = 0, bundleWrites = 0, promotionWrites = 0, catalogChecks = 0;
 const html = '<!doctype html><meta charset="utf-8"><title>Local Fab fixture — no real account</title><p>Isolated test fixture</p>';
 const json = value => ({ status: 200, contentType: 'application/json', body: JSON.stringify(value) });
+
+async function checkFilters(page) {
+  await page.locator('#filter-picker summary').click();
+  for (const [channel, count] of [['quixel', 4], ['metahuman', 4], ['unreal-engine', 13], ['uefn', 10], ['all', 14]]) {
+    await page.locator('input[name=scope][value="' + channel + '"]').check();
+    assert.equal(await page.locator('.filter-row').count(), count);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  }
+  await page.locator('input[name=scope][value="quixel"]').check();
+  await page.locator('[aria-controls="categories-brush"]').click();
+  const brushes = page.locator('input[value="brush"]');
+  await page.locator('input[value="brush/art-traditional"]').check();
+  assert.equal(await brushes.evaluate(input => input.indeterminate), true);
+  await page.locator('input[value="brush/damage-grunge"]').check();
+  assert.equal(await brushes.isChecked(), true);
+  assert.equal(await brushes.evaluate(input => input.indeterminate), false);
+  assert.equal(await page.locator('#filter-count').textContent(), '2');
+  await brushes.uncheck();
+  assert.equal(await page.locator('#categories-brush input:checked').count(), 0);
+  await page.locator('input[value="*"]').check();
+  await page.locator('input[value="metahuman"]').check();
+  await page.locator('[aria-controls="categories-3d-model"]').click();
+  await page.locator('input[value="3d-model/characters-creatures"]').check();
+  await page.locator('input[value="animation"]').check();
+  assert.match(await page.locator('#filter-summary').textContent(), /Characters|Personnages/);
+  assert.equal(await page.locator('input[value="*"]').isChecked(), false);
+  await page.locator('input[value="*"]').check();
+  await page.locator('input[value="uefn"]').check();
+  await page.locator('input[value="audio"]').check();
+  await page.locator('input[value="vfx"]').check();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.locator('#filter-picker summary').click();
+}
+
+async function checkScanWait(page) {
+  const proof = await page.evaluate(async () => {
+    const {render} = await import('./app.js');
+    const scan = {scope: 'all', unique: 24000, expected: 48388, pages: 1000, restarts: 0};
+    const values = [];
+    for (const phase of ['scanning', 'waiting', 'paused', 'stopped', 'error']) {
+      render({phase, scan, total: 48388, pending: 48388, scope: 'all',
+        cooldownUntil: phase === 'waiting' ? Date.now() + 600000 : 0,
+        retryReason: phase === 'waiting' ? 'HTTP_503' : null, retryAttempts: phase === 'waiting' ? 2 : 0});
+      values.push({detail: document.querySelector('#progress-detail').textContent,
+        percent: document.querySelector('#progress').value, overflow: document.documentElement.scrollWidth > innerWidth});
+    }
+    return values;
+  });
+  assert.match(proof[0].detail.replace(/[^0-9]/g, ''), /^24000483881000$/);
+  for (const value of proof) {
+    assert.equal(value.detail, proof[0].detail);
+    assert.equal(value.percent, 49);
+    assert.equal(value.overflow, false);
+  }
+}
 
 // Serialized into each isolated browser. This creates only a named synthetic fixture DB.
 async function nativeStoreV2Proof({seller}) {
@@ -122,8 +179,13 @@ try {
     if (url.protocol === 'chrome-extension:') return route.continue();
     if (url.origin !== 'https://www.fab.com') return route.abort();
     if (!url.pathname.startsWith('/i/')) return route.fulfill({ status: 200, contentType: 'text/html', body: html });
-    if (url.pathname === '/i/users/me') return route.fulfill(json({uid: 'synthetic-smoke-account', isAnonymous: false}));
+    if (url.pathname === '/i/users/me') return route.fulfill(json({uid: fixtureAccount, isAnonymous: false}));
     if (url.pathname === '/i/listings/search') {
+      if (url.searchParams.get('channels') === 'uefn') {
+        assert.equal(url.searchParams.get('is_free'), '1');
+        assert.equal(url.searchParams.has('seller'), false);
+        uefnSearches++;
+      }
       if (url.searchParams.get('count') === '0') {
         catalogChecks++;
         return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: 2}, bundle: {docCount: 1}}}}, results: [], cursors: {next: null}}));
@@ -139,7 +201,7 @@ try {
       return route.fulfill(json(url.search ? url.searchParams.getAll('listing_ids').map(state) : state(url.pathname.split('/').at(-1))));
     }
     if (url.pathname === '/i/listings/'+uid) return route.fulfill(json({uid, listingType: '3d-model', user: {uid: seller}, licenses: [{slug: 'personal', offerId, priceTier: {price: 0, discountedPrice: null, currencyCode: 'EUR'}}]}));
-    if (url.pathname === '/i/listings/'+bundleUid) return route.fulfill(json({uid: bundleUid, listingType: 'bundle', user: {uid: seller}, licenses: [{slug: 'personal', offerId: 'f'.repeat(32), priceTier: {price: 0, discountedPrice: null, currencyCode: 'EUR'}}]}));
+    if (url.pathname === '/i/listings/'+bundleUid) return route.fulfill(json({uid: bundleUid, productType: '3d-model', user: {uid: seller}, licenses: uefnSearches ? [] : [{slug: 'personal', offerId: 'f'.repeat(32), priceTier: {price: 0, discountedPrice: null, currencyCode: 'EUR'}}]}));
     if (url.pathname === '/i/listings/'+promotionUid) return route.fulfill(json({uid: promotionUid, listingType: '3d-model', user: {uid: seller}, licenses: [{slug: 'personal', offerId: 'd'.repeat(32), priceTier: {price: 49.99, discountedPrice: 0, currencyCode: 'EUR'}}]}));
     if (url.pathname === '/i/listings/'+bundleUid+'/add-to-library') {
       bundleWrites++;
@@ -165,6 +227,18 @@ try {
   await dashboard.goto(`chrome-extension://${extensionId}/dashboard/index.html`);
   const errors = []; dashboard.on('pageerror', error => errors.push(error.message));
   const send = async message => dashboard.evaluate(message => chrome.runtime.sendMessage(message), message);
+  async function waitForStatus(predicate) {
+    const until = Date.now() + 30000;
+    let state;
+    do {
+      const result = await send({type: 'FFC_STATUS'});
+      assert.equal(result.ok, true);
+      state = result.state;
+      if (predicate(state)) return state;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    } while (Date.now() < until);
+    assert.fail('Unexpected final fixture state ' + JSON.stringify(state));
+  }
   assert.equal((await send({type: 'FFC_STATUS'})).state.phase, 'idle');
   await dashboard.locator('#primary-action').waitFor({state: 'visible'});
   await dashboard.waitForFunction(() => !document.getElementById('primary-action').disabled);
@@ -294,6 +368,116 @@ try {
   }, {uid,seller});
   assert.deepEqual(dbProof, {uid,revision:1,conflict:true});
   assert.deepEqual(await dashboard.evaluate(nativeStoreV2Proof,{seller}), expectedStoreV2);
+  fixtureAccount = 'different-fixture-account';
+  assert.equal((await send({type: 'FFC_START', scope: 'uefn', filters: ['audio']})).ok, true);
+  await waitForStatus(state => state.lastError === 'ACCOUNT_CHANGED');
+  await dashboard.reload();
+  await dashboard.locator('#replacement-summary').waitFor();
+  assert.equal(await dashboard.locator('#run-scope').textContent(), 'Quixel');
+  assert.equal(await dashboard.locator('#run-filters').textContent(), 'All products');
+  assert.equal(await dashboard.locator('#replacement-scope').textContent(), 'UEFN');
+  assert.equal(await dashboard.locator('#replacement-filters').textContent(), 'Audio');
+  assert.equal(await dashboard.locator('#progress-detail').textContent(), 'Saved report · 3 / 3 processed');
+  assert.equal(await dashboard.locator('#percentage').isVisible(), false);
+  const retained = (await send({type: 'FFC_EXPORT'})).report;
+  assert.equal(retained.status.scope, 'quixel');
+  assert.equal(retained.status.phase, 'complete');
+  assert.equal(retained.status.lastError, null);
+  assert.equal(retained.status.scanned, 3);
+  assert.equal(retained.pendingSearch.scope, 'uefn');
+  assert.deepEqual(retained.pendingSearch.filters, ['audio']);
+  assert.equal(retained.pendingSearch.lastError, 'ACCOUNT_CHANGED');
+  assert.equal(retained.status.filters, null);
+  assert.equal(retained.status.confirmed, 1);
+  assert.equal(await dashboard.locator('#confirmed').textContent(), String(retained.status.confirmed));
+  assert.equal(await dashboard.locator('#skipped').textContent(), String(retained.status.skipped));
+  assert.deepEqual(retained.records, report.records);
+  assert.equal(writes, 1);
+  fixtureAccount = 'synthetic-smoke-account';
+  assert.equal((await send({type: 'FFC_RESUME'})).ok, true);
+  await waitForStatus(state => state.phase === 'complete' && state.scope === 'uefn');
+  await dashboard.waitForFunction(() => document.querySelector('#run-scope').textContent === 'UEFN');
+  assert.equal(await dashboard.locator('#replacement-summary').isVisible(), false);
+  assert.equal(await dashboard.locator('#run-filters').textContent(), 'Audio');
+  assert.equal(await dashboard.locator('#confirmed').textContent(), '0');
+  assert.equal(writes, 1);
+  console.log('PASS: Chromium keeps the original report when the Fab account changes');
+  // A fresh search may change scope. Resume must keep the original checkpoint.
+  assert.equal((await send({type: 'FFC_START', scope: 'all'})).ok, true);
+  assert.equal((await send({type: 'FFC_STOP'})).ok, true);
+  await dashboard.waitForFunction(() => !document.getElementById('new-search').hidden);
+  const quixel = dashboard.locator('input[name="scope"][value="quixel"]');
+  assert.equal(await quixel.isEnabled(), true);
+  await quixel.check();
+  await dashboard.evaluate(async () => {
+    const {render} = await import('./app.js');
+    render((await chrome.runtime.sendMessage({type: 'FFC_STATUS'})).state);
+  });
+  assert.equal(await quixel.isChecked(), true);
+  await dashboard.locator('#primary-action').click();
+  await dashboard.waitForFunction(() => document.getElementById('scope-fieldset').disabled && !document.getElementById('stop').hidden);
+  assert.equal((await send({type: 'FFC_STATUS'})).state.scope, 'all');
+  await dashboard.locator('#stop').click();
+  await dashboard.waitForFunction(() => !document.getElementById('new-search').hidden);
+  await quixel.check();
+  dashboard.once('dialog', dialog => dialog.accept());
+  await dashboard.locator('#new-search').click();
+  await waitForStatus(state => state.scope === 'quixel');
+  assert.equal((await send({type: 'FFC_STOP'})).ok, true);
+  assert.deepEqual(errors, []);
+  await dashboard.waitForFunction(() => !document.getElementById('new-search').hidden);
+  await checkFilters(dashboard);
+  dashboard.once('dialog', dialog => dialog.accept());
+  await dashboard.locator('#new-search').click();
+  await waitForStatus(state => state.scope === 'uefn');
+  const filtered = await send({type: 'FFC_STOP'});
+  assert.deepEqual(filtered.state.filters, ['audio', 'vfx']);
+  await dashboard.reload();
+  await dashboard.waitForFunction(() => document.querySelector('input[value="audio"]')?.checked);
+  assert.equal(await dashboard.locator('input[value="vfx"]').isChecked(), true);
+  await dashboard.locator('#primary-action').click();
+  const empty = await waitForStatus(state => state.scope === 'uefn' && state.phase === 'complete');
+  assert.equal(empty.total, 0);
+  await dashboard.waitForFunction(() => document.getElementById('progress-detail').textContent === 'No resources to process');
+  assert.equal(await dashboard.locator('#progress').evaluate(el => el.value), 100);
+  assert.ok(uefnSearches >= 3);
+  fixtureAccount = 'different-fixture-account';
+  assert.equal((await send({type: 'FFC_START', scope: 'quixel', filters: ['decal']})).ok, true);
+  await waitForStatus(state => state.lastError === 'ACCOUNT_CHANGED');
+  await dashboard.reload();
+  await dashboard.locator('#replacement-summary').waitFor();
+  assert.equal(await dashboard.locator('#run-scope').textContent(), 'UEFN');
+  assert.equal(await dashboard.locator('#run-filters').textContent(), 'Audio · VFX');
+  assert.equal(await dashboard.locator('#replacement-scope').textContent(), 'Quixel');
+  assert.equal(await dashboard.locator('#replacement-filters').textContent(), 'Decals');
+  assert.equal(await dashboard.locator('#progress').evaluate(el => el.value), 100);
+  assert.equal(await dashboard.locator('#progress-detail').textContent(), 'Saved report · 100 % · No resources to process');
+  const savedEmpty = (await send({type: 'FFC_EXPORT'})).report;
+  assert.equal(savedEmpty.status.phase, 'complete');
+  assert.equal(savedEmpty.status.scanned, 3);
+  assert.equal(savedEmpty.status.total, 0);
+  assert.equal(savedEmpty.records.length, 0);
+  assert.equal(savedEmpty.status.lastError, null);
+  assert.equal(savedEmpty.pendingSearch.scope, 'quixel');
+  assert.equal(savedEmpty.pendingSearch.lastError, 'ACCOUNT_CHANGED');
+  assert.equal(await dashboard.locator('#percentage').isVisible(), false);
+  assert.equal(writes, 1);
+  fixtureAccount = 'synthetic-smoke-account';
+  console.log('PASS: completed empty report retains 100% after account mismatch and reload');
+  assert.equal((await send({type: 'FFC_START', scope: 'uefn', filters: ['3d-model']})).ok, true);
+  const included = await waitForStatus(state => state.phase === 'complete' && state.filters?.[0] === '3d-model');
+  assert.equal(included.total, 3);
+  assert.equal(included.alreadyOwned, 1);
+  assert.equal(included.skipped, 2);
+  assert.equal(bundleWrites, 0);
+  const filteredReport = (await send({type: 'FFC_EXPORT'})).report;
+  assert.equal(filteredReport.pendingSearch, undefined);
+  assert.equal(filteredReport.records.find(row => row.uid === bundleUid).reason, 'BUNDLE_REQUIRES_SITE_FLOW');
+  assert.equal(writes, 1);
+  assert.deepEqual(errors, []);
+  console.log('PASS: channel and product selection, subcategories, persistence and exclusion');
+  await checkScanWait(dashboard);
+  console.log('PASS: Chromium scope selection survives polling and only applies to a new search');
   console.log('PASS: native Chromium IndexedDB v1→v2 migration, preserved checkpoint/confirmed records, due-work priorities, paginated nonowned review without owned full scans');
   console.log('PASS: real Chromium MV3 extension, English dark screenshots, persisted FR/EN, contrast, mobile layout, mock-only ordinary acquisition + skipped bundle/promotion with report/manual guidance, privacy, IndexedDB reload/index/CAS');
 } finally {
@@ -312,6 +496,251 @@ const server = createServer(async (request,response) => {
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
+  // The dashboard may miss a complete run while hidden. Equal counters must not mask a new report.
+  for (const type of [chromium, firefox]) {
+    const instance = await type.launch({headless: true});
+    try {
+      const view = await instance.newPage({locale: 'en-US'});
+      await view.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+      await view.addInitScript(() => {
+        window.fixturePhase = location.hash.slice(1);
+        window.run = 1;
+        window.reviews = 0;
+        window.starts = [];
+        window.browser = {runtime: {async sendMessage(message) {
+          if (message.type === 'FFC_STATUS' && window.summaryState) return {ok: true, state: window.summaryState};
+          if (message.type === 'FFC_STATUS' && window.fixturePhase === 'slow') {
+            await new Promise(resolve => { window.releaseStatus = resolve; });
+            window.fixturePhase = 'idle';
+          }
+          if (message.type === 'FFC_START') {
+            window.starts.push([message.scope, message.filters]);
+            return {ok: true};
+          }
+          if (message.type === 'FFC_RESUME') window.fixturePhase = 'collecting';
+          if (message.type === 'FFC_PAUSE') window.fixturePhase = 'paused';
+          if (window.fixturePhase && ['FFC_STATUS', 'FFC_RESUME', 'FFC_PAUSE'].includes(message.type)) {
+            return {ok: true, state: {phase: window.fixturePhase, scope: 'quixel', runId: window.fixturePhase === 'idle' ? null : 5, filters: null, total: 1, pending: 1}};
+          }
+          if (message.type === 'FFC_STATUS') return {ok: true, state: {phase: 'complete', scope: 'quixel',
+            runId: window.run, filters: [window.run === 1 ? 'material' : 'decal'], total: 1, skipped: 1}};
+          if (message.type === 'FFC_REVIEW') {
+            window.reviews++;
+            return {ok: true, report: {records: [{title: 'Fixture ' + window.run, status: 'skipped', reason: 'NO_FREE_OFFER'}]}};
+          }
+          throw Error('Unexpected dashboard command');
+        }}};
+      });
+      await view.goto('http://127.0.0.1:' + server.address().port + '/dashboard/index.html');
+      for (const run of [1, 2, 3]) {
+        await view.evaluate(id => {
+          window.run = id;
+          document.dispatchEvent(new Event('visibilitychange'));
+        }, run);
+        await view.waitForFunction(id => document.querySelector('#review-list').textContent.includes('Fixture ' + id), run);
+        assert.equal(await view.locator('#filter-summary').textContent(), run === 1 ? 'Material & Textures' : 'Decals');
+      }
+      await view.evaluate(async () => {
+        const {render} = await import('/dashboard/app.js');
+        document.querySelector('input[value="brush"]').click();
+        render({phase: 'complete', scope: 'quixel', runId: 3, filters: ['decal'], total: 1, skipped: 1});
+      });
+      assert.equal(await view.locator('input[value="brush"]').isChecked(), true);
+      assert.equal(await view.evaluate(() => window.reviews), 3);
+      await view.locator('#filter-picker summary').click();
+      const choose = scope => view.locator('input[name=scope][value="' + scope + '"]').check();
+      const product = value => view.locator('input[name=product][value="' + value + '"]');
+      const start = () => view.locator('#primary-action').click();
+      await product('decal').uncheck();
+      await view.locator('[aria-controls="categories-3d-model"]').click();
+      const characters = '3d-model/characters-creatures';
+      await product(characters).check();
+      await choose('metahuman');
+      assert.equal(await product(characters).isChecked(), true);
+      assert.equal(await product('brush').count(), 0);
+      await start();
+      await product('animation').check();
+      await choose('quixel');
+      await start();
+      await choose('metahuman');
+      await start();
+      await choose('quixel');
+      await view.locator('[aria-controls="categories-3d-model"]').click();
+      await product(characters).uncheck();
+      await choose('uefn');
+      assert.equal(await product('*').isChecked(), false);
+      assert.equal(await view.locator('#primary-action').isDisabled(), true);
+      await product('*').check();
+      await choose('quixel');
+      await start();
+      await choose('uefn');
+      await start();
+      assert.deepEqual(await view.evaluate(() => window.starts), [
+        ['metahuman', [characters]], ['quixel', ['brush', characters]],
+        ['metahuman', [characters, 'animation']], ['quixel', ['brush']], ['uefn', null]
+      ]);
+      console.log(type.name(), 'PASS: compatible first selection, independent drafts and no automatic widening');
+      const emptyDisplay = await view.evaluate(async () => {
+        const {render} = await import('/dashboard/app.js');
+        render({phase: 'complete', runId: 4, scope: 'uefn', filters: ['audio'], total: 0});
+        return [document.querySelector('#progress').value, document.querySelector('#progress-detail').textContent];
+      });
+      assert.deepEqual(emptyDisplay, [100, 'No resources to process']);
+      await view.evaluate(() => {
+        window.starts = [];
+        window.fixturePhase = 'paused';
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await view.locator('#new-search').waitFor({state: 'visible'});
+      const expected = [];
+      for (const [scope, key] of [['uefn', 'audio'], ['metahuman', 'animation'], ['unreal-engine', 'ui'], ['all', 'brush'], ['quixel', 'decal']]) {
+        await choose(scope);
+        await product('*').check();
+        await product(key).check();
+        await start(); // Resume must always display the original Quixel checkpoint.
+        assert.equal(await view.locator('input[value="quixel"]').isChecked(), true);
+        assert.equal(await product('*').isChecked(), true);
+        await start(); // Pause, then return to the prepared selection.
+        assert.equal(await view.locator('input[value="' + scope + '"]').isChecked(), true);
+        assert.equal(await product(key).isChecked(), true);
+        assert.equal(await product('*').isChecked(), false);
+        view.once('dialog', dialog => dialog.accept());
+        await view.locator('#new-search').click();
+        expected.push([scope, [key]]);
+      }
+      assert.deepEqual(await view.evaluate(() => window.starts), expected);
+      console.log(type.name(), 'PASS: prepared filter payloads survive resume and pause in all five scopes');
+      console.log(type.name(), 'PASS: new reports with identical counts, stable draft during polling');
+      const reload = async phase => {
+        await view.evaluate(value => { location.hash = value; }, phase);
+        await view.reload();
+        await view.waitForFunction(() => !document.querySelector('#primary-action').disabled ||
+          document.querySelector('#filter-count').textContent === '0');
+        await view.evaluate(() => { document.querySelector('#filter-picker').open = true; });
+      };
+      await view.evaluate(() => sessionStorage.clear());
+      await reload('idle');
+      assert.equal(await view.locator('#run-summary').isVisible(), false);
+      await product('brush').check();
+      await choose('uefn');
+      await reload('idle');
+      assert.equal(await view.locator('input[value="uefn"]').isChecked(), true);
+      assert.equal(await view.locator('#primary-action').isDisabled(), true);
+      await product('audio').check();
+      await reload('idle');
+      assert.equal(await product('audio').isChecked(), true);
+      await start();
+      await choose('quixel');
+      assert.equal(await product('brush').isChecked(), true);
+      await start();
+      assert.deepEqual(await view.evaluate(() => window.starts), [['uefn', ['audio']], ['quixel', ['brush']]]);
+      await choose('uefn');
+      await view.evaluate(() => { location.hash = 'slow'; });
+      await view.reload();
+      await view.waitForFunction(() => Boolean(window.releaseStatus));
+      assert.equal(await view.locator('input[value="metahuman"]').isDisabled(), true);
+      assert.equal(await product('*').isDisabled(), true);
+      await view.evaluate(() => {
+        document.querySelector('input[value="metahuman"]').click();
+        window.releaseStatus();
+      });
+      await view.waitForFunction(() => !document.querySelector('#scope-fieldset').disabled);
+      assert.equal(await product('audio').isChecked(), true);
+      console.log(type.name(), 'PASS: slow initial status protects saved choices');
+      await reload('paused');
+      assert.equal(await product('*').isChecked(), true); // New run replaces the original Quixel draft.
+      await reload('paused');
+      await choose('uefn');
+      assert.equal(await product('audio').isChecked(), true);
+      await choose('quixel');
+      await choose('metahuman');
+      await view.locator('[aria-controls="categories-3d-model"]').click();
+      await product(characters).check();
+      await reload('paused');
+      assert.equal(await product(characters).isChecked(), true);
+      assert.equal(await view.locator('#run-scope').textContent(), 'Quixel');
+      assert.equal(await view.locator('#run-filters').textContent(), 'All products');
+      await start();
+      assert.equal(await view.locator('input[value="quixel"]').isChecked(), true);
+      assert.equal(await product('*').isChecked(), true);
+      await reload('collecting');
+      assert.equal(await view.locator('input[value="quixel"]').isChecked(), true);
+      assert.equal(await product('*').isChecked(), true);
+      await start();
+      assert.equal(await product(characters).isChecked(), true);
+      await view.evaluate(() => {
+        window.fixturePhase = '';
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await view.waitForFunction(() => document.querySelector('#review-list').textContent.includes('Fixture 1'));
+      await reload('');
+      assert.equal(await product('material').isChecked(), true);
+      await choose('uefn');
+      assert.equal(await product('audio').isChecked(), true);
+      console.log(type.name(), 'PASS: new runs preserve other catalogues across reloads');
+      await product('*').check();
+      await reload('');
+      assert.equal(await view.locator('input[value="uefn"]').isChecked(), true);
+      assert.equal(await product('*').isChecked(), true);
+      await view.evaluate(() => {
+        const key = 'ffc.filterDrafts.v1';
+        const draft = JSON.parse(sessionStorage.getItem(key));
+        draft.choices.uefn = ['removed-product'];
+        sessionStorage.setItem(key, JSON.stringify(draft));
+      });
+      await reload('');
+      assert.equal(await product('*').isChecked(), false);
+      assert.equal(await view.locator('#primary-action').isDisabled(), true);
+      console.log(type.name(), 'PASS: reload preserves empty and multi-catalogue drafts without overriding resume');
+      const showRun = async state => view.evaluate(async state => {
+        window.summaryState = state;
+        (await import('/dashboard/app.js')).render(state);
+      }, state);
+      const paused = {phase: 'paused', scope: 'quixel', filters: ['decal'], runId: 12, pending: 1, total: 1};
+      await showRun(paused);
+      await choose('uefn');
+      await product('*').check();
+      await product('audio').check();
+      assert.equal(await view.locator('#filter-summary').textContent(), 'Audio');
+      assert.equal(await view.locator('#run-summary').isVisible(), true);
+      assert.equal(await view.locator('#run-scope').textContent(), 'Quixel');
+      assert.equal(await view.locator('#run-filters').textContent(), 'Decals');
+      await view.locator('#locale').selectOption('fr');
+      assert.equal(await view.locator('#run-filters').textContent(), 'Décalcomanies');
+      await view.setViewportSize({width: 360, height: 800});
+      for (const phase of ['scanning', 'waiting', 'collecting', 'paused', 'stopped', 'error', 'complete']) {
+        await showRun({...paused, phase, runId: 13, scope: 'metahuman', filters: [characters, 'animation']});
+        assert.equal(await view.locator('#run-summary').isVisible(), true);
+        assert.equal(await view.locator('#run-scope').textContent(), 'MetaHuman');
+        assert.match(await view.locator('#run-filters').textContent(), /3D › Personnages et créatures · Animations/);
+        assert.equal(await view.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
+      for (const phase of ['scanning', 'waiting', 'paused', 'stopped', 'error']) {
+        await showRun({...paused, phase, checkingReplacement: true, scope: 'all', filters: null,
+          retainedSelection: {scope: 'quixel', filters: ['decal']}, total: 3, confirmed: 1, skipped: 1});
+        assert.equal(await view.locator('#run-scope-label').textContent(), 'Bilan conservé');
+        assert.equal(await view.locator('#run-scope').textContent(), 'Quixel');
+        assert.equal(await view.locator('#run-filters').textContent(), 'Décalcomanies');
+        assert.equal(await view.locator('#replacement-scope').textContent(), 'Tous les gratuits');
+        assert.equal(await view.locator('#replacement-filters').textContent(), 'Tous les produits');
+        assert.match(await view.locator('#progress-detail').textContent(), /^Bilan conservé · 2 \/ 3/);
+        assert.equal(await view.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
+      for (const completed of [true, false]) {
+        await showRun({...paused, phase: 'error', lastError: 'ACCOUNT_CHANGED', checkingReplacement: true,
+          retainedSelection: {scope: 'uefn', filters: ['audio'], completed}, total: 0, pending: 0});
+        assert.equal(await view.locator('#progress').evaluate(el => el.value), completed ? 100 : 0);
+        assert.equal(await view.locator('#progress-detail').textContent(),
+          completed ? 'Bilan conservé · 100 % · Aucune ressource à traiter' : 'Bilan conservé · 0 / 0 traitées');
+        assert.equal(await view.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
+      await showRun({...paused, runId: 14, phase: 'collecting', scope: 'all', filters: null});
+      assert.equal(await view.locator('#replacement-summary').isVisible(), false);
+      assert.equal(await view.locator('#run-scope').textContent(), 'Tous les gratuits');
+      assert.equal(await view.locator('#percentage').isVisible(), true);
+      console.log(type.name(), 'PASS: collection summary follows the checkpoint across phases, locale changes and draft edits');
+    } finally { await instance.close(); }
+  }
   browser=await firefox.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844},locale:'en-US',colorScheme:'dark'});
   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
   await page.goto(`http://127.0.0.1:${server.address().port}/dashboard/index.html`);
@@ -327,5 +756,24 @@ try {
   assert.deepEqual(await page.evaluate(nativeStoreV2Proof,{seller}), expectedStoreV2);
   console.log('PASS: native Firefox IndexedDB v1→v2 migration, due-work priorities, paginated nonowned review without owned full scans');
   await page.screenshot({path:join(scratch,'firefox-mobile.png'),fullPage:true});
-  console.log('PASS: real Firefox dashboard responsive layout and native IndexedDB');
+  await checkFilters(page);
+  await checkScanWait(page);
+  const progress = await page.evaluate(async () => {
+    const {render} = await import('/dashboard/app.js');
+    const state = {phase: 'scanning', scope: 'all', scanned: 48388, pending: 48388,
+      scan: {scope: 'all', expected: 48408, unique: 24000, pages: 1000, restarts: 1, restartReason: 'SCAN_TOTAL_CHANGED'}};
+    render(state);
+    const detail = document.querySelector('#progress-detail').textContent;
+    const percent = document.querySelector('#progress').value;
+    const reason = document.querySelector('#status-description').textContent;
+    const overflow = document.documentElement.scrollWidth > innerWidth;
+    render({...state, lastUpdated: Date.now() - 121000});
+    return {detail, percent, reason, overflow, warning: document.querySelector('#status-title').textContent};
+  });
+  assert.match(progress.detail, /24,000 \/ 48,408/);
+  assert.match(progress.reason, /1\/3.*size changed/);
+  assert.match(progress.warning, /No activity/);
+  assert.equal(progress.percent, 49);
+  assert.equal(progress.overflow, false);
+  console.log('PASS: real Firefox dashboard responsive layout, scan retry, inactivity and native IndexedDB');
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}
