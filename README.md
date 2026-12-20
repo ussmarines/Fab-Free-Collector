@@ -2,6 +2,8 @@
 
 **Fill your Fab library with free assets. Pick up where you left off.**
 
+**Install on** [Firefox](https://addons.mozilla.org/en-US/firefox/addon/fab-free-collector/) · [Chrome](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg)
+
 [![CI](https://github.com/ussmarines/Fab-Free-Collector/actions/workflows/ci.yml/badge.svg)](https://github.com/ussmarines/Fab-Free-Collector/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ussmarines/Fab-Free-Collector)](https://github.com/ussmarines/Fab-Free-Collector/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -38,9 +40,9 @@ A scan is a snapshot of the products it could reach, not proof that every free l
 
 ## Install
 
-**Chrome:** install [Fab Free Collector from the Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), then open [Fab](https://www.fab.com/), sign in normally, and open the collector from its extension icon.
+Get Fab Free Collector from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/fab-free-collector/) or [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Then open [Fab](https://www.fab.com/), sign in, and click the extension icon.
 
-For Firefox or a manual Chromium installation, use the GitHub packages below.
+### Manual installation from GitHub
 
 Download **`fab-free-collector-0.3.0.zip`** from [GitHub Releases](https://github.com/ussmarines/Fab-Free-Collector/releases) and extract it once. It contains both browser builds and an `INSTALL.md` guide. Choose the folder for your browser:
 
@@ -51,9 +53,9 @@ Download **`fab-free-collector-0.3.0.zip`** from [GitHub Releases](https://githu
 
 Version **0.3.0** is an official release. The combined ZIP is not a cross-browser installer or a signed store add-on. [Detailed installation guide](docs/INSTALL.md).
 
-### Chrome, Edge, Brave, and other Chromium browsers
+#### Chrome, Edge, Brave, and other Chromium browsers
 
-Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg) in Chrome. For manual installation in a Chromium browser:
+To load the extracted folder in developer mode:
 
 1. Extract the combined ZIP to a folder you will keep.
 2. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
@@ -62,9 +64,7 @@ Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/lpi
 
 These ZIP instructions use developer mode; Chrome Web Store installation does not require it. See [compatibility](docs/compatibility.md).
 
-### Firefox
-
-**Mozilla submission reported December 2, 2026:** [planned Firefox Add-ons listing](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/). Public store availability and approval are not yet independently confirmed.
+#### Firefox (temporary installation)
 
 Use Firefox desktop **140 or later**. The manifest declares website content and website activity transmitted to Fab for the collector's core functionality; it does not send telemetry to the maintainer.
 
