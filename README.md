@@ -16,9 +16,21 @@ Fab Free Collector is a small browser extension for adding free products to your
 
 It uses your normal Fab session in the browser. There is no separate login, backend, AI service, framework, or production package dependency.
 
-![Fab Free Collector running in Chrome: English dashboard in dark mode with collection controls, local progress counters, and CSV/JSON exports](docs/images/dashboard.png)
+![Catalogue selection and collection progress in Chrome](docs/images/0.3.0/en/chrome-overview.jpg)
 
-Real extension dashboard in English and dark mode, captured in an isolated Chrome profile.
+Fab Free Collector 0.3.0 in Chrome with sample data.
+
+<details>
+<summary>View Firefox and Chrome screenshots</summary>
+
+| View | Firefox | Chrome |
+| --- | --- | --- |
+| Dashboard | [Firefox](docs/images/0.3.0/en/firefox-overview.jpg) | [Chrome](docs/images/0.3.0/en/chrome-overview.jpg) |
+| Product filters | [Firefox](docs/images/0.3.0/en/firefox-filters.jpg) | [Chrome](docs/images/0.3.0/en/chrome-filters.jpg) |
+| Automatic pause requested by Fab | [Firefox](docs/images/0.3.0/en/firefox-rate-limit.jpg) | [Chrome](docs/images/0.3.0/en/chrome-rate-limit.jpg) |
+| Collection recap | [Firefox](docs/images/0.3.0/en/firefox-recap.jpg) | [Chrome](docs/images/0.3.0/en/chrome-recap.jpg) |
+
+</details>
 
 ## What you get
 
