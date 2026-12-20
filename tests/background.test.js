@@ -1,13 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import {harness as collectorHarness, QU, uid} from './helpers/core-harness.js';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 
-// Compile only the repository worker once. Each simulated wake gets fresh globals.
-const workerPath = join(import.meta.dirname, '..', 'extension', 'background.js');
-const worker = new vm.Script(await readFile(workerPath, 'utf8'), {filename: 'extension/background.js'});
+// Node isolates test files. Each import creates a fresh worker with its own listeners.
+let wakeId = 0;
+async function loadWorker(bindings, ready = turn) {
+  const previous = new Map(Object.keys(bindings).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  try {
+    Object.assign(globalThis, bindings);
+    await import(`../extension/background.js?wake=${++wakeId}`);
+    await ready();
+  } finally {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+}
 const fabUrl = 'https://www.fab.com/listings/00000000-0000-0000-0000-000000000001';
 const write = { path: '/i/listings/00000000-0000-0000-0000-000000000001/add-to-library', method: 'POST', offerId: '0'.repeat(32) };
 const turn = () => new Promise(resolve => setImmediate(resolve));
@@ -42,8 +51,7 @@ async function harness({ query, get, create, send, stop, report, review, initial
       async sendMessage(id, message) { calls.push({ id, request: message.request }); return send ? send(id, message) : { ok: true, result: { status: 200, json: {} } }; }
     }
   };
-  worker.runInNewContext({ chrome: api, FFC: { Collector, IndexedDbStore: class {} }, Date, Promise, setTimeout, clearTimeout });
-  await turn();
+  await loadWorker({ chrome: api, FFC: { Collector, IndexedDbStore: class {} } });
   return {
     calls, queries, reads, created, request: value => transport.request(value),
     command: message => new Promise(resolve => {
@@ -306,16 +314,14 @@ test('worker wakes after throttling without looping on account checks', {timeout
           storage: {local: {async set() {}}}, action: {onClicked: event},
           runtime: {onMessage: event, onStartup: event, onInstalled: event}
         };
-        worker.runInNewContext({
+        await loadWorker({
           FFC: {Collector: class {constructor() {return engine;}}, IndexedDbStore: class {}},
           Date: {now: h.now}, chrome,
           setTimeout(fn, delay) {
             if (delay) {h.advance(delay); fn();}
             else { scheduled = 0; setImmediate(fn); }
           }
-        });
-        await finished.promise;
-        await turn();
+        }, async () => { await finished.promise; await turn(); });
         if (engine.status().state !== 'running') break;
         h.advance(Math.max(0, alarm - h.now()));
       }
