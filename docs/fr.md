@@ -2,21 +2,25 @@
 
 Ajoutez les ressources gratuites à votre bibliothèque Fab, avec une progression enregistrée dans le navigateur et la possibilité de reprendre plus tard.
 
+**Installer sur** [Firefox](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/) · [Chrome](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg)
+
 Vous pouvez choisir **Quixel Megascans**, **MetaHuman**, **Unreal Engine**, **UEFN** ou **Tous les gratuits**. La recherche globale commence par Quixel. Elle utilise votre session Fab habituelle. Aucun mot de passe Epic n'est demandé par le collecteur.
 
 [README anglais](../README.md) · [Versions](https://github.com/ussmarines/Fab-Free-Collector/releases) · [Confidentialité](../PRIVACY.md)
 
 ## Installer l'extension
 
-**Chrome :** installez [Fab Free Collector depuis le Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg), puis ouvrez [Fab](https://www.fab.com/), connectez-vous normalement et lancez le collecteur depuis son icône.
+Installez Fab Free Collector depuis [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/) ou [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Ouvrez ensuite [Fab](https://www.fab.com/), connectez-vous et cliquez sur l’icône de l’extension.
 
-Pour Firefox ou une installation manuelle sur Chromium, téléchargez **`fab-free-collector-0.3.0.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+### Installation manuelle depuis GitHub
+
+Téléchargez **`fab-free-collector-0.3.0.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
 
 La version 0.3.0 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
-### Chrome, Edge, Brave et navigateurs Chromium
+#### Chrome, Edge, Brave et navigateurs Chromium
 
-Sur Chrome, utilisez le [Chrome Web Store](https://chromewebstore.google.com/detail/lpidpkgmpdfhjbiaogpfmgggimbjhlgg). Pour installer manuellement l'archive sur un navigateur Chromium :
+Pour charger le dossier extrait en mode développeur :
 
 1. Décompressez l'archive commune.
 2. Ouvrez `chrome://extensions`, `edge://extensions` ou `brave://extensions`.
@@ -25,7 +29,7 @@ Sur Chrome, utilisez le [Chrome Web Store](https://chromewebstore.google.com/det
 
 Ces étapes d'installation manuelle utilisent le mode développeur ; l'installation depuis le Chrome Web Store n'en a pas besoin.
 
-### Firefox
+#### Firefox (chargement temporaire)
 
 Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les catégories `websiteContent` et `websiteActivity` pour les requêtes et actions de bibliothèque envoyées à Fab. Le mainteneur ne reçoit ni télémétrie ni identifiants de session.
 
@@ -34,7 +38,7 @@ Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les
 3. Cliquez sur **Charger un module complémentaire temporaire**, puis choisissez **`firefox/manifest.json`** dans le dossier extrait.
 4. Ouvrez Fab, connectez-vous et lancez le collecteur depuis son icône.
 
-Cette installation disparaît à la fermeture de Firefox. Une installation permanente dans Firefox standard exige un **XPI signé par Mozilla**. L'archive ZIP de GitHub ne remplace pas cette signature. [Détails](releases.md#browser-signatures).
+Seul le module chargé depuis le ZIP disparaît à la fermeture de Firefox. Pour conserver l’extension après redémarrage, installez-la depuis [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/). [Détails sur la signature](releases.md#browser-signatures).
 
 Les archives séparées `fab-free-collector-0.3.0-chromium.zip` et `fab-free-collector-0.3.0-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
