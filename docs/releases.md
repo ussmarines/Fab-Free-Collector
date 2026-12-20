@@ -1,5 +1,9 @@
 # Releases and verification
 
+## 0.3.1 — Catalogue changes during a search
+
+A completed pass keeps its saved listings when Fab’s total changes and the distinct count falls between the two totals. The dashboard and JSON export flag the change. A new search picks up later additions. The three automatic scan retries now cover repeated cursors, stalled pagination and inconsistent counts. Account, ownership and price checks still apply before adding a product.
+
 ## Build locally
 
 Use Node.js 24 from the repository root:
@@ -15,12 +19,12 @@ npm run build
 
 Before tagging, check the browser-fixture CI job as well as the operating-system test matrix. The fixture job installs the locked Playwright test browsers and uses synthetic responses, not a live Fab account.
 
-Version 0.3.0 produces:
+Version 0.3.1 produces:
 
 ```text
-dist/fab-free-collector-0.3.0.zip
-dist/fab-free-collector-0.3.0-chromium.zip
-dist/fab-free-collector-0.3.0-firefox.zip
+dist/fab-free-collector-0.3.1.zip
+dist/fab-free-collector-0.3.1-chromium.zip
+dist/fab-free-collector-0.3.1-firefox.zip
 dist/SHA256SUMS
 ```
 
@@ -71,19 +75,19 @@ Version tags are protected by enforced GitHub ruleset `28498838`, which disallow
 Download the combined ZIP and `SHA256SUMS` from the same release. On Linux:
 
 ```sh
-sha256sum fab-free-collector-0.3.0.zip
+sha256sum fab-free-collector-0.3.1.zip
 ```
 
 On macOS:
 
 ```sh
-shasum -a 256 fab-free-collector-0.3.0.zip
+shasum -a 256 fab-free-collector-0.3.1.zip
 ```
 
 On PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.3.0.zip
+Get-FileHash -Algorithm SHA256 .\fab-free-collector-0.3.1.zip
 ```
 
 Compare the printed hash with the entry for that exact filename in `SHA256SUMS`. For a browser-only download, substitute its filename. If all three ZIPs are present, Linux users can also run `sha256sum --check SHA256SUMS`. Checksums detect changed bytes relative to the checksum file; obtaining both from a compromised source does not independently establish authenticity.
@@ -91,7 +95,7 @@ Compare the printed hash with the entry for that exact filename in `SHA256SUMS`.
 With a current GitHub CLI, verify provenance:
 
 ```sh
-gh attestation verify fab-free-collector-0.3.0.zip --repo ussmarines/Fab-Free-Collector
+gh attestation verify fab-free-collector-0.3.1.zip --repo ussmarines/Fab-Free-Collector
 ```
 
 Inspect the repository, workflow, tag, and source commit. Attestations describe where and how an artifact was built; they do not guarantee harmless code. [GitHub documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).

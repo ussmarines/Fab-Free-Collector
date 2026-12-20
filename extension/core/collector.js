@@ -5,7 +5,7 @@
   const CATEGORIES = ['pending', 'verifying', 'added', 'alreadyOwned', 'skipped', 'failed'];
   const RETRY_DELAYS = [30000, 60000, 120000, 240000, 480000, 600000];
   const TRANSIENT_GET = new Set(['NETWORK_ERROR', 'HTTP_408', 'HTTP_500', 'HTTP_502', 'HTTP_503', 'HTTP_504', 'VALIDATION_EXPIRED']);
-  const SCAN_RETRY = new Set(['SCAN_TOTAL_CHANGED', 'INCOMPLETE_SCAN', 'CATALOG_NO_PROGRESS', 'CURSOR_LOOP']);
+  const SCAN_RETRY = new Set(['INCOMPLETE_SCAN', 'CATALOG_NO_PROGRESS', 'CURSOR_LOOP']);
   const isBundle = row => row?.listingType === 'bundle' || row?.productType === 'bundle';
   const OWNERSHIP_TTL = 30000;
   const MISSING_DETAIL = Symbol('missing detail');
@@ -282,9 +282,14 @@
       else if (scan.scope !== 'all') params.set('channels', scan.scope);
       return '/i/listings/search?' + params;
     }
+    _validSnapshot({expected, expectedAfter, unique, pages, cursor}) {
+      // Only a terminal page can seal a pass. Equal totals still require an exact match.
+      return cursor === null && Number.isSafeInteger(pages) && pages > 0 &&
+        [expected, expectedAfter, unique].every(n => Number.isSafeInteger(n) && n >= 0) &&
+        unique >= Math.min(expected, expectedAfter) && unique <= Math.max(expected, expectedAfter);
+    }
     _verifiedScan(scan) {
-      return scan?.complete === true && Number.isSafeInteger(scan.expected) && scan.expected >= 0 &&
-        scan.expected === scan.expectedAfter && scan.expected === scan.unique;
+      return scan?.complete === true && this._validSnapshot(scan);
     }
     _verifiedScans(meta = this.meta) { return meta.scans.length > 0 && meta.scans.every(scan => this._verifiedScan(scan)); }
     _firstUnverifiedScan() {const index = this.meta.scans.findIndex(scan => !this._verifiedScan(scan)); return index < 0 ? 0 : index;}
@@ -299,6 +304,8 @@
         retryUntil: Math.max(draft.retryUntil || 0, recovery?.until || 0), retryAttempts: recovery?.attempt || 0, retryReason: recovery?.reason || null});
     }
     async _recover(code) {
+      // An empty nonterminal page is the same stalled pagination as a page of duplicates.
+      if (code === 'EMPTY_PAGE_WITH_CURSOR') code = 'CATALOG_NO_PROGRESS';
       if (TRANSIENT_GET.has(code)) {
         await this._save(this._retryRead(this.meta, code));
         return true;
@@ -509,8 +516,7 @@
             await this._account();
             const draft = clone(this.meta), scan = draft.scans[draft.scanIndex];
             if (!Number.isSafeInteger(scan.expected) || scan.expected < 0 || !Number.isSafeInteger(scan.expectedAfter) || scan.expectedAfter < 0) throw P.fail('CATALOG_TOTAL_SCHEMA');
-            if (scan.expected !== scan.expectedAfter) throw P.fail('SCAN_TOTAL_CHANGED');
-            if (scan.unique !== scan.expected) throw P.fail('INCOMPLETE_SCAN');
+            if (!this._validSnapshot(scan)) throw P.fail('INCOMPLETE_SCAN');
             scan.complete = true; scan.cursors = []; draft.scanIndex++;
             draft.step = draft.scanIndex < draft.scans.length ? 'scan-auth' : 'select';
             await this._save(draft);

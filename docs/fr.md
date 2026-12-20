@@ -30,9 +30,9 @@ Installez Fab Free Collector depuis [Firefox Add-ons](https://addons.mozilla.org
 
 ### Installation manuelle depuis GitHub
 
-Téléchargez **`fab-free-collector-0.3.0.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
+Téléchargez **`fab-free-collector-0.3.1.zip`** dans les [versions GitHub](https://github.com/ussmarines/Fab-Free-Collector/releases), puis décompressez l'archive dans un dossier que vous conserverez. Ce téléchargement unique contient les deux versions de l'extension et un guide `INSTALL.md` : utilisez le sous-dossier **`chromium`** pour Chrome, Edge ou Brave, et **`firefox/manifest.json`** pour Firefox.
 
-La version 0.3.0 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
+La version 0.3.1 est une version officielle. L'archive commune ne remplace ni une installation Chrome Web Store ni un XPI signé par Mozilla. [Guide d'installation détaillé](INSTALL.md).
 
 #### Chrome, Edge, Brave et navigateurs Chromium
 
@@ -56,7 +56,7 @@ Utilisez Firefox pour ordinateur **140 ou supérieur**. Le manifest déclare les
 
 Seul le module chargé depuis le ZIP disparaît à la fermeture de Firefox. Pour conserver l’extension après redémarrage, installez-la depuis [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/fab-free-collector/). [Détails sur la signature](releases.md#browser-signatures).
 
-Les archives séparées `fab-free-collector-0.3.0-chromium.zip` et `fab-free-collector-0.3.0-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
+Les archives séparées `fab-free-collector-0.3.1-chromium.zip` et `fab-free-collector-0.3.1-firefox.zip` restent disponibles. Avec ces téléchargements, le dossier extrait contient déjà le bon `manifest.json` : chargez directement ce dossier ou ce fichier.
 
 ## Scanner et collecter
 
@@ -87,7 +87,8 @@ La reprise utilise l'état enregistré et des règles locales. Elle ne demande n
 - **Erreur transitoire de lecture/réseau ou HTTP 5xx** : jusqu'à six nouvelles tentatives, avec des délais minimaux planifiés de 30, 60, 120, 240, 480 et 600 secondes. Les échéances et compteurs sont conservés. Une fois la limite atteinte, une intervention manuelle est requise.
 - **Onglet Fab absent lors d'une lecture** : le collecteur retrouve un onglet Fab disponible ou en crée un inactif si aucun n'est présent, puis le réutilise. Il ne navigue pas dans vos pages et ne les recharge pas pour récupérer. Connexion et contrôles du compte restent obligatoires.
 - **Ajout dont le résultat est incertain** : vérification de possession avant toute nouvelle écriture. Si le produit n'est pas possédé, il attend dix minutes pendant que les autres continuent. Au plus trois POST sont tentés par produit ; un produit épuisant cette limite passe en échec.
-- **Catalogue qui change pendant le scan** : jusqu'à trois redémarrages automatiques du scan. Un scan non résolu bloque les acquisitions.
+- **Catalogue modifié pendant le scan (0.3.1)** — Si Fab annonce 48 408 ressources au départ et 48 410 à la fin, une liste de 48 408 à 48 410 fiches distinctes est conservée. Le tableau de bord signale le changement, ainsi que le champ `status.catalogChanged` de l’export JSON. Le bilan porte sur les fiches trouvées. Lancez une nouvelle recherche pour récupérer les nouveautés.
+- **Erreur de scan** — Si un curseur se répète, si la pagination ne progresse plus ou si le nombre de fiches distinctes sort de cet intervalle, l’extension relance le scan jusqu’à trois fois. Si le problème persiste, les ajouts restent bloqués.
 - **Limitation Fab** : attente d'au moins 600 secondes et conservation intégrale d'un délai serveur plus long. La reprise après l'échéance est automatique si les conditions sont réunies.
 - **Redémarrage du navigateur ou de son processus d'arrière-plan** : une collecte active conserve son état et peut continuer avec le même compte et un onglet Fab connecté disponible. Un onglet absent déclenche l'attente limitée.
 - **Pause ou arrêt demandé par vous** : aucune reprise automatique ; une action explicite dans le tableau de bord est nécessaire. Le délai Fab restant s'applique toujours.

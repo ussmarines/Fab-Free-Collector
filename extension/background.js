@@ -31,6 +31,7 @@ if (typeof importScripts === 'function') importScripts('core/policy.js', 'core/s
       ...(!report && raw?.pendingScope ? {retainedSelection: {
         scope: raw.scope, filters: raw.filters ?? null, completed: raw.retainedCompleted === true
       }} : {}),
+      catalogChanged: Boolean(raw?.scans?.some(s => s.complete && s.expected !== s.expectedAfter)),
       scanned: raw?.scanned ?? counts.total ?? 0, confirmed: counts.added ?? 0, alreadyOwned: counts.alreadyOwned ?? 0,
       pending: (counts.pending ?? 0) + (counts.verifying ?? 0), skipped: counts.skipped ?? 0,
       verifying: counts.verifying ?? 0, canResume: ['paused', 'stopped', 'blocked'].includes(raw?.state) && Boolean(raw?.scope),

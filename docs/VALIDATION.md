@@ -2,6 +2,15 @@
 
 Initial record: 1 December 2026. Later changes are dated in their own sections. This is a bounded validation record, not a guarantee of immunity from defects or browser warnings.
 
+## 0.3.1 catalogue changes — 20 December 2026
+
+Local checks with synthetic responses and isolated profiles, based on `1300e67` plus the 0.3.1 changes:
+
+- All 163 Node tests passed. Repeated cursors, empty nonterminal pages, duplicate-only pages and inconsistent totals exhausted the three-restart budget without writes. Pause, reload, price changes and missing listings were exercised.
+- Chromium MV3 handled a growing catalogue and displayed the change in English and French. The JSON report retained the flag during account verification. The temporarily installed Firefox extension handled a shrinking catalogue with two count reads and a single simulated add.
+- In both Chromium and Firefox, the large IndexedDB fixture reported 48,388 then 48,408 listings. After reopening the database, 2,017 pages yielded 48,407 already owned, one simulated add and zero pending. No second pass over the global catalogue was needed.
+- Source checks, build, browser fixtures, Brain links, Graphify fingerprints and ZIP checksums passed. Firefox lint reported zero errors, warnings or notices. No live Fab account, store installation or publication was tested.
+
 ## 0.2.1 store preparation — 2 December 2026
 
 Local validation on Windows with Node 26.8.1/npm 11.19.0:

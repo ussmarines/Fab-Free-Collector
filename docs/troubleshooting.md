@@ -60,7 +60,7 @@ Firefox's temporary installation does not survive closing Firefox. Reload it for
 
 Search totals can change during a scan. Pagination, unavailable listings, and scope filters affect discovery. A completed queue means its recorded candidates were processed; it does not prove that the entire live catalogue was enumerated.
 
-Catalogue drift can trigger up to three automatic scan restarts. If the scan cannot be verified within that limit, acquisition remains blocked. An incomplete scan is never sufficient to announce successful completion.
+From 0.3.1, a changed total alone does not restart the scan. Run a new search to find later additions. Stalled pages, repeated cursors or inconsistent counts can trigger up to three automatic restarts. If the scan cannot be verified within that limit, acquisition remains blocked. An incomplete scan is never sufficient to announce successful completion.
 
 ## Report a bug
 

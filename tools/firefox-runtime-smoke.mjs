@@ -105,7 +105,7 @@ function installFixture() {
     let json;
     if (url.pathname==='/i/users/me') json={uid:'synthetic-native-firefox-account',isAnonymous:false};
     else if (url.pathname==='/i/listings/search') {
-      if(url.searchParams.get('count')==='0') { proof.counts++; json={aggregations:{listingType:{othersCount:0,buckets:{'3d-model':{docCount:2},bundle:{docCount:1}}}}}; }
+      if(url.searchParams.get('count')==='0') { proof.counts++; json={aggregations:{listingType:{othersCount:0,buckets:{'3d-model':{docCount:proof.counts===1?3:2},bundle:{docCount:1}}}}}; }
       else json={results:rows.map(row=>({...row,user:{uid:seller}})),cursors:{next:null}};
     } else if (url.pathname.startsWith('/i/users/me/listings-states')) {
       const state=id=>({uid:id,acquired:id===uid&&proof.owned,ownership:id===uid&&proof.owned?[{slug:'personal'}]:null});
@@ -153,6 +153,7 @@ try {
     await delay(100);
   }
   assert.equal(state.phase,'complete',JSON.stringify(state));
+  assert.equal(state.catalogChanged,true);
   assert.equal(state.confirmed,1); assert.equal(state.skipped,2); assert.equal(state.total,3);
   assert.deepEqual(await client.evaluate(background.consoleActor,'JSON.stringify({writes:__ffcNativeSmoke.writes,counts:__ffcNativeSmoke.counts})'),{writes:1,counts:2});
   // Keep RDP results small while checking the actual safe-export path in Firefox.
@@ -166,7 +167,7 @@ try {
   let persisted;
   for(let i=0;i<100;i++) { persisted=await client.evaluate(background.consoleActor,'JSON.stringify(globalThis.__ffcNativeDb)'); if(persisted) break; await delay(50); }
   assert.deepEqual(persisted,{state:'completed',rows:['added','skipped','skipped'],version:2});
-  console.log('PASS: native Firefox temporary extension, real dashboard/runtime/background/IndexedDB, mock-only zero acquisition, skipped bundle/promotion, strict scan and safe export');
+  console.log('PASS: native Firefox temporary extension, real dashboard/runtime/background/IndexedDB, mock-only zero acquisition, skipped bundle/promotion, shrinking catalog without rescan and safe export');
   console.log('LIMIT: tab/content transport is synthetic; this does not prove real Fab compatibility, AMO acceptance or signed installation.');
 } finally {
   client?.close();

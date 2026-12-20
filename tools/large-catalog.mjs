@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 async function largeCatalog() {
   const size = 48408, seller = '11111111-1111-4111-a111-111111111111';
   const uid = n => '00000000-0000-4000-a000-' + String(n).padStart(12, '0');
-  let now = Date.now(), summaries = 0, posts = 0, resumed = false, plateau = false;
+  let now = Date.now(), summaries = 0, posts = 0, resumed = false, snapshot = false;
   const ok = json => ({status: 200, json});
   const transport = {async request({path, method}) {
     const {pathname, searchParams: params} = new URL(path, location.origin);
@@ -45,17 +45,18 @@ async function largeCatalog() {
     now = Math.max(now, state.nextRunAt);
     state = await engine.tick();
     const scan = state.scans[1];
-    if (scan.restarts === 1 && scan.pages === 1000 && !resumed) {
+    if (scan.complete && !resumed) {
       store.close();
       await open();
       state = engine.status();
       resumed = true;
-      plateau = state.counts.total === size && state.scans[1].unique === 24000 &&
-        state.scans[1].restartReason === 'SCAN_TOTAL_CHANGED' && posts === 0;
+      snapshot = state.counts.total === size && state.scans[1].unique === size &&
+        state.scans[1].expected === 48388 && state.scans[1].expectedAfter === size &&
+        state.scans[1].restarts === 0 && posts === 0;
     }
   }
   store.close();
-  return {state: state.state, error: state.error, plateau, posts, added: state.counts.added,
+  return {state: state.state, error: state.error, snapshot, summaries, posts, added: state.counts.added,
     owned: state.counts.alreadyOwned, pending: state.counts.pending, pages: state.scans[1].pages};
 }
 
@@ -211,6 +212,6 @@ await Promise.all([chromium, firefox].map(async type => {
     console.log(type.name(), 'PASS: filter recovery and bounded retries in IndexedDB');
     const result = await page.evaluate(largeCatalog);
     console.log(type.name(), result);
-    assert.deepEqual(result, {state: 'completed', error: null, plateau: true, posts: 1, added: 1, owned: 48407, pending: 0, pages: 2017});
+    assert.deepEqual(result, {state: 'completed', error: null, snapshot: true, summaries: 2, posts: 1, added: 1, owned: 48407, pending: 0, pages: 2017});
   } finally { await browser.close(); }
 }));

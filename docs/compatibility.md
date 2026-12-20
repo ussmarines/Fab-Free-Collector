@@ -33,7 +33,7 @@ Fab bundles use a separate site acquisition flow. Version 0.2.0 skips known bund
 
 Normally paid products temporarily discounted by 100% also require Fab's site flow. They are skipped with `PROMOTION_REQUIRES_SITE_FLOW`, on the initial offer inspection or refresh before acquisition. Use their direct Fab links in the dashboard's not-acquired list and follow the site's normal steps manually. Normally zero-priced eligible individual assets remain automatic; queue completion does not mean skipped promotions were acquired. CSV/JSON exports are optional.
 
-Use your own signed-in Fab account and keep a Fab tab available. Session expiry, licence prompts, account checks, catalogue changes, and rate limits can interrupt collection. Browser storage eviction or removing the extension can remove saved progress.
+Use your own signed-in Fab account and keep a Fab tab available. Session expiry, licence prompts, account checks, pagination errors, and rate limits can interrupt collection. Browser storage eviction or removing the extension can remove saved progress.
 
 Recovery is local and uses no AI service, provider key, or additional permission. Transient GET/network/5xx failures use up to six persisted retries with scheduled minimum delays of 30, 60, 120, 240, 480, and 600 seconds; actual browser wake-up may be later. For reads, an active run can reattach an available Fab tab or create an inactive one if none exists. It reuses that tab without navigating or reloading user pages. Closing it repeatedly may cause a later replacement; no lifetime single-tab guarantee is made. Catalogue drift can restart scanning up to three times. Retry exhaustion or an unresolved scan blocks the run for manual attention.
 

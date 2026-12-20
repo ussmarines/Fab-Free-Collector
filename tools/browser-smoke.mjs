@@ -188,7 +188,7 @@ try {
       }
       if (url.searchParams.get('count') === '0') {
         catalogChecks++;
-        return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: 2}, bundle: {docCount: 1}}}}, results: [], cursors: {next: null}}));
+        return route.fulfill(json({aggregations: {listingType: {othersCount: 0, buckets: {'3d-model': {docCount: catalogChecks === 2 ? 3 : 2}, bundle: {docCount: 1}}}}, results: [], cursors: {next: null}}));
       }
       return route.fulfill(json({results: [
         {uid, title: 'Synthetic free test asset', listingType: '3d-model', user: {uid: seller}, startingPrice: {price: 0}},
@@ -310,11 +310,14 @@ try {
     await new Promise(resolve => setTimeout(resolve, 250));
   }
   assert.equal(state.phase, 'complete', JSON.stringify(state));
+  assert.equal(state.catalogChanged, true);
   assert.equal(state.confirmed, 1); assert.equal(state.skipped, 2); assert.equal(state.total, 3);
   assert.equal(writes, 1); assert.equal(bundleWrites, 0); assert.equal(promotionWrites, 0); assert.equal(catalogChecks, 2);
   await dashboard.bringToFront();
   await dashboard.waitForFunction(() => document.getElementById('phase').textContent === 'Complete'
     && document.getElementById('skipped').textContent === '2');
+  await dashboard.locator('#catalog-change').waitFor({state: 'visible'});
+  assert.match(await dashboard.locator('#catalog-change').textContent(), /catalog changed/);
   assert.equal(await dashboard.locator('#status-title').textContent(), 'Run finished with skipped resources.');
   assert.match(await dashboard.locator('#skipped-note').textContent(), /Skipped resources were not added.*Export the report.*Bundles and temporarily free promotions require Fab/);
   await dashboard.waitForFunction(() => document.getElementById('review-section').getAttribute('aria-busy') === 'false'
@@ -338,8 +341,10 @@ try {
   await dashboard.waitForFunction(() => document.getElementById('review-section').getAttribute('aria-busy') === 'false'
     && document.getElementById('review-list').textContent.includes('directement sur Fab'));
   assert.equal(await dashboard.locator('#review-title').textContent(), 'Récapitulatif de la collecte');
+  assert.match(await dashboard.locator('#catalog-change').textContent(), /catalogue Fab a changé/);
   await dashboard.locator('#locale').selectOption('en');
   const report = (await send({type: 'FFC_EXPORT'})).report;
+  assert.equal(report.status.catalogChanged, true);
   assert.equal(report.records.length, 3);
   assert.equal(report.records.find(record => record.uid === uid).status, 'added');
   assert.equal(report.records.find(record => record.uid === bundleUid).status, 'skipped');
@@ -388,6 +393,7 @@ try {
   assert.deepEqual(retained.pendingSearch.filters, ['audio']);
   assert.equal(retained.pendingSearch.lastError, 'ACCOUNT_CHANGED');
   assert.equal(retained.status.filters, null);
+  assert.equal(retained.status.catalogChanged, true);
   assert.equal(retained.status.confirmed, 1);
   assert.equal(await dashboard.locator('#confirmed').textContent(), String(retained.status.confirmed));
   assert.equal(await dashboard.locator('#skipped').textContent(), String(retained.status.skipped));
@@ -396,6 +402,7 @@ try {
   fixtureAccount = 'synthetic-smoke-account';
   assert.equal((await send({type: 'FFC_RESUME'})).ok, true);
   await waitForStatus(state => state.phase === 'complete' && state.scope === 'uefn');
+  await dashboard.locator('#catalog-change').waitFor({state: 'hidden'});
   await dashboard.waitForFunction(() => document.querySelector('#run-scope').textContent === 'UEFN');
   assert.equal(await dashboard.locator('#replacement-summary').isVisible(), false);
   assert.equal(await dashboard.locator('#run-filters').textContent(), 'Audio');
